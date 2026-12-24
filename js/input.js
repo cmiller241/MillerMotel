@@ -43,8 +43,8 @@ uiCanvas.addEventListener('mouseleave', () => {
 });
 
 window.addEventListener('keydown', (e) => {
-  if (state.gameWon) return;
-  if (cutscene) { if (e.key === 'Tab') e.preventDefault(); if (e.key === 'Escape') skipIntro(); return; }   // (cutscene.js: the game's showing you something. Escape skips the opening: intro.js)
+  if (state.gameWon || state.gameOver) return;
+  if (cutscene) { if (e.key === 'Tab') e.preventDefault(); if (e.key === 'Escape') { skipIntro(); skipTape(); } return; }   // (cutscene.js: the game's showing you something. Escape skips the opening: intro.js)
   if (arcade) { arcadeKey(e, true); return; }                      // (arcade.js)
   if (elevatorPanel) { if (e.key === 'Escape') closeElevatorPanel(); return; }
   if (e.key === 'Escape' && switchOpen) { switchOpen = false; hoverCard = -1; }
@@ -57,6 +57,7 @@ window.addEventListener('keyup', (e) => { if (arcade) arcadeKey(e, false); });
 uiCanvas.addEventListener('click', (e) => {
   getAudio();   // browsers only allow sound after the player has clicked
   if (state.gameWon) { endingClick(); return; }                    // the end (escape.js)
+  if (state.gameOver) { endingClick(); return; }                   // ...or everyone's tied up
   if (turning || cutscene) return;
   const p = toCanvas(e);
   if (arcade) { arcadeClick(p); return; }
@@ -79,7 +80,7 @@ uiCanvas.addEventListener('click', (e) => {
   const v = verbAt(p.x, p.y);
   if (v) {
     giveItemId = null;
-    if (v === 'Dance') { if (isKO(activeChar())) say(activeChar(), 'Zzz...'); else danceVerb(activeChar()); }
+    if (v === 'Dance') { if (isKO(activeChar())) say(activeChar(), 'Zzz...'); else if (activeChar().tied) say(activeChar(), "I can't dance! I'm tied up!"); else danceVerb(activeChar()); }
     else currentVerb = v;
     return;
   }
@@ -93,7 +94,7 @@ uiCanvas.addEventListener('click', (e) => {
 uiCanvas.addEventListener('contextmenu', (e) => {
   e.preventDefault();
   getAudio();
-  if (turning || switchOpen || elevatorPanel || arcade || cutscene || state.gameWon) return;
+  if (turning || switchOpen || elevatorPanel || arcade || cutscene || state.gameWon || state.gameOver) return;
   const p = toCanvas(e);
   const ii = invSlotAt(p.x, p.y);
   if (ii >= 0) { giveItemId = null; useItem(activeChar(), activeChar().items[ii], 'What is'); return; }
@@ -108,6 +109,8 @@ function sceneClick(p, verb) {
   const worldX = p.x + camX;
   const target = charAt(worldX, p.y);
   if (isKO(me)) { say(me, 'Zzz...'); currentVerb = 'Go'; giveItemId = null; return; }   // out cold (knockout.js)
+  if (me.tied) { say(me, "Help! I'm tied up! Somebody untie me!"); currentVerb = 'Go'; giveItemId = null; return; }   // (escape.js)
+  if (target && target !== me && target.tied && !isKO(target)) { tiedClick(me, target, verb); currentVerb = 'Go'; giveItemId = null; return; }
   if (me.underCart) { cartRiderClick(me, verb, target, spotAt(worldX, p.y), giveItemId); currentVerb = 'Go'; giveItemId = null; return; }   // hiding (penthouse.js)
 
   if (target && target !== me && isKO(target) && verb !== 'What is' && verb !== 'Go') {

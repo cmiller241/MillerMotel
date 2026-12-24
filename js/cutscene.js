@@ -82,6 +82,10 @@ function updateCutscene(dt) {
   if (cutscene && cutscene.kind === 'gig') { updateGigScene(dt); return; }        // (gig.js)
   if (cutscene && cutscene.kind === 'meal') { updateMeal(dt); return; }           // (escape.js)
   if (cutscene && cutscene.kind === 'ending') { updateEnding(dt); return; }       // (escape.js)
+  if (cutscene && cutscene.kind === 'tape') { updateTape(dt); return; }           // (security.js)
+  if (cutscene && cutscene.kind === 'poop') { updatePoop(dt); return; }           // (agent.js)
+  if (cutscene && cutscene.kind === 'agent') { updateAgent(dt); return; }         // (agent.js)
+  if (cutscene && cutscene.kind === 'feast') { updateFeast(dt); return; }         // (feast.js)
   if (!cutscene) { if (thugSceneReady()) startThugScene(); else if (deliveryReady()) startDelivery(); else if (gigReady()) startGig(); return; }
   const cs = cutscene, n = THUG;
   if (cs.timer > 0) { cs.timer -= dt; return; }

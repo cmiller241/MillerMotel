@@ -24,7 +24,7 @@ const PH_BEDROOM = { d0: 60, d1: 130, h: 190 };             // the bedroom door,
 const PH_TV = { d0: 44, d1: 132, h0: 92, h1: 150 };         // a big TV, on the right wall
 const PH_COUCH = { x0: 176, x1: 284, d0: 6, d1: 54 };
 const PH_TABLE = { x0: 330, x1: 470, d0: 100, d1: 136, h: 28 };   // a glass coffee table
-const PH_BOWL = { x: 196, d: 164 };
+const PH_BOWL = { get x() { return state.bowlMoved ? 446 : 196; }, get d() { return state.bowlMoved ? 180 : 164; } };   // by the bedroom door (till the men in black move it: feast.js)
 const PH_PARK = { x: 596, d: 132 };                          // where the maid leaves the cart
 const PH_LIFT = { x: 666, d: 12 };                           // ...rolling it out of the elevator
 
@@ -255,25 +255,28 @@ function updateDelivery(dt) {
     }
     case 'whisper':
       cutscene = null;
-      setState({ deliveryDone: true });
+      setState({ deliveryDone: true, deliveredAt: tNow });   // (and if nobody does anything about that roast: feast.js)
       return;
   }
 }
 
 // ---------- going up with the maid's keycard: a short cutscene ----------
-// You step out of the elevator, the two men see you, and back in you go, down to the lobby.
+// You step out of the elevator, the two men see you, and they tie you up and leave you on the floor (escape.js: tieUp).
 const BOUNCE_LINES = {
   arrive: "*Beep!* The P lights up! ...The penthouse.",
   spotted: "Hey! Who let YOU up here?!",
   wrong: "Wrong floor.",
   excuse: "Uh... room service?",
-  now: "Back in the elevator. NOW.",
-  after: "Okay. Those two are DEFINITELY hiding something up there. And I'm pretty sure I heard whining behind that door...",
+  grab: "Nice try. Grab them. Use the curtain cord.",
+  tie: "Hold STILL... *knot*... *knot*... and one nice clean sock, for your mouth. ...Mostly clean.",
+  help: "Help! HELP! Somebody get me out of here!",
+  stay: "Get comfortable. The second that dog gives us back our drive, we take care of loose ends. And you, my friend, are a loose end.",
+  stay2: "Lots of people check into this motel. Not all of them check out.",
   caught: "YOU! How did YOU get in here?!",
-  caughtAfter: "So close! ...Okay. Think. There's got to be another way to get those two out of the way.",
   awayKO: "They're out cold! Snoring like two chainsaws. Okay: find the key, get Norman, get OUT.",
   awayBath: "Nobody here... and some VERY loud noises from the bathroom. Quick!",
   awayDead: "...They're still lying there. Okay. The key. Where's the key?",
+  awayGone: "Nobody here. They're gone... and they left Norman behind! Okay: the key. Where's the key?",
 };
 function rideToPenthouse(me) {
   me.path = me.path3 = null;
@@ -285,7 +288,7 @@ function rideToPenthouse(me) {
   giveItemId = null; currentVerb = 'Go';
   if (thugsAway()) {                               // (they're asleep, or busy, or worse: escape.js)
     walkTo(me, ex - 40, ey + 26);
-    say(me, BOUNCE_LINES[state.thugsDead ? 'awayDead' : THUG.room === 'phbath' ? 'awayBath' : 'awayKO']);
+    say(me, BOUNCE_LINES[state.thugsDead ? 'awayDead' : state.thugsGone ? 'awayGone' : THUG.room === 'phbath' ? 'awayBath' : 'awayKO']);
     return;
   }
   say(me, BOUNCE_LINES.arrive);
@@ -301,18 +304,17 @@ function updateBounce(dt) {
       for (const n of [THUG, THUG2]) n.facing = me.x > n.x ? 1 : -1;   // ...and they've seen you
       line(THUG2, 'spotted', 'spotted');
       return;
-    case 'caught': line(THUG2, 'caught', 'spotted'); return;              // (caught out in the open: escape.js)
+    case 'caught': line(THUG2, 'caught', 'wrong'); return;                // (caught out in the open: escape.js)
     case 'spotted': line(THUG, 'wrong', 'wrong'); return;
     case 'wrong': me.facing = -1; line(me, 'excuse', 'excuse'); return;
-    case 'excuse': line(THUG, 'now', 'back'); return;
-    case 'back':                                  // back into the elevator, and down
-      if (!npcStep(me, ex, ey, 150, dt)) return;
+    case 'excuse': line(THUG, 'grab', 'grab'); return;
+    case 'grab': line(THUG2, 'tie', 'tie', 0.4); tieUp(me); return;     // tied up, gagged, and down on the floor
+    case 'tie': line(me, 'help', 'help'); return;
+    case 'help': line(THUG, 'stay', 'stay'); return;
+    case 'stay': line(THUG2, 'stay2', 'stay2'); return;
+    case 'stay2':
       THUG.facing = -1; THUG2.facing = 1;
-      enterRoom(me, 'foyer', ELEV.x + ELEV.w / 2, 306, ELEV.x + ELEV.w / 2, 322);
-      me.depthDir = 'toward';
-      setElevator({ elevatorAt: 'foyer', elevatorOpen: 'foyer', elevatorCalledTo: null });
-      playDing();
-      say(me, BOUNCE_LINES[cs.caught ? 'caughtAfter' : 'after']);
+      setElevator({ elevatorOpen: null });
       cutscene = null;
       return;
   }
@@ -388,7 +390,7 @@ function drawPenthouse() {
     glow(() => { ctx.fillStyle = '#ffe0a0'; ctx.beginPath(); ctx.moveTo(tx - 12, ty); ctx.lineTo(tx + 12, ty); ctx.lineTo(tx + 8, ty - 20); ctx.lineTo(tx - 8, ty - 20); ctx.closePath(); ctx.fill(); }); }
 
   // the dog's bowl, by the bedroom door
-  { const [bx, by] = hallPt(PH_BOWL.x, 0, PH_BOWL.d), k = 1 / hallZ(PH_BOWL.d);
+  if (!state.bowlCarried) { const [bx, by] = hallPt(PH_BOWL.x, 0, PH_BOWL.d), k = 1 / hallZ(PH_BOWL.d);
     ctx.fillStyle = '#b8302a'; ctx.beginPath(); ctx.ellipse(bx, by - 4 * k, 14 * k, 5 * k, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#7a1a18'; ctx.beginPath(); ctx.ellipse(bx, by - 6 * k, 10 * k, 3 * k, 0, 0, Math.PI * 2); ctx.fill(); }
 

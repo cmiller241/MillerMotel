@@ -40,11 +40,13 @@ const POOL_PEOPLE = [LIFEGUARD, NAPPER, SWIMMER];
 
 // where each of them is in the yard (the kid's spot moves)
 function poolSpot3(n) {
+  const o = poolSpotOverride(n); if (o) return o;                     // (the kid running off, the old woman in the water: piranha.js)
   if (n === LIFEGUARD) return { x: LIFEGUARD_CHAIR.x, z: LIFEGUARD_CHAIR.z };
   if (n === NAPPER) return { x: NAP_LOUNGER.x, z: NAP_LOUNGER.z - 1 };
   return { x: SWIMMER.wx, z: KID_LANE.z };
 }
 function placePoolPerson(n) {
+  if (n.room !== 'back') return;                                       // (the kid, once he's run off to Room 12)
   const p = fromWorld3(poolSpot3(n), 'back', camX);
   n.x = p.x; n.y = p.y;
 }
@@ -52,15 +54,17 @@ function placePoolPerson(n) {
 // The kid swims back and forth; every so often he yells "Marco!" and the lifeguard sighs "...Polo."
 let marcoTimer = 9, poloTimer = 0;
 function updatePool(dt) {
-  const s = SWIMMER;
-  s.wx += s.dir * KID_LANE.speed * dt;
-  if (s.wx > KID_LANE.x1) { s.wx = KID_LANE.x1; s.dir = -1; }
-  if (s.wx < KID_LANE.x0) { s.wx = KID_LANE.x0; s.dir = 1; }
+  const s = SWIMMER, laps = kidInPool() && !kidRun;
+  if (laps) {
+    s.wx += s.dir * KID_LANE.speed * dt;
+    if (s.wx > KID_LANE.x1) { s.wx = KID_LANE.x1; s.dir = -1; }
+    if (s.wx < KID_LANE.x0) { s.wx = KID_LANE.x0; s.dir = 1; }
+  }
   for (const n of POOL_PEOPLE) placePoolPerson(n);
   updateTan();
   if (activeChar().room !== 'back' || turning) return;
   if (poloTimer > 0 && (poloTimer -= dt) <= 0) say(LIFEGUARD, "...Polo.");
-  if ((marcoTimer -= dt) <= 0) {
+  if (laps && !napSwim && !NAPPER.speech && (marcoTimer -= dt) <= 0) {   // (not while the old woman's busy: piranha.js)
     marcoTimer = 14;
     if (!s.speech && !LIFEGUARD.speech) { say(s, "Marco!"); poloTimer = 1.4; }
   }
@@ -233,9 +237,10 @@ function drawSwimmer(cam) {
 function poolPeopleItems(out, cam) {
   const ch = LIFEGUARD_CHAIR;
   billboard(out, cam, ch.x, 0, ch.z, 1, true, (x, y, k) => live(() => solid(() => drawLifeguard(x, y, k))));   // (live: they talk, breathe and blink)
-  billboard(out, cam, NAP_LOUNGER.x, 0, NAP_LOUNGER.z - 1, 1, true, (x, y, k) => { live(() => solid(() => drawNapper(x, y, k))); if (state.napperAsleep) drawNapperZzz(x, y, k); });
+  if (!napSwim) billboard(out, cam, NAP_LOUNGER.x, 0, NAP_LOUNGER.z - 1, 1, true, (x, y, k) => { live(() => solid(() => drawNapper(x, y, k))); if (state.napperAsleep) drawNapperZzz(x, y, k); });
   const v = camSpace(cam, (KID_LANE.x0 + KID_LANE.x1) / 2, 0, KID_LANE.z);
-  if (v[2] >= NEAR) out.push({ d: v[2], draw: () => live(() => drawSwimmer(cam)) });   // he moves: drawn fresh every frame
+  if (v[2] >= NEAR && kidInPool() && !(kidRun && kidRun.at)) out.push({ d: v[2], draw: () => live(() => drawSwimmer(cam)) });   // he moves: drawn fresh every frame
+  piranhaPoolItems(out, cam);                                          // the piranhas, the kid climbing out, the old woman in the water (piranha.js)
   for (const it of POOL_ITEMS) {
     if (state.taken[it.id]) continue;
     billboard(out, cam, it.x, it.h, it.z, 1, true, (x, y, k) => solid(() => drawItemArt(it.id, x, y, k * ITEMS[it.id].wscale)));
@@ -288,25 +293,27 @@ function poolPersonSpot(n, box, extra) {
 rooms.back.spots.unshift(
   poolPersonSpot(LIFEGUARD, [-45, -250, 90, 250], {
     desc: "A lifeguard, way up on his chair. Wearing sunglasses. At night.",
-    verbs: { 'Talk to': me => converse(me, LIFEGUARD, LIFEGUARD_TALK),
+    verbs: { 'Talk to': me => converse(me, LIFEGUARD, state.piranhasInPool ? LIFEGUARD_FISH_TALK : LIFEGUARD_TALK),
              'Push': me => say(LIFEGUARD, "Hey! No horseplay!"), 'Pull': me => say(LIFEGUARD, "Hey! No horseplay!"),
              'Pick up': me => say(me, "He's sitting on a ladder. That's a terrible idea."),
              'Give': (me, item) => say(LIFEGUARD, item === 'duck' ? "That's the kid's duck. Mr. Quackers. Long story." : item === 'sunscreen' ? "At night? ...actually, yeah, thanks. *slap slap*" : "Can't accept gifts on duty."),
              'Go': me => say(LIFEGUARD, "Only one person up here at a time. Pool rules.") } }),
   poolPersonSpot(NAPPER, [-90, -110, 185, 110], {
+    gone: () => !!napSwim,
     get desc() { return state.napperAsleep ? "Fast asleep, and very, very bronze. Snoring a little." : "An old woman sitting up on a lounge chair in sunglasses and a housecoat. She's trying to tan. By moonlight."; },
     verbs: { 'Talk to': me => converse(me, NAPPER, state.napperAsleep ? NAPPER_TALK : NAPPER_AWAKE_TALK),
-             'Push': me => say(me, state.napperAsleep ? "I'm not pushing a sleeping lady into a pool!" : "I'm not pushing a nice old lady into a pool!"),
+             'Push': me => state.napperAsleep ? pushNapper(me) : say(me, napMadUntil > tNow ? "I think she's been pushed enough for one night." : "I'm not pushing a nice old lady into a pool! ...Not while she's awake, anyway."),
              'Pull': me => say(me, "She looks comfy. I'll leave her be."),
              'Pick up': me => say(me, "Absolutely not."),
              'Give': (me, item) => item === 'spraytan' ? sprayTan(me) : say(NAPPER, !state.napperAsleep ? NAPPER_AWAKE_GIFTS[item] || "That's sweet, dear, but what I really need is a TAN." :
                                                                        item === 'sunscreen' ? "Zzz... Thank you, Harold... Moonscreen..." : item === 'towel' ? "Oh, a blanket. How thoughtful, dear. Zzz..." : "Oh, that's sweet, dear. Put it with my things. Zzz...") } }),
   poolPersonSpot(SWIMMER, [-30, -34, 60, 44], {
+    gone: () => !kidInPool() || !!kidRun,
     desc: "A kid in a yellow swim cap, doing laps. In the middle of the night. He looks thrilled.",
     verbs: { 'Talk to': me => converse(me, SWIMMER, SWIMMER_TALK),
              'Pull': me => say(SWIMMER, "Nooo! Five more laps!"), 'Push': me => say(me, "He's already in the pool."),
              'Pick up': me => say(SWIMMER, "You'll never catch me! I'm a shark!"),
-             'Give': (me, item) => say(SWIMMER, item === 'noodle' ? "My noodle! ...nah, you keep it. I have six more." : item === 'duck' ? "MR. QUACKERS! ...you keep him. He likes you better." : item === 'towel' ? "I'm not getting out! Never!" : "Is it a pool noodle? It's not a pool noodle.") } }),
+             'Give': (me, item) => say(SWIMMER, item === 'noodle' ? "My noodle! ...nah, you keep it. I have six more." : item === 'duck' ? "MR. QUACKERS! ...you keep him. He likes you better." : item === 'towel' ? "I'm not getting out! Never!" : item === 'piranhas' ? "Fish! ...Why are they looking at me like that?" : "Is it a pool noodle? It's not a pool noodle.") } }),
 );
 
 // ---------- things lying around the pool, and the keycard reader by the French doors ----------

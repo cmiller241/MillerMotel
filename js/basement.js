@@ -46,8 +46,6 @@ const SHELF_THINGS = [
     take: "It's a TUBA.", art: () => { ctx.fillStyle = '#c8a040'; ctx.beginPath(); ctx.ellipse(-6, -24, 22, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#6a5018'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#3a2a10'; ctx.beginPath(); ctx.ellipse(-6, -24, 15, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#c8a040'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(18, -24, 12, -1.5, 1.6); ctx.stroke(); } },
   { name: 'Hammer', x: 1384, lv: 1, w: 40, h: 14, desc: "A hammer. An actual tool! It's made of rubber.",
     take: "It's a rubber hammer. I'd just bonk things softly.", art: () => { ctx.fillStyle = '#8a5a30'; ctx.fillRect(-18, -5, 30, 5); ctx.fillStyle = '#5a5a62'; ctx.fillRect(10, -11, 9, 11); } },
-  { name: 'Birthday cake', x: 1462, lv: 1, w: 46, h: 30, desc: "Half a birthday cake. It says 'HAPPY BIRTH-'. The rest is gone. It's been here a while.",
-    take: "I'm not carrying around a haunted cake.", art: () => { ctx.fillStyle = '#e8a0b8'; ctx.fillRect(-20, -16, 40, 16); ctx.fillStyle = '#f8f0e8'; ctx.fillRect(-20, -18, 40, 4); ctx.fillStyle = '#2a1a20'; ctx.beginPath(); ctx.moveTo(4, -18); ctx.lineTo(20, -18); ctx.lineTo(20, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#80c0f0'; for (const cx of [-14, -6, 2]) ctx.fillRect(cx, -26, 3, 8); glow(() => { ctx.fillStyle = '#ffc860'; for (const cx of [-14, -6, 2]) { ctx.beginPath(); ctx.ellipse(cx + 1.5, -29, 2, 3, 0, 0, Math.PI * 2); ctx.fill(); } }); } },
   { name: 'Goldfish bowl', x: 1570, lv: 1, w: 36, h: 34, desc: "A goldfish bowl. There's a goldfish in it. It's alive. It's doing great, honestly.",
     take: "He looks happy here. Weirdly.", art: () => { ctx.fillStyle = 'rgba(120,180,220,0.55)'; ctx.beginPath(); ctx.arc(0, -15, 15, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#c8e0f0'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = '#ff8a2a'; ctx.beginPath(); ctx.ellipse(2, -14, 5, 3, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.moveTo(-3, -14); ctx.lineTo(-8, -18); ctx.lineTo(-8, -10); ctx.closePath(); ctx.fill(); } },
   { name: 'Roller skate', x: 1650, lv: 1, w: 36, h: 30, desc: "One roller skate. Just the one. Somewhere out there is a person with one roller skate.",
@@ -92,6 +90,26 @@ ITEMS.ratpoison = {
   },
 };
 function ratPoisonPt() { return shelfThingPt(RAT_SHELF); }
+// Half a birthday cake, on the second shelf. It's been here a long, long time. The scientist in Room 2
+// is so hungry he'll eat it anyway (lab.js).
+const CAKE_SHELF = { x: 1462, lv: 1 };
+ITEMS.cake = {
+  name: 'Moldy birthday cake', wscale: 0.8, the: 'the moldy birthday cake',
+  desc: "Half a birthday cake. It says 'HAPPY BIRTH-'. The rest is gone. It's grown a fuzzy green coat.",
+  read: "'HAPPY BIRTH-'. Happy birth what? Happy birthday to the mold, I guess.",
+  verbs: { 'Use': me => say(me, "I'm NOT eating that. Somebody would have to be really, REALLY hungry."),
+           'Talk to': me => say(me, "...I think something in there just talked back.") },
+  art() {
+    ctx.fillStyle = '#e8a0b8'; ctx.fillRect(-20, -16, 40, 16); ctx.fillStyle = '#f8f0e8'; ctx.fillRect(-20, -18, 40, 4);
+    ctx.fillStyle = '#2a1a20'; ctx.beginPath(); ctx.moveTo(4, -18); ctx.lineTo(20, -18); ctx.lineTo(20, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#80c0f0'; for (const cx of [-14, -6, 2]) ctx.fillRect(cx, -26, 3, 8);
+    ctx.fillStyle = '#7ea04a';                                                       // the mold, in fuzzy green patches
+    for (const [mx, my, r] of [[-12, -15, 5], [-3, -9, 4], [-16, -5, 3.5], [8, -14, 3], [-6, -17, 3], [12, -4, 2.5]]) { ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#a8c86a'; for (const [mx, my] of [[-13, -16], [-4, -10], [7, -15]]) ctx.fillRect(mx, my, 2, 2);
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.5; ctx.strokeRect(-20, -18, 40, 18);
+  },
+};
+function cakePt() { return shelfThingPt(CAKE_SHELF); }
 const LAX_FLOOR = { x: 1486, d: SHELVES.d + 24 };
 let laxFellAt = -10;                                                // (when it fell, for the tumble down)
 ITEMS.laxative = {
@@ -248,6 +266,7 @@ function drawShelves() {
   }
   if (!state.laxFell) { const p = shelfThingPt(LAX_SHELF); drawItemArt('laxative', p.x, p.y, p.k * 0.9); }
   if (!state.taken.ratpoison) { const p = ratPoisonPt(); drawItemArt('ratpoison', p.x, p.y, p.k * 0.9); }
+  if (!state.taken.cake) { const p = cakePt(); drawItemArt('cake', p.x, p.y, p.k); }
 }
 function drawBulb(x) {
   const [bx, by] = hallPt(x, 236, 60);
@@ -408,6 +427,8 @@ rooms.basement = {
     itemSpot('laxative', laxFloorPt, () => ({ x: LAX_FLOOR.x + 30, y: bsmtFloorY(LAX_FLOOR.d + 12) }),   // ...and on the floor, once it's down
              { gone: () => !state.laxFell || !!state.taken.laxative, desc: "The laxative, on the floor where it landed. The bottle didn't even crack. Tough bottle." }),
     itemSpot('ratpoison', () => { const p = ratPoisonPt(); return { x: p.x, y: p.y, k: p.k * 0.9 / ITEM_BOOST / ITEMS.ratpoison.wscale }; }, () => ({ x: RAT_SHELF.x, y: bsmtFloorY(SHELVES.d + 16) })),
+    itemSpot('cake', () => { const p = cakePt(); return { x: p.x, y: p.y, k: p.k / ITEM_BOOST / ITEMS.cake.wscale }; }, () => ({ x: CAKE_SHELF.x, y: bsmtFloorY(SHELVES.d + 16) }),
+             { desc: "Half a birthday cake, on the shelf. It says 'HAPPY BIRTH-'. It's grown a fuzzy green coat. It might be older than me." }),
     ...SHELF_THINGS.map(t => ({ name: t.name,
       get x() { const p = shelfThingPt(t); return p.x - t.w / 2 * p.k; }, get y() { const p = shelfThingPt(t); return p.y - t.h * p.k; },
       get w() { return t.w * shelfThingPt(t).k; }, get h() { return t.h * shelfThingPt(t).k; },

@@ -245,6 +245,13 @@ function drawMarker(c) {
   ctx.fill();
 }
 
+// what comes out through a gag: every word a "mmf", as loud as it was meant
+function muffled(text) {
+  return text.replace(/\(.*?\)/g, '').replace(/[A-Za-z'*-]+/g, w => {
+    const n = Math.max(2, Math.min(5, w.replace(/[^A-Za-z]/g, '').length)), m = 'M' + 'm'.repeat(n - 2) + 'f';
+    return w === w.toUpperCase() && /[A-Z]{2}/.test(w) ? m.toUpperCase() : m;
+  }).replace(/\s+/g, ' ').trim() || 'Mmmf!';
+}
 function wrapText(text, maxChars) {
   const words = text.split(' ');
   const lines = [];
@@ -265,7 +272,7 @@ function wrapText(text, maxChars) {
 const BUBBLE = { lineH: 22, padX: 12, padY: 8, tail: 16, charW: 12, r: 10 };   // bold 20px Courier New: 12px a letter
 function faceRect(c) {                          // the head, on screen: [x0, y0, x1, y1]
   if (c.underCart) return cartRiderFace(c);     // (hidden: it comes from the cart, penthouse.js)
-  if (isKO(c)) { const b = charBounds(c); return [b.x - camX, b.y + viewY, b.x + b.w - camX, b.y + b.h + viewY]; }
+  if (isDown(c)) { const b = charBounds(c); return [b.x - camX, b.y + viewY, b.x + b.w - camX, b.y + b.h + viewY]; }
   const s = charScale(c), hd = c.dims.head, x = c.x - camX;
   const top = c.y + viewY - (rideLift(c) + (c.lift || 0) + c.dims.height) * s;
   return [x - (hd + 8) * s, top - 12 * s, x + (hd + 8) * s, top + (2 * hd + 10) * s];
@@ -345,6 +352,7 @@ function drawBalloon(c, lines, bx, by, bw, bh, f, hx, hy, fy) {
 
 let speechSeq = 0;
 function say(c, text) {
+  if (c.tied) text = muffled(text);              // gagged (escape.js)
   c.speech = text;
   c.speechAt = ++speechSeq;                     // newer balloons are laid out after older ones
   c.speechTimer = 2.2 + text.length * 0.05;

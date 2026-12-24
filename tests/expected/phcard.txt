@@ -6,10 +6,13 @@ take it: Sorry, ma'am. Just borrowing it... *unclip*
   then: Got the penthouse keycard. | pockets: phcard
 again: I've already got her keycard. The rest of those keys are her business.
 read it: PENTHOUSE - ROOM SERVICE. On the back, in pen: 'Knock FIRST. Trust me. - M.'
-the ride: 290 frames, Dad in penthouse > foyer | now in foyer, elevator at foyer open=foyer
+the ride: 931 frames, Dad in penthouse | now in penthouse, elevator at penthouse open=null
   Short man in black: Hey! Who let YOU up here?!
   Man in black: Wrong floor.
   Dad: Uh... room service?
-  Man in black: Back in the elevator. NOW.
-  Dad: Okay. Those two are DEFINITELY hiding something up there. And I'm pretty sure I heard whining behind that door...
+  Man in black: Nice try. Grab them. Use the curtain cord.
+  Short man in black: Hold STILL... *knot*... *knot*... and one nice clean sock, for your mouth. ...Mostly clean.
+  Dad: Help! HELP! Somebody get me out of here!
+  Man in black: Get comfortable. The second that dog gives us back our drive, we take care of loose ends. And you, my friend, are a loose end.
+  Short man in black: Lots of people check into this motel. Not all of them check out.
 still has the card: true

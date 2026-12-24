@@ -30,6 +30,13 @@
 //    room3.js     Room 3 upstairs: the painter (comes right after room9.js)
 //    room4.js     Room 4 upstairs: Harold the preacher, and Gloria's things (the pool keycard opens it)
 //    room6.js     Room 6 upstairs: Skye Malone the volleyball star, her spare ball, and Ava hitting things with it
+//    lab.js       Room 2 upstairs: the hungry scientist, and his metal attractor (after quarters.js)
+//    security.js  the security room, through the green door at the side: the tapes, and what happened to Norman
+//    agent.js     the other ending: Norman's "gift" in Room 4, the microchip, and who Harold really is
+//    feast.js     if nobody does anything: the men in black give Norman the laxative, take their drive and leave
+//    roof.js      the roof, and its telescope: every so often the scientist goes up to look at the stars
+//    piranha.js   the scientist's piranhas, in the pool: the kid gets out; and pushing the old woman in
+//    room12.js    Room 12, upstairs: a movie star, and (once he's out of the pool) her son
 //    items.js     things to pick up, everyone's pockets, the keycard readers (after rooms.js)
 //    elevator.js  the elevator: its doors on three floors, calling it, the floor buttons (B, 1, 2, 3, Penthouse)
 //    guard.js     the lobby guard: chasing people out
@@ -132,6 +139,11 @@ const state = {
   ventGassed: false,          // the knockout gas has gone into the basement vent (knockout.js)
   r4CaseOpen: false,          // Harold's suitcase, unlocked with the key from his pocket
   room4DoorOpen: false,       // Room 4's door: Harold and Gloria's, upstairs (the pool keycard)
+  labDoorOpen: false,         // Room 2's door: the scientist's lab (lab.js)
+  sciFed: false,              // he's had the cake, and given away the Magnus-Matic
+  greenKeyTaken: false,       // the green key's off the guard's belt
+  greenDoorOpen: false,       // the green door at the side of the motel (security.js)
+  tapeSeen: false,            // watched the security tape
   room6DoorOpen: false,       // Room 6's door: Skye Malone's, upstairs. Never locked: open a crack (false) or wide (true)
   vbGiven: false,             // Skye gave Ava her spare volleyball, after a rally
   r3WindowFixed: false,       // Dad (as Gus) unstuck Room 3's painted-shut window; the painter gave him the pickle painting
@@ -150,6 +162,9 @@ const state = {
   roastEaten: false,          // ...and they've eaten it
   thugsDead: false,           // the rat poison: the men in black are down for good
   normanFree: false,          // Norman's out of his crate, following whoever let him out
+  gameOver: false,            // the whole family tied up in the penthouse (escape.js)
+  poopAt: null,               // where Norman did his business in Room 4, and the microchip came out (agent.js)
+  endingKind: null,           // 'agent': Harold got the chip, and the family saved America (agent.js)
   gameWon: false,             // ...and he's out of the hotel: the end
   bandInvite: false,          // the rocker heard Anthony on the keyboard and asked him up to the Top Shelf's stage (room9.js, gig.js)...
   gigDone: false,             // ...and they've rocked out up there
@@ -159,6 +174,18 @@ const state = {
   laxGiven: false,            // ...and someone has given it to the maid, for the penthouse's order (kitchen.js)
   cartLoaded: false,          // the pot roast and the laxative are on the room service cart (penthouse.js)...
   deliveryDone: false,        // ...and she's wheeled it up to the penthouse, with someone hidden under it
+  deliveredAt: null,          // game time the men in black finished talking it over, with the cart up there (penthouse.js)
+  feastDone: false,           // nobody spiked the roast in time: they gave Norman the laxative themselves, and got their drive back (feast.js)...
+  laxTaken: false,            // ...(the bottle's off the cart)
+  bowlCarried: false,         // ...(Norman's bowl, on its way out into the middle of the room)
+  bowlMoved: false,           // ...(and put down there)
+  phPoop: null,               // ...where Norman did his business, in the penthouse
+  driveStolen: false,         // ...and the metal attractor pulled the drive back out of the short one's pocket
+  piranhasInPool: false,      // the scientist's piranhas are in the pool (piranha.js)...
+  kidHome: false,             // ...and the kid has run up to Room 12, to his mother (room12.js)
+  kidHomeSeen: false,         // ...and told her all about it
+  room12DoorOpen: false,
+  thugsGone: false,           // ...and they've walked out of the motel, and away down the street
 };
 function setState(changes) {
   Object.assign(state, changes);

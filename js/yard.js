@@ -46,7 +46,8 @@ function backGroundXY(x, z) { return [KB * (BACK_X0 - x), OUT_VPY + F * EYE / (B
 const PAVE_FRONT3 = zAt(SCENE_H);                // the front walkway runs from here back to the house
 const GATE_BACK_Z = zAt(GATE_BACK_Y), GATE_FRONT_Z = zAt(GATE_FRONT_Y);
 const SIDE_WINDOWS = [110, 330, 1010, 1230], SIDE_LIT = [true, false, false, true];
-const SIDE_LANTERN = { x: 700, y: 150 };                     // a wall lantern, halfway along (there's no door on this side)
+const SIDE_DOOR = { x: 640, y: 112, w: 120, h: 188 };       // the green door, halfway along: the security room (security.js)
+const SIDE_LANTERN = { x: 820, y: 150 };                     // a wall lantern, beside it
 
 // The side of the mansion, in the same style as the front. Local coords: x 0..SIDE_LEN, y 0..322.
 function drawMansionSide() {
@@ -72,6 +73,27 @@ function drawMansionSide() {
   ctx.fillRect(0, 42, R, 6);
 
   SIDE_WINDOWS.forEach((wx, i) => bigWindow(wx, SIDE_LIT[i]));
+
+  // the green door, with a little roof over it and a sign
+  { const d = SIDE_DOOR;
+    ctx.fillStyle = '#3a3448'; ctx.fillRect(d.x - 22, d.y - 28, d.w + 44, 12);
+    ctx.fillStyle = '#2a2438'; ctx.fillRect(d.x - 16, d.y - 16, d.w + 32, 6);
+    ctx.fillStyle = '#2a1810'; ctx.fillRect(d.x - 7, d.y - 7, d.w + 14, d.h + 7);
+    if (state.greenDoorOpen) {                                       // open: the glow of the monitors inside
+      glow(() => { ctx.fillStyle = '#5a8ab8'; ctx.fillRect(d.x, d.y, d.w, d.h); });
+      ctx.fillStyle = '#2a3040'; ctx.fillRect(d.x, d.y + d.h - 30, d.w, 30);
+      ctx.fillStyle = '#2e8a46'; ctx.fillRect(d.x + d.w - 22, d.y, 22, d.h);
+    } else {
+      ctx.fillStyle = '#2e8a46'; ctx.fillRect(d.x, d.y, d.w, d.h);
+      ctx.strokeStyle = '#1e6a32'; ctx.lineWidth = 3;
+      ctx.strokeRect(d.x + 12, d.y + 14, d.w - 24, 70); ctx.strokeRect(d.x + 12, d.y + 96, d.w - 24, 78);
+      ctx.fillStyle = '#d9b44a'; ctx.beginPath(); ctx.arc(d.x + d.w - 16, d.y + 104, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1a1a1e'; ctx.fillRect(d.x + d.w - 19, d.y + 112, 6, 9);                  // the keyhole plate
+      ctx.fillStyle = '#f2efe6'; ctx.fillRect(d.x + 24, d.y + 34, d.w - 48, 26);                  // a sign
+      ctx.fillStyle = '#1a1a1e'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('SECURITY', d.x + d.w / 2, d.y + 42); ctx.fillText('STAFF ONLY', d.x + d.w / 2, d.y + 53);
+    }
+    ctx.fillStyle = '#4a4440'; ctx.fillRect(d.x - 12, d.y + d.h, d.w + 24, 8); }                  // the step
 
   // a wall lantern
   const L = SIDE_LANTERN;
@@ -323,7 +345,11 @@ function backWallPic() {                     // (repainted when the French doors
   if (!backPic) { backPic = wallPicture(MANSION_RIGHT, drawMansionBack, '#585070'); backPic.open = state.poolDoorOpen; }
   return backPic;
 }
-function sideWallPic() { return sidePic || (sidePic = wallPicture(SIDE_LEN, drawMansionSide, '#585070')); }
+function sideWallPic() {                     // (repainted when the green door opens or shuts)
+  if (sidePic && sidePic.open !== state.greenDoorOpen) sidePic = null;
+  if (!sidePic) { sidePic = wallPicture(SIDE_LEN, drawMansionSide, '#585070'); sidePic.open = state.greenDoorOpen; }
+  return sidePic;
+}
 function housePic(h) {
   if (!h.pic) {
     const ppu = 0.6, c = makeLayer(Math.ceil((h.w + 48) * ppu), Math.ceil((h.h + h.roof) * ppu));
@@ -728,9 +754,15 @@ rooms.side = {
     { name: 'Front yard', x: 0, y: 100, w: SIDE_CORNER + 40, h: 300, walkX: SIDE_CORNER + 240,
       desc: "That way leads back around to the front of the house.",
       verbs: { 'Go': me => startTurn(me, 'street') } },
+    { name: 'Green door', x: SIDE_CORNER + SIDE_DOOR.x, y: SIDE_DOOR.y, w: SIDE_DOOR.w, h: SIDE_DOOR.h,
+      walkX: SIDE_CORNER + SIDE_DOOR.x + SIDE_DOOR.w / 2, walkY: 338,
+      get desc() { return state.greenDoorOpen ? "The green door, open. Inside: a little room full of TV screens, flickering blue."
+                                              : "A green door with a sign: 'SECURITY. STAFF ONLY.' It has a keyhole. A big one."; },
+      suggest: () => state.greenDoorOpen ? 'Go' : 'Open',
+      verbs: {} },                                     // (security.js fills these in)
     { name: 'Lantern', x: SIDE_CORNER + SIDE_LANTERN.x - 14, y: SIDE_LANTERN.y - 32, w: 28, h: 52,
       walkX: SIDE_CORNER + SIDE_LANTERN.x, walkY: 338,
-      desc: "An old wall lantern on a long, blank wall. Somebody keeps it lit.",
+      desc: "An old wall lantern, next to a green door. Somebody keeps it lit.",
       verbs: { 'Turn off': me => say(me, "It's too hot to touch."), 'Pick up': me => say(me, "It's bolted to the wall.") } },
     ...SIDE_WINDOWS.map((wx, i) => ({
       name: 'Window', x: SIDE_CORNER + wx, y: WIN_Y, w: WIN_W, h: WIN_H,

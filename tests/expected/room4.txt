@@ -4,7 +4,9 @@ with the Room 9 keycard: *Bzzt.* Red light. Wrong room.
 with the pool keycard: *Beep.* Green light. The palm tree sticker worked.  open=true
 read it: Room 4. There's an old faded sticker on it: 'HONK IF YOU LOVE JESUS'.
 goes in: room4 850,356, Harold: Oh! Hello there. Did Gloria give you her key? She loses that thing more often than her sunglasses. Come in, come in.
-spots: Quarter, Harold, Bible, Passports, Handcuffs, Suitcase, Photos, Cellphone, Bag of knockout gas, Crosses, Vanity, Ceiling fan, Bed, Picture, Door
+spots: Microchip, Poop, Quarter, Harold, Bible, Passports, Handcuffs, Suitcase, Photos, Cellphone, Bag of knockout gas, Crosses, Vanity, Ceiling fan, Bed, Picture, Door
+  Microchip: Something small and shiny, poking out of Norman's... gift. It's a microchip!
+  Poop: Norman's... gift. Something in there is shining.
   Quarter: A quarter on the floor by the nightstand. It must have rolled off.
   Harold: A kindly older man in a long black preacher's robe and a white collar. He has the face of someone who's done a lot of funerals and a lot of weddings. Something jingles in his pocket.
   Bible: A well-worn Bible, open on the dresser, with a red ribbon. The pages are soft from turning.

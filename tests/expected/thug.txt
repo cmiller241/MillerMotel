@@ -1,7 +1,7 @@
 before anyone goes upstairs: cutscene=false, man in penthouse
 3: Third floor. Ooh, it's a lounge! And are those ARCADE GAMES? (now in floor3)
 P: The Penthouse button won't light up. There's a little card slot beside it: PENTHOUSE KEYCARD REQUIRED. (still in foyer)
-buttons: P 3 2 1 B
+buttons: R P 3 2 1 B
 Ava upstairs: reachedUpstairs=true, cutscene=false (playing Ava, upstairs)
 switch to Mom in the lobby: cutscene doors, man in foyer at 1206, elevator open=foyer
 click to walk during the scene: mom walking=false, moved=false

@@ -12,5 +12,5 @@ they eat: 616 frames | men in phbath, phbath | eaten=true | countdown: 1:00
 come out: Okay. Coming out. | underCart=false
 the couch: Under the cushions: white fur, a TV remote, half a dog biscuit, and... a little brass key!
 open the crate: *Click!* NORMAN! Come on, buddy. Let's get you out of here! | normanFree=true
-caught: Norman: WOOF! WOOF! WOOF! | Man in black: ...We will never speak of this. | Man in black: Wrong floor. | Adriana: Uh... room service? | Man in black: Back in the elevator. NOW. | Adriana: So close! ...Okay. Think. There's got to be another way to get those two out of the way.
-after: Adriana in foyer | key: false (under the cushion again: true) | normanFree=false | men in penthouse
+caught: Norman: WOOF! WOOF! WOOF! | Man in black: ...We will never speak of this. | Short man in black: YOU! How did YOU get in here?! | Adriana: Uh... room service? | Man in black: Nice try. Grab them. Use the curtain cord. | Short man in black: Hold STILL... *knot*... *knot*... and one nice clean sock, for your mouth. ...Mostly clean. | Adriana: Help! HELP! Somebody get me out of here! | Man in black: Get comfortable. The second that dog gives us back our drive, we take care of loose ends. And you, my friend, are a loose end. | Short man in black: Lots of people check into this motel. Not all of them check out.
+after: Adriana in penthouse | key: false (under the cushion again: true) | normanFree=false | men in penthouse

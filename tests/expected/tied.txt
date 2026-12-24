@@ -1,0 +1,33 @@
+  Dad: *Beep!* The P lights up! ...The penthouse.
+  Short man in black: Hey! Who let YOU up here?!
+  Man in black: Wrong floor.
+  Dad: Uh... room service?
+  Man in black: Nice try. Grab them. Use the curtain cord.
+  Short man in black: Hold STILL... *knot*... *knot*... and one nice clean sock, for your mouth. ...Mostly clean.
+  Dad: Help! HELP! Somebody get me out of here!
+  Man in black: Get comfortable. The second that dog gives us back our drive, we take care of loose ends. And you, my friend, are a loose end.
+  Short man in black: Lots of people check into this motel. Not all of them check out.
+after: Dad in penthouse, tied up (slot 0) at 606,371 | down: true | cutscene=null | elevator open=null
+drawn lying down: true | bounds [518,290,176,87]
+walk: moved=false
+pockets: Mf Mmmf Mmmmf Mf Mmmmf! Mf Mmf Mmmf Mf!
+click: Mmmf! Mf Mmmf Mf! Mmmmf Mmmmf Mf!
+a line through the gag: MF MMF MF! Mmmmf Mmf!
+  Mom: *Beep!* The P lights up! ...The penthouse.
+  Short man in black: Hey! Who let YOU up here?!
+  Man in black: Wrong floor.
+  Mom: Uh... room service?
+  Man in black: Nice try. Grab them. Use the curtain cord.
+  Short man in black: Hold STILL... *knot*... *knot*... and one nice clean sock, for your mouth. ...Mostly clean.
+  Mom: Help! HELP! Somebody get me out of here!
+  Man in black: Get comfortable. The second that dog gives us back our drive, we take care of loose ends. And you, my friend, are a loose end.
+  Short man in black: Lots of people check into this motel. Not all of them check out.
+after: Mom in penthouse, tied up (slot 1) at 796,371 | Dad in penthouse, tied up (slot 0) at 606,371
+  Anthony: They're out cold! Snoring like two chainsaws. Okay: find the key, get Norman, get OUT.
+Anthony: Anthony in penthouse at 653,345 | caught? undefined
+look at Dad: Tied up with curtain cord, with a sock stuffed in their mouth, lying on the floor.
+talk: Are you okay? | Dad: Mmf Mf Mmf Mf Mmmmf Mmmmf!
+untie Dad: Hold still... there! You're free! | Dad: Thanks! Ugh. That sock tasted like a foot. A big foot. | Dad in penthouse at 606,367
+untie Mom: Thank you! I am going to need a LOT of mouthwash. | Mom in penthouse at 796,367
+they wake up: 21 lines | tied: Dad@0, Mom@1, Anthony@2
+everyone up there: tied, tied, tied, tied, tied | gameOver=true

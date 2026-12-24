@@ -202,8 +202,9 @@ function drawClassicFace(cx, cy, r, f, face) {
     const by = ey - ery - r * 0.12;
     ctx.beginPath();
     if (face.brows === 'snooty' && (side || s1 === 1)) { ctx.moveTo(ex - erx * 1.1, by + r * 0.02); ctx.quadraticCurveTo(ex, by - r * 0.16, ex + erx * 1.2, by - r * 0.02); }
-    else if (face.brows === 'angry') { ctx.moveTo(ex - s1 * erx * 1.1, by - r * 0.05); ctx.lineTo(ex + s1 * erx * 1.1, by + r * 0.06); }
-    else if (face.brows === 'worried') { ctx.moveTo(ex - s1 * erx * 1.1, by + r * 0.05); ctx.lineTo(ex + s1 * erx * 1.1, by - r * 0.05); }
+    // 'angry' slopes down toward the nose (a scowl), 'worried' slopes up toward it. in: which way the nose is from this eye
+    else if (face.brows === 'angry') { const inn = side ? f : -s1; ctx.moveTo(ex - inn * erx * 1.1, by - r * 0.06); ctx.lineTo(ex + inn * erx * 1.1, by + r * 0.07); }
+    else if (face.brows === 'worried') { const inn = side ? f : -s1; ctx.moveTo(ex - inn * erx * 1.1, by + r * 0.05); ctx.lineTo(ex + inn * erx * 1.1, by - r * 0.06); }
     else if (face.brows) { ctx.moveTo(ex - erx * 1.1, by); ctx.lineTo(ex + erx * 1.1, by); }
     if (face.brows) { ctx.lineWidth = lw * 1.3; ctx.strokeStyle = face.hair ? face.hair.color : OUTLINE; ctx.stroke(); ctx.lineWidth = lw; ctx.strokeStyle = OUTLINE; }
   });
@@ -773,7 +774,7 @@ function drawCharacter(c, opts = {}) {
   if (c === NORMAN) { drawFollowNorman(); return; }           // (following someone: escape.js)
   if (c.carriedBy && !opts.riding && !opts.solo) return;      // drawn on top of whoever carries them
   if (c.pianist && !opts.riding && opts.x == null) { drawPianist(c); return; }   // at the piano (foyer.js)
-  if (isKO(c) && !opts.ko && !opts.riding && !opts.solo && !c.climb) { drawKnockedOut(c, opts); return; }   // out cold, on the floor (knockout.js)
+  if (isDown(c) && !opts.ko && !opts.riding && !opts.solo && !c.climb) { drawKnockedOut(c, opts); return; }   // out cold, or tied up: on the floor (knockout.js)
   if (!opts.riding && !opts.fresh && charSprite(c, opts)) return;
   if (c.climb && opts.x == null) opts = Object.assign({}, opts, climbPose(c), { walking: true });
   const d = c.dims, col = c.colors;
@@ -956,14 +957,14 @@ function drawDepthWalk(c, d, col, hipY, headY, TR, away, holding) {
 }
 
 function charBounds(c) {
-  if (isKO(c)) return koBounds(c);                          // lying down
+  if (isDown(c)) return koBounds(c);                        // lying down
   const d = c.dims, s = charScale(c);
   const halfW = Math.max(d.body / 2 + d.armW + 4, d.footW) * s;
   return { x: c.x - halfW, y: c.y - (rideLift(c) + d.height) * s, w: halfW * 2, h: (d.height + 4) * s };
 }
 
 function walkTo(c, x, y, onArrive) {
-  if (c.climb || isHeld(c) || isKO(c)) return;   // busy on the stairs, the guard has hold of them, or out cold
+  if (c.climb || isHeld(c) || isDown(c)) return;   // busy on the stairs, the guard has hold of them, out cold, or tied up
   if (c.pianist) stopPiano(c, true);       // at the piano: get up first
   if (!hopDown(c)) return;                 // up on someone's shoulders: climb down first
   if (rooms[c.room].plan) {                // a 3D room: x, y are a spot on the screen

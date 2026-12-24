@@ -331,7 +331,7 @@ function drawRoomServiceCart(x0, d0, loaded) {
   ctx.strokeStyle = 'rgba(240,240,240,0.4)'; ctx.lineWidth = 2;                                                       // a wisp of pot roast steam
   ctx.beginPath(); ctx.moveTo(dx + 14 * k, dy - 4 * k); ctx.quadraticCurveTo(dx + 22 * k, dy - 14 * k, dx + 16 * k, dy - 24 * k); ctx.stroke();
   const [bx, by] = hallPt(C.x1 - 26, C.h, (C.d0 + C.d1) / 2);                                                          // the bottle
-  drawItemArt('laxative', bx, by, k * 0.7);
+  if (!state.laxTaken) drawItemArt('laxative', bx, by, k * 0.7);   // (unless the men in black have taken it: feast.js)
   const [tx, ty] = hallPt(C.x1 - 10, C.h, C.d1 - 4);                                                                   // the ticket, tucked under it
   ctx.fillStyle = '#fff2f0'; ctx.fillRect(tx - 8 * k, ty - 3 * k, 14 * k, 6 * k);
 }

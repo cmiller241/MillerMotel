@@ -310,6 +310,7 @@ const HAROLD_TALK = [
   [null, "God bless you, friend. And mind the stairs on your way out."],
 ];
 function giveToHarold(me, item) {
+  if (item === 'microchip' || item === 'harddrive') { startAgent(me, item); return; }          // who he really is (agent.js)
   const lines = {
     spraytan: "Oh, don't let Gloria see that. She'd have us both orange by breakfast.",
     sunscreen: "Bless you, but Gloria would sooner set it on fire. She wants MORE sun, not less.",

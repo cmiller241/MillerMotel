@@ -1,0 +1,76 @@
+the cake: Half a birthday cake, on the shelf. It says 'HAPPY BIRTH-'. It's grown a fuzzy green coat. It might be older than me.
+take it: Got the moldy birthday cake. | pockets: cake
+eat it: I'm NOT eating that. Somebody would have to be really, REALLY hungry.
+the door: Room 2. A sign on the knob: 'DO NOT DISTURB. SCIENCE IN PROGRESS.' Something in there goes *bzzzt*.
+open it: open=true | *knock knock*... It's not locked.
+in: lab | Visitors! Come in, come in! Mind the wires. And the coil. And the floor.
+him: A scientist in a lab coat, wild white hair standing straight up. He looks pale and shaky. His stomach is growling like a bear.
+talk: A dog? I haven't seen anything but this workbench in three days. And I haven't eaten in two.
+talk: The Magnus-Matic 3000! A metal attractor. PATENT PENDING. Press the button and every loose bit of metal in the room comes flying to you. Coins! Keys! Spoons!
+talk: I'm STARVING. I'd trade anything for a bite of food. Anything! ...Even the Magnus-Matic.
+the gadget: Hands OFF! That's patent pending! ...Although. For a bite of food, I might be persuaded to part with it.
+read the cake: 'HAPPY BIRTH-'. Happy birth what? Happy birthday to the mold, I guess.
+give him the cake: Scientist: CAKE?! For ME?! ...It's a little fuzzy. ...FUZZY IS JUST EXTRA FLAVOR! *nom nom nom* | Scientist: Mmmf. Best cake I ever had. Here! Take the Magnus-Matic 3000! Press the button, and every loose bit of metal in the room comes flying straight to you! | Mom: Got the Magnus-Matic 3000! ...A metal attractor. Neat!
+  pockets: attractor | fed=true | gadget on the bench: false
+him now: A scientist in a lab coat, wild white hair standing straight up. He looks a LOT happier. There's frosting in his eyebrows.
+use it in the lab: Not in HERE! Everything in my lab is bolted down. I learned that the hard way.
+in Room 6: *WHIRRRR*... *CLINK!* Ha! A quarter! It works! | pulling: 1
+  then: quarters=1 | taken=true | pockets: attractor, quarter
+again: *WHIRRRR*... Nothing. No loose metal around here.
+pockets full, in the kitchen: *WHIRRRR*... The quarters are tugging toward me... but my pockets are full. | quarter there: true
+the guard: Motel security. Arms like tree trunks. He hasn't blinked once. A big ring of keys hangs off his belt. One of them is bright green.
+in the lobby: Mom: *WHIRRRR*... | Mom: *THWACK!* Whoa! A green key just shot right off the guard's belt! | Security guard: ...Huh? My key ring just-- HEY. Where'd my green key go? | Security guard: ...Eh. Nobody ever goes in that side door anyway.
+  pockets: attractor, quarter, greenkey (2 quarters) | greenKeyTaken=true
+  the guard now: Motel security. Arms like tree trunks. He hasn't blinked once.
+the key: A big key, painted bright green. It flew right off the security guard's belt. Green, like... a green door?
+again, in the lobby: *WHIRRRR*... Nothing. No loose metal around here.
+side yard spots: Backyard, Front yard, Green door, Lantern, Window, Window, Window, Window, Mansion
+the door: A green door with a sign: 'SECURITY. STAFF ONLY.' It has a keyhole. A big one.
+go in, locked: It's locked.
+unlock with the duck: The rubber duck doesn't fit the lock.
+unlock with the key: *click* The green key fits the green door! Who'd have guessed. | open=true
+in: security | Whoa. Screens everywhere. The cameras see the whole motel from in here!
+security spots: Rewind button, Monitors, Control panel, Chair, Poster, Door
+the screens: Six screens: the lobby, the pool, the hall upstairs, the bar, the kitchen... and the penthouse. Everything's live. Nothing's moving.
+the button: A big red button on the control panel: REWIND. It's practically begging to be pushed.
+rewind: cutscene=tape | tape is 67s long
+[<< REWIND]
+[CAM 7  BASEMENT]
+  Norman: Woof!
+  Norman: *sniff sniff*... *sniff*
+[CAM 1  LOBBY]
+  Clerk: Is that... a DOG? In MY lobby?!
+  Clerk: Security! SECURITY!
+  Security guard: Hey! HEY! Get back here!
+[CAM 8  ROOM 4]
+  Harold: Well, bless you, little fella. Are you lost?
+  Harold: ...Go in peace, little lamb. Er. Little dog.
+[CAM 9  ROOM 6]
+  Norman: Woof! Woof!
+  Skye: Ha! You want in on this? Sorry, pup. No paws on the ball.
+  Skye: ...Okay. ONE bump.
+[CAM 10  ROOM 3]
+  Painter: My PAINT! You... you...
+  Painter: ...You've made the floor a MASTERPIECE. Come back! I'll call it 'Dog'!
+[CAM 11  ROOM 9]
+  Rocker: *WEEDLY-WEEDLY-WEEEEEEE*
+  Norman: AROOOOOOOOO!
+  Rocker: WHOA! Harmony! Little dude, you're IN the band!
+[CAM 5  KITCHEN]
+  Chef: My SAUSAGES! Come back here, you fluffy little THIEF!
+[CAM 4  BAR]
+  Lou: Sorry, pal. We don't serve your kind.
+  Norman: ...*whine*
+  Lou: ...Okay. ONE bowl of water. On the house.
+[CAM 6  PENTHOUSE]
+  Man in black: The drive is safe. Nobody will ever find it here.
+  Short man in black: Government secrets, hidden in a motel. Genius, boss.
+  Norman: *GULP*
+  Short man in black: ...Boss? Did that dog just EAT the drive?
+  Man in black: GET HIM!
+  Man in black: Lock him in the crate. NOBODY leaves this room until that drive... comes back out.
+[END OF TAPE]
+after: tapeSeen=true | Norman ATE their hard drive?! THAT'S why those two men in black have got him locked up in the penthouse!
+  then: ...Oh, Norman. You'll eat anything. Hang on, buddy. We're coming.
+skipped: cutscene=null | Norman ATE their hard drive?! THAT'S why those two men in black have got him locked up in the penthouse!
+out: side x=700

@@ -146,7 +146,7 @@ function peopleToDraw() {
     const i = list.findIndex(c => c.y > n.y);
     list.splice(i < 0 ? list.length : i, 0, n);
   }
-  if (state.normanFree && NORMAN.room === room && !rooms[room].plan) {   // Norman, following someone (escape.js)
+  if ((state.normanFree || NORMAN.loose) && NORMAN.room === room && !rooms[room].plan) {   // Norman, following someone (escape.js), or let out by the men in black (feast.js)
     const i = list.findIndex(c => c.y > NORMAN.y);
     list.splice(i < 0 ? list.length : i, 0, NORMAN);
   }

@@ -1,6 +1,6 @@
 // The maid's penthouse keycard (kitchen.js, penthouse.js, elevator.js). While she's awake it stays
 // on her belt; once the knockout gas has put her out, it can be taken. With it, the elevator's P
-// button works: up you go, the two men in black see you, and they send you straight back down.
+// button works: up you go, the two men in black see you, and they tie you up and leave you on the floor.
 function test() {
 let T = 0;
 const timers = [], realTimeout = setTimeout;

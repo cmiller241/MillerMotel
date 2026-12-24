@@ -46,6 +46,9 @@ function frame(now) {
   updateElevator();
   updateKnockout();
   updateVolleyballs();
+  updatePulls();                                                   // things flying to the metal attractor (lab.js)
+  updateRoof(dt);                                                  // the scientist's trips up to look at the stars (roof.js)
+  updatePiranhas(dt);                                              // the pool, the kid and the old woman (piranha.js)
   if (arcade) updateArcade(dt);                                    // (arcade.js)
   if (turning) updateTurn(dt);
   syncRiders();
@@ -103,6 +106,7 @@ function frame(now) {
     if (!room.drawsPeople) for (const c of peopleToDraw()) solid(() => drawCharacter(c));
     if (room.drawFront) room.drawFront();     // foreground pieces (e.g. the near gate pillar)
     if (VB.flights.length) solid(() => drawVolleyballs(me.room));   // (room6.js)
+    if (PULLS.length) solid(() => drawPulls(me.room));              // (lab.js)
   }
   sceneCtx.setTransform(1, 0, 0, 1, 0, 0);
 
@@ -132,7 +136,9 @@ function frame(now) {
   if (switchOpen) drawSwitchModal();
   if (elevatorPanel) drawElevatorPanel();
   if (arcade) drawArcade();
+  if (cutscene && cutscene.kind === 'tape') drawTape();             // the security tape (security.js)
   if (state.gameWon) drawEnding();                                 // (escape.js)
+  if (state.gameOver) drawGameOver();
   ctx = sceneCtx;
 
   requestAnimationFrame(frame);

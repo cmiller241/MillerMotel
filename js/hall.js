@@ -12,13 +12,13 @@ const HALL = { HX: 150, HZ0: 0, HZ1: 520,        // the stairwell opening
 const HALL_D = 700;                              // how far the camera stays behind the player
 const HALL_PPU = 2;                              // wall picture px per unit
 const HALL_DOORS = [
-  { wall: 'back', at: -260, desc: "A bedroom door. Is someone snoring in there?", open: "It's locked." },
+  { wall: 'back', at: -260, room12: true },                    // Room 12: the movie star's (room12.js)
   { wall: 'back', at: ELEV_HALL_AT, elevator: true },            // the elevator, right of the stairs (elevator.js)
   { wall: 'left', at: 650, desc: "A narrow door. Probably a linen closet.", open: "Locked. Who locks a closet?" },
   { wall: 'left', at: R4_HALL_AT, room4: true },               // Room 4: Harold and Gloria's (room4.js)
   { wall: 'left', at: -130, room9: true, desc: "A door with a brass 9 on it. Somebody's playing electric guitar in there." },
   { wall: 'right', at: R3_HALL_AT, room3: true },              // Room 3: the painter's (room3.js)
-  { wall: 'right', at: 260, desc: "A door with little scratches near the bottom. A dog, once?", open: "It's locked." },
+  { wall: 'right', at: 260, lab: true },                       // Room 2: the scientist's lab (lab.js)
   { wall: 'right', at: R6_HALL_AT, room6: true },              // Room 6: Skye Malone's, the door ajar (room6.js)
 ];
 const HALL_SCONCES = [{ wall: 'back', at: -130 }, { wall: 'back', at: 130 }, { wall: 'left', at: 455 }, { wall: 'left', at: 65 },
@@ -41,6 +41,8 @@ function paintHallDoor(u, d) {
   if (d && d.room3 && paintRoom3Door(u, G)) return;
   if (d && d.room4 && paintRoom4Door(u, G)) return;
   if (d && d.room6 && paintRoom6Door(u, G)) return;
+  if (d && d.lab && paintLabDoor(u, G)) return;
+  if (d && d.room12 && paintRoom12Door(u, G)) return;
   if (d && d.elevator) { drawElevator(u - 58, G - 218, 116, 218, 'upstairs'); return; }
   if (d && d.room9 && state.room9DoorOpen) {                 // open: Room 9's warm light and wallpaper beyond
     ctx.fillStyle = '#2a180f';
@@ -337,7 +339,7 @@ function hallRoute(ax, az, bx, bz) {
   return path;
 }
 function walkTo3(c, x, z, onArrive) {
-  if (c.climb || isHeld(c) || isKO(c)) return;
+  if (c.climb || isHeld(c) || isDown(c)) return;
   if (!hopDown(c)) return;
   c.danceUntil = 0;
   const t = hallClamp(x, z);
@@ -384,7 +386,7 @@ const hallSpots = [
     get desc() { return elevatorDesc('upstairs'); }, suggest: () => state.elevatorOpen === 'upstairs' ? 'Go' : 'Push',
     verbs: elevatorVerbs('upstairs') })),
   ...HALL_DOORS.filter(d => !d.elevator).map(d => ({
-    name: 'Door', get poly() { return hallRectPoly(d.wall, d.at, 58, 0, 228); },
+    name: 'Door', door: d, get poly() { return hallRectPoly(d.wall, d.at, 58, 0, 228); },
     walk3: (() => { const p = hallAt3(d.wall, d.at, 0, 70); return { x: p[0], z: p[2] }; })(),
     get desc() { return d.room3 ? room3HallDesc() : d.room4 ? room4HallDesc() : d.room6 ? room6HallDesc() : d.room9 && state.room9DoorOpen ? "Room 9's door is open. Loud guitar is pouring out." : d.desc; },
     suggest: d.room9 ? () => (state.room9DoorOpen ? 'Go' : 'Open') : d.room3 ? () => (state.room3DoorOpen ? 'Go' : 'Open') : d.room4 ? () => (state.room4DoorOpen ? 'Go' : 'Open') : d.room6 ? () => 'Go' : undefined,

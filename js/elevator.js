@@ -2,11 +2,12 @@
 // wall of the hall upstairs, and in the basement (right under the foyer's). Push the button
 // beside the doors to call it; Go into it and pick a floor. Its panel goes B, 1, 2, 3 and
 // Penthouse: 3 is the Top Shelf lounge (bar.js), and the penthouse button needs the maid's penthouse keycard.
+// Above that, R: the roof (roof.js), where the scientist goes to look at the stars.
 
-const ELEV_FLOORS = ['basement', 'foyer', 'upstairs', 'floor3', 'penthouse'];   // the floors you can get out at, bottom to top (going UP to the penthouse takes a keycard)
-const ELEV_BUTTONS = ['basement', 'foyer', 'upstairs', 'floor3', 'penthouse'];   // every button on the panel (and mark on the dial)
-const ELEV_LABEL = { basement: 'B', foyer: '1', upstairs: '2', floor3: '3', penthouse: 'P' };
-const ELEV_NAME = { basement: 'Basement', foyer: 'Lobby', upstairs: 'Guest rooms', floor3: 'Top Shelf lounge', penthouse: 'Penthouse' };
+const ELEV_FLOORS = ['basement', 'foyer', 'upstairs', 'floor3', 'penthouse', 'roof'];   // the floors you can get out at, bottom to top (going UP to the penthouse takes a keycard)
+const ELEV_BUTTONS = ['basement', 'foyer', 'upstairs', 'floor3', 'penthouse', 'roof'];   // every button on the panel (and mark on the dial)
+const ELEV_LABEL = { basement: 'B', foyer: '1', upstairs: '2', floor3: '3', penthouse: 'P', roof: 'R' };
+const ELEV_NAME = { basement: 'Basement', foyer: 'Lobby', upstairs: 'Guest rooms', floor3: 'Top Shelf lounge', penthouse: 'Penthouse', roof: 'Roof' };
 const ELEV = { x: 1140, y: 110, w: 132, h: 180 };                   // its doors in the foyer and the basement back walls
 const ELEV_HALL_AT = 260;                                           // ...and along the back wall of the hall upstairs (right of the stairs)
 const ELEV_WAIT = 2.4;                                              // seconds for the car to come when it's called
@@ -104,6 +105,7 @@ const ELEV_ARRIVE_LINES = {
   foyer: "Back in the lobby.",
   upstairs: "Second floor. Guest rooms.",
   floor3: "Third floor. Ooh, it's a lounge! And are those ARCADE GAMES?",
+  roof: "The roof! Whoa. You can see the whole town from up here. And SO many stars.",
 };
 function rideElevator(me, to) {
   elevatorPanel = null;
@@ -157,7 +159,7 @@ function elevatorDesc(floor) {
 let elevatorPanel = null, hoverElevBtn = null;
 const EP = { x: W / 2 - 150, y: 18, w: 300, h: 368 };
 function elevatorButtons() {
-  return ELEV_BUTTONS.slice().reverse().map((f, i) => ({ f, x: EP.x + 36, y: EP.y + 56 + i * 56, w: EP.w - 72, h: 46 }));
+  return ELEV_BUTTONS.slice().reverse().map((f, i) => ({ f, x: EP.x + 36, y: EP.y + 52 + i * 49, w: EP.w - 72, h: 42 }));
 }
 function elevatorButtonAt(mx, my) {
   const b = elevatorButtons().find(b => inRect({ x: mx, y: my }, b));
@@ -186,7 +188,7 @@ function drawElevatorPanel() {
     ctx.beginPath(); ctx.arc(cx, cy, 17, 0, Math.PI * 2);
     ctx.fillStyle = cur ? '#ffb85a' : hov ? '#fff4d8' : '#efe4c8'; ctx.fill(); ctx.stroke();
     ctx.font = UI_FONT(20); ctx.fillStyle = '#3a2810'; ctx.fillText(ELEV_LABEL[b.f], cx, cy + 1);
-    ctx.textAlign = 'left'; ctx.font = UI_FONT(19);
+    ctx.textAlign = 'left'; ctx.font = UI_FONT(17);
     ctx.fillText(ELEV_NAME[b.f] + (cur ? '  (here)' : ''), b.x + 66, cy + 1);
     ctx.textAlign = 'center';
   }

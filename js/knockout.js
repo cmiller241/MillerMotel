@@ -13,9 +13,11 @@
 const KO_SECONDS = 300;
 let koEndsAt = 0;                      // when the gas wears off (for the countdown: escape.js)
 const KO_DELAY = 2600;                 // ms from the gas going in to the motel dropping off
-const HOTEL_ROOMS = ['foyer', 'upstairs', 'motel', 'room3', 'room4', 'room6', 'basement', 'kitchen', 'floor3', 'penthouse'];   // indoors
+const HOTEL_ROOMS = ['foyer', 'upstairs', 'motel', 'room3', 'room4', 'room6', 'basement', 'kitchen', 'floor3', 'penthouse', 'lab', 'security', 'room12', 'roof'];   // indoors
 
 function isKO(c) { return !!c && c.koUntil != null && tNow < c.koUntil; }
+// on the floor and going nowhere: out cold, or tied up and gagged by the men in black (escape.js)
+function isDown(c) { return isKO(c) || !!(c && c.tied); }
 // is n there, and awake, to see what you're doing in that room?
 function watching(n, room) { return n.room === room && !isKO(n); }
 
@@ -99,6 +101,28 @@ function drawKnockedOut(c, opts) {
   ctx.translate(x, y);
   ctx.rotate(-f * Math.PI / 2);
   drawCharacter(c, { still: true, ko: true, fresh: true, noShadow: true, solo: true, x: f * hw * s, y: H * s / 2, scale: s });
+  if (c.tied) drawRopes(c, f * hw * s, H * s / 2, s);
+  ctx.restore();
+}
+// tied up: rope round the ankles, the knees, the arms and the middle, and a gag over the mouth.
+// (Drawn in the lying person's own frame: as if they were standing, feet at (x, y).)
+function drawRopes(c, x, y, s) {
+  const d = c.dims, TR = torsoRadii(d), hip = d.footH + d.shin + d.thigh;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const band = (h, half, th) => {
+    ctx.fillStyle = '#c8a868'; ctx.strokeStyle = '#6a5030'; ctx.lineWidth = 1.2;
+    ctx.fillRect(-half, -h - th / 2, half * 2, th); ctx.strokeRect(-half, -h - th / 2, half * 2, th);
+    for (let k = -half + 3; k < half; k += 5) { ctx.beginPath(); ctx.moveTo(k, -h - th / 2); ctx.lineTo(k + 3, -h + th / 2); ctx.stroke(); }   // the twist of the rope
+  };
+  const armsW = TR.rx + d.armW + 3;
+  band(d.footH + 6, d.footW * 0.75, 6);                                   // ankles
+  band(d.footH + d.shin, d.legW + 6, 6);                                  // knees
+  band(hip + d.body * 0.3, armsW, 7);                                     // round the middle, arms and all
+  band(hip + d.body * 0.75, armsW, 7);
+  { const h = hip + d.body + 2 + d.head * 0.72;                           // the gag: a sock, tied round the head
+    ctx.fillStyle = '#f2efe6'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.5;
+    ctx.fillRect(-d.head * 1.02, -h - 4, d.head * 2.04, 8); ctx.strokeRect(-d.head * 1.02, -h - 4, d.head * 2.04, 8);
+    ctx.fillStyle = '#c83a3a'; ctx.fillRect(-d.head * 1.02, -h - 4, 5, 8); }   // (the sock's red toe)
   ctx.restore();
 }
 // where a sleeper's head is, in the room

@@ -653,7 +653,7 @@ rooms.foyer = {
     npcSpot(GUARD, { walkX: GUARD.at.x - 70, walkY: DESK_FRONT_Y + 6,
       koDesc: "The guard's flat on his back, snoring like a leaf blower.",
       koVerbs: { 'Pick up': me => say(me, "Even asleep, he weighs more than the car.") },
-      desc: "Motel security. Arms like tree trunks. He hasn't blinked once.",
+      get desc() { return "Motel security. Arms like tree trunks. He hasn't blinked once." + (state.greenKeyTaken ? "" : " A big ring of keys hangs off his belt. One of them is bright green."); },
       verbs: { 'Talk to': talkToGuard, 'Give': me => say(GUARD, "No."),
                'Push': me => say(GUARD, "Try that again. I dare you."), 'Pull': me => say(GUARD, "Try that again. I dare you."),
                'Pick up': me => say(me, "Not a chance.") } }),

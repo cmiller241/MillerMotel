@@ -31,7 +31,7 @@ ITEMS.cagekey = {
 
 // ---------- the men in black ----------
 const THUGS = () => [THUG, THUG2];
-function thugsAway() { return state.thugsDead || THUG.room === 'phbath' || (isKO(THUG) && isKO(THUG2)); }
+function thugsAway() { return state.thugsDead || state.thugsGone || THUG.room === 'phbath' || (isKO(THUG) && isKO(THUG2)); }
 function thugsWatching() { return THUG.room === 'penthouse' && !state.thugsDead && !isKO(THUG) && !THUG.roaming; }
 function placeThugs() { for (const n of THUGS()) { n.roaming = false; n.room = 'penthouse'; n.targetX = n.targetY = null; n.walkPhase = 0; n.depthDir = null; placeNPC(n); } sceneChanged(); }
 
@@ -78,7 +78,7 @@ function startMeal() {
 function mealSeat(n) { const [x, y] = hallPt(n === THUG ? CART.x - 22 : CART.x + CART_W + 22, 0, CART.d + CART_D * 0.6); return [x, y]; }
 function bathDoorPt() { const [x, y] = hallPt(MR.X0 + 34, 0, (PH_BEDROOM.d0 + PH_BEDROOM.d1) / 2 + 14); return [x, y]; }
 function stepBoth(pt, speed, dt) { let done = true; for (const n of THUGS()) { const [x, y] = pt(n); if (!npcStep(n, x, y, speed, dt)) done = false; } return done; }
-function whoSees() { return cartRider() && cartRider().room === 'penthouse' ? cartRider() : characters.find(c => c.room === 'penthouse' && !isKO(c)); }
+function whoSees() { return cartRider() && cartRider().room === 'penthouse' ? cartRider() : characters.find(c => c.room === 'penthouse' && !isDown(c)); }
 function finishMeal(quietly) {                     // eaten: off to the bathroom, or down for good
   setState({ roastEaten: true, cartLoaded: false });
   if (state.roastSpiked === 'laxative') {
@@ -135,7 +135,67 @@ function startCaught(me) {
   setElevator({ elevatorAt: 'penthouse', elevatorOpen: 'penthouse', elevatorCalledTo: null });
   for (const n of THUGS()) n.facing = me.x > n.x ? 1 : -1;
   giveItemId = null; currentVerb = 'Go';
-  cutscene = { kind: 'bounce', step: 'spotted', timer: 0.3, focus: null, who: me, caught: true };
+  cutscene = { kind: 'bounce', step: 'caught', timer: 0.3, focus: null, who: me, caught: true };
+}
+
+// ---------- tied up ----------
+// Caught (penthouse.js: updateBounce), they're tied up with the curtain cord, gagged with a sock, and
+// left lying on the floor, in a row along the front of the room. Anyone else can untie them, once the
+// men are out of the way (asleep, in the bathroom, or worse), or they'd be tied up next.
+const TIED_SPOTS = [560, 680, 450, 760, 340];
+const TIED_D = 160;
+function tieUp(me) {
+  if (me.carrying) unstack(me);
+  const used = characters.filter(c => c.tied && c.room === 'penthouse').map(c => c.tiedSlot);
+  const slot = TIED_SPOTS.findIndex((x, i) => !used.includes(i));
+  Object.assign(me, { tied: true, tiedSlot: slot, koSide: 1, targetX: null, targetY: null, path: null, path3: null, onArrive: null,
+                      walkPhase: 0, depthDir: null, danceUntil: 0, pose: null });
+  [me.x, me.y] = hallPt(TIED_SPOTS[Math.max(0, slot)], 0, TIED_D);
+  playRope();
+  sceneChanged();
+}
+function untie(me, other) {
+  const go = () => {
+    if (!other.tied) return;
+    other.tied = false; other.tiedSlot = null;
+    other.y -= 4;
+    sceneChanged();
+    say(me, "Hold still... there! You're free!");
+    setTimeout(() => say(other, { Dad: "Thanks! Ugh. That sock tasted like a foot. A big foot.", Mom: "Thank you! I am going to need a LOT of mouthwash.",
+      Anthony: "Thanks! I've been humming the same three notes for an hour.", Ava: "Thank you! My nose itched the WHOLE time.",
+      Adriana: "Thanks! Theory: that was not a clean sock." }[other.name] || "Thanks!"), 1800);
+  };
+  if (Math.abs(me.x - other.x) < 70 * charScale(other) && Math.abs(me.y - other.y) < 30) { go(); return; }
+  walkTo(me, other.x + (me.x < other.x ? -70 : 70) * charScale(other), other.y + 6, go);
+}
+function tiedClick(me, other, verb) {
+  if (verb === 'What is') { say(me, "Tied up with curtain cord, with a sock stuffed in their mouth, lying on the floor."); return; }
+  if (verb === 'Talk to') { say(me, "Are you okay?"); setTimeout(() => say(other, "Get me out of these ropes!"), 1300); return; }
+  if (['Open', 'Pull', 'Use', 'Pick up', 'Fix', 'Unlock', 'Push'].includes(verb)) { untie(me, other); return; }
+  if (verb === 'Go') { walkTo(me, other.x + (me.x < other.x ? -70 : 70) * charScale(other), other.y + 6); return; }
+  say(me, "They need untying, not that.");
+}
+function playRope() {                                              // *zzzip* ...*zzzip*
+  const ac = getAudio();
+  if (!ac) return;
+  for (const t0 of [0, 0.35, 0.7]) {
+    const len = 0.22, buf = ac.createBuffer(1, Math.floor(ac.sampleRate * len), ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / d.length);
+    const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 1800; g.gain.value = 0.25;
+    src.connect(bp).connect(g).connect(ac.destination); src.start(ac.currentTime + 0.02 + t0);
+  }
+}
+function drawGameOver() {
+  const u = Math.min(1, (tNow - endingAt) / 1.5);
+  ctx.save();
+  ctx.fillStyle = 'rgba(8,6,16,' + (0.85 * u) + ')'; ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = u; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = UI_FONT(56); ctx.fillStyle = '#ff8a6a'; ctx.fillText('CAUGHT!', W / 2, H / 2 - 90);
+  ctx.font = UI_FONT(24); ctx.fillStyle = '#f4f0e6'; ctx.fillText("The whole family's tied up in the penthouse.", W / 2, H / 2 - 20);
+  ctx.font = UI_FONT(18); ctx.fillStyle = '#c8c0d8'; ctx.fillText("Nobody's left to untie anybody. Poor Norman.", W / 2, H / 2 + 20);
+  if (tNow - endingAt > 2) { ctx.font = UI_FONT(16); ctx.fillStyle = '#a8a0b8'; ctx.fillText('Click to try again', W / 2, H - 40); }
+  ctx.restore();
 }
 
 // ---------- the crate, the key and Norman ----------
@@ -162,12 +222,15 @@ function talkToNormanCaged(me) {
 // following: a little way behind whoever let him out, wherever they go
 function updateNorman(dt) {
   const n = NORMAN;
-  if (!state.normanFree || !n.follow) return;
   if (n.speech && (n.speechTimer -= dt) <= 0) n.speech = null;
+  if (n.loose) { updateLooseNorman(dt); return; }   // (out of his crate for a while, with the men in black: feast.js)
+  if (!state.normanFree || !n.follow) return;
+  if (n.hold) { n.moving = false; return; }       // (staying put: agent.js)
   const c = n.follow;
   const behind = () => { const s = charScale(c), f = c.facing || 1; return [c.x - f * 58 * s, c.y + 5]; };
   if (n.room !== c.room) {                        // they've gone through a door, or up or down in the elevator: so has he
     n.room = c.room;
+    n.since = tNow;                               // (when he came in: agent.js)
     [n.x, n.y] = behind();
     return;
   }
@@ -185,6 +248,7 @@ function drawFollowNorman() {
   ctx.save();
   ctx.translate(n.x, n.y); ctx.scale(k * n.f, k);
   ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(2, 0, 26, 6, 0, 0, Math.PI * 2); ctx.fill();
+  if (n.squat) { ctx.translate(Math.sin(tNow * 40) * 0.8, 5); ctx.scale(1.04, 0.86); }   // hunched over, straining (agent.js)
   drawPomSide(n.phase, n.moving);
   ctx.restore();
 }
@@ -192,7 +256,7 @@ function drawFollowNorman() {
 // ---------- the crate, drawn in the penthouse (drawPenthouse calls this) ----------
 function drawCage() {
   const C = CAGE;
-  if (!state.normanFree) {                         // Norman, inside, looking out at us
+  if (!state.normanFree && !NORMAN.loose) {        // Norman, inside, looking out at us
     const [nx, ny] = hallPt((C.x0 + C.x1) / 2 - 4, 0, (C.d0 + C.d1) / 2 + 6), k = scaleAt('penthouse', ny) * 1.05;
     ctx.save(); ctx.translate(nx - 24 * k, ny); ctx.scale(k, k); drawPomSide(0, false); ctx.restore();
   }
@@ -254,8 +318,14 @@ function drawEnding() {
   ctx.fillStyle = 'rgba(8,6,16,' + (0.85 * u) + ')'; ctx.fillRect(0, 0, W, H);
   ctx.globalAlpha = u; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = UI_FONT(64); ctx.fillStyle = '#ffd36a'; ctx.fillText('THE END', W / 2, H / 2 - 110);
-  ctx.font = UI_FONT(26); ctx.fillStyle = '#f4f0e6'; ctx.fillText("Norman is safe, and on his way home.", W / 2, H / 2 - 40);
-  ctx.font = UI_FONT(18); ctx.fillStyle = '#c8c0d8'; ctx.fillText("(And those two men in black never did get their hard drive back.)", W / 2, H / 2);
+  const agent = state.endingKind === 'agent';                       // (Harold got the chip: agent.js)
+  ctx.font = UI_FONT(26); ctx.fillStyle = '#f4f0e6'; ctx.fillText(agent ? "Norman saved America!" : "Norman is safe, and on his way home.", W / 2, H / 2 - 40);
+  ctx.font = UI_FONT(18); ctx.fillStyle = '#c8c0d8';
+  ctx.fillText(agent ? (state.thugsDead ? "(The two men in black never left the penthouse. Norman got a medal. He ate that, too.)"
+                       : state.feastDone ? "(The two men in black led the agents straight to their boss. Norman got a medal. He ate that, too.)"
+                       : "(The two men in black left the motel in handcuffs. Norman got a medal. He ate that, too.)")
+              : state.feastDone ? (state.driveStolen ? "(Those two men in black are in for a BIG surprise when they get to their boss.)" : "(The two men in black got away with their hard drive. Somewhere out there, America is in big trouble.)")
+              : "(And those two men in black never did get their hard drive back.)", W / 2, H / 2);
   ctx.save(); ctx.translate(W / 2 - 30, H / 2 + 120); ctx.scale(1.6, 1.6); drawPomSide(tNow * 8, true); ctx.restore();   // a happy dog, running home
   if (tNow - endingAt > 2) { ctx.font = UI_FONT(16); ctx.fillStyle = '#a8a0b8'; ctx.fillText('Click to play again', W / 2, H - 40); }
   ctx.restore();
@@ -265,14 +335,18 @@ function endingClick() { if (tNow - endingAt > 2 && typeof location !== 'undefin
 // ---------- every frame ----------
 function updateEscape(dt) {
   updateNorman(dt);
-  if (state.gameWon || cutscene) return;
+  if (state.gameWon || state.gameOver || cutscene) return;
+  if (characters.every(c => c.tied)) { setState({ gameOver: true }); endingAt = tNow; return; }   // nobody left to untie anybody
+  if (poopReady()) { startPoop(); return; }                           // Norman, meeting Harold (agent.js)
   if (THUG.room === 'phbath' && tNow >= phBathUntil) {                // out of the bathroom, a little pale
     placeThugs();
     if (activeChar().room === 'penthouse') say(THUG, "...We will never speak of this.");
   }
   if (mealReady()) { startMeal(); return; }
+  if (feastReady()) { startFeast(); return; }                         // nobody did anything about that roast (feast.js)
+  updateLeaving(dt);                                                  // ...and off they go, with their drive
   if (thugsWatching()) {                                              // anyone out in the open up there gets caught
-    const me = characters.find(c => c.room === 'penthouse' && !c.underCart && !isKO(c));
+    const me = characters.find(c => c.room === 'penthouse' && !c.underCart && !isDown(c));
     if (me) { startCaught(me); return; }
   }
   if (state.normanFree && NORMAN.follow && !HOTEL_ROOMS.includes(NORMAN.room) && rooms[NORMAN.room]) startEnding(NORMAN.follow);

@@ -1,0 +1,64 @@
+after 29 seconds: cutscene=null | feastDone=false
+after 30: they do it themselves (20 lines)
+  Man in black: Enough waiting. Let's get our drive back. Bring me that laxative.
+  Short man in black: One bottle of LAX-O-MAX. Extra strength. ...It says, 'Do not exceed one teaspoon.'
+  Man in black: He ate a hard drive. Give him the bottle.
+  Short man in black: *glug glug glug glug glug*
+  Man in black: *click* Out. Dinner time, fluffy.
+  Norman: *slurp slurp slurp slurp*
+  Short man in black: Look at him go. He LIKES it.
+  Man in black: He likes everything. That's how we got here.
+  Man in black: And while the dog does his part... we eat. Pot roast.
+  Short man in black: *munch munch munch*
+  Short man in black: Mmm! Not bad. ...Could use some soup.
+  Norman: ...urp.
+  Man in black: Here it comes.
+  Norman: Hnnnnngh...
+  Norman: *PLOP*
+  Man in black: There it is. Pick it up.
+  Short man in black: Why is it always ME?!
+  Man in black: Coffee table. Pomeranian.
+  Short man in black: Ew. Ew. EW. EWWWW. ...Got it.
+  Adriana: (They got their drive back... and now they're taking it to their boss!)
+then: roastEaten=true | laxTaken=true | drive taken=true | carried=true | poop in the penthouse: true
+the poop: Norman's... gift. Minus one hard drive. Somebody went in there with their bare hands, and it wasn't me.
+the cart: The room service cart. I'm under it. Nothing left on top but a very clean plate.
+pour in the laxative now: Shh. Not a sound. | spiked=null
+try to come out: Not with those two right there. I'm staying under this cart.
+on their way out:
+  Man in black: Back in the box, fluffy.
+  Norman: *whimper*
+  Short man in black: And the dog? Do we... you know. Put him out to pasture?
+  Man in black: Not now. He's not going anywhere. We'll come back for the dog later.
+  Man in black: Right now, that drive goes to the boss. Tonight. And then...
+  Short man in black: ...goodbye, America. Heh. Heh heh heh.
+Norman back in his crate: loose=false | normanFree=false | elevator open=null
+in the lobby:
+men in foyer, foyer | elevator at foyer
+the attractor: *WHIRRRR*...
+  then: *fwip!* (The hard drive! Right out of his pocket... and he didn't feel a thing.) | pockets: attractor, quarter, greenkey, harddrive | carried=false
+again: *WHIRRRR*... Nothing. No loose metal around here.
+out the door and away:
+  Security guard: ...Huh? My key ring just-- HEY. Where'd my green key go?
+  Clerk: Checking out, gentlemen? I do hope your stay was... satisfactory?
+  Security guard: ...Eh. Nobody ever goes in that side door anyway.
+  Man in black: Two stars.
+gone: true | men in gone | front door open=true | thugsAway=true
+Adriana comes out: Okay. Coming out. | underCart=false
+read the drive: A red label: 'TOP SECRET. PROPERTY OF THE UNITED STATES GOVERNMENT.' Under it, in pen: 'DO NOT LOSE.' ...Too late.
+Norman poops in Room 4? false
+give Harold the drive:
+  Harold: Is that... Merciful heavens. Is that the DRIVE?!
+  Dad: Norman ate it. Then he, um... gave it back. Then those two took it, and I took it right back off them. With a magnet.
+  Harold: Friend, you have no idea what you've just done. Thank you. From the bottom of my heart: thank you.
+  Harold: I suppose there's no harm in telling you now. I'm not a preacher. Harold isn't even my real name.
+  Harold: I'm a federal agent. Undercover. I've been on the trail of those two men in the penthouse for eight long months.
+  Harold: They're terrorists. The worst kind there is: the patient kind. They stole that drive right out from under the government's nose.
+  Harold: Everything's on it. Codes. Plans. Names. In the wrong hands, it would have brought this whole country to its knees.
+  Harold: I've been sitting in this room for three days, praying for a chance to get it off them. And you just... pulled it right out of their pockets.
+  Harold: There's a team on its way. Those two walked out of here thinking they still had it. They'll lead us straight to their boss.
+  Harold: And don't you worry about your dog. My team will have him out of that penthouse in five minutes flat.
+  Harold: You, and your family, and that magnificent, slightly smelly dog... you saved America tonight.
+  Dad: We... saved AMERICA?! Wait till Norman hears about this!
+  Harold: God bless you, friend. And God bless that dog.
+the end: gameWon=true | endingKind=agent

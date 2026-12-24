@@ -7,4 +7,4 @@ from the foyer: kid null, lifeguard null
 Lifeguard: spot true, Ava says: Hi! Have you seen a dog?
 Old woman: spot true, Ava says: Excuse me?
 Kid: spot true, Ava says: Hey, kid! Have you seen a dog?
-push the old woman: I'm not pushing a nice old lady into a pool!
+push the old woman: I'm not pushing a nice old lady into a pool! ...Not while she's awake, anyway.

@@ -1,0 +1,56 @@
+the bowl: A fish bowl, full of piranhas. Little red bellies, big sharp teeth. They're all watching the scientist. He's watching them back, lovingly.
+take it: Hands OFF Pygocentrus! They're in the middle of an experiment. And they haven't been fed since Tuesday. | have it: false
+talk about them: Pygocentrus nattereri! The red-bellied piranha. Forty-one teeth apiece, interlocking, like a zipper. They replace them a quarter at a time, all their lives. MAGNIFICENT.
+he leaves: Scientist: Time for my nightly observations! I'm off to the roof to gaze at the stars. Don't touch ANYTHING. ...Especially the fish. | now in away
+take it now: Easy... eeeasy... Nobody bite anybody...
+  have it: true | lab spots: Magnus-Matic 3000, Workbench, Chalkboard
+roof spots: Telescope, Elevator, Folding chair, Water tower, Radio mast, Air conditioner, Edge of the roof
+he arrives: Scientist: Ahh. There you are, my beauties. Good evening, Andromeda. | elevator at roof | at the scope: true
+talk: My piranhas, of course! Nobody gets past THEM. ...Well. They're in a bowl. But they LOOK fierce.
+telescope: Whoa. Saturn! You can actually see the rings! ...It looks fake. It's not fake, right?
+  Whoa. Saturn! You can actually see the rings! ...It looks fake. It's not fake, right?
+buttons: R P 3 2 1 B | last ends at 357 of 386
+he goes home: Scientist: Well! The universe will still be here tomorrow. Probably. Back to the lab! / Scientist: ...Pygocentrus? PYGOCENTRUS?! Where are my PIRANHAS?! ...Hm. They'll turn up. They always do. Usually in somebody's bathtub. | in lab | timer 110
+push her, awake? I'm not pushing a nice old lady into a pool! ...Not while she's awake, anyway.
+push her in:
+  Dad: Sorry, ma'am... *heave*
+  Old woman: *SPLOOSH!* AAAH! COLD! COLD! COLD! COLD!
+  Old woman: HELP! Lifeguard! LIFEGUARD! I can't touch the bottom!
+  Kid: Marco!
+  Old woman: POLO! HELP! POLO!!
+  Lifeguard: Uh... you're gonna have to save yourself, ma'am. I don't really do the swimming part. I'm more of a chair guy.
+  Old woman: WHO DID THAT?! You little #@$%! Of all the %$#@-ing, &*%$-brained... I'll tan YOUR @#$% so hard you'll glow in the dark!
+  Old woman: ...And don't you DARE tell Harold I said any of that.
+  back on her chair: asleep=false | lift -15 | push again: I think she's been pushed enough for one night.
+  later: Kid: Marco! / Lifeguard: ...Polo. / Kid: Marco! / Lifeguard: ...Polo. / Old woman: Hmph. All this excitement... I'll just rest my eyes... for one... Zzz...
+pool: A swimming pool, lit up from underneath. It's glowing.
+in go the piranhas:
+  Mom: *sploosh* In you go, little guys. ...Very little guys. With very, very big teeth.
+  Kid: Marco! ...Marco? ...Hey, what's that? ...Is that a FISH? With TEETH?!
+  Kid: AAAAAAAAH! PIRANHAS!!!
+  Lifeguard: Whoa! Don't look at me, kid. I can't swim. Never learned. I just really like the chair.
+  Kid: MOOOOOOOM!
+  kid in room12 | kidHome=true | pool: A swimming pool, glowing from underneath. Little red fish are zipping round and round in it. Lots of little teeth.
+  spots: Lifeguard, Old woman
+  lifeguard: Ran inside screaming for his mom. First time he's been out of that pool in three hours. I'm counting that as a save.
+  go swimming: With PIRANHAS in it? Not a chance.
+push her in, with the piranhas:
+  Dad: Sorry, ma'am... *heave*
+  Old woman: *SPLOOSH!* AAAH! COLD! ...OW! OW! Something's BITING me!
+  Old woman: FISH! FISH WITH TEETH! OW! OW! #@$%! OWWW! GET OFF MY FOOT!
+  Lifeguard: Yeah, I'm not going in THERE. I can't swim on a GOOD day.
+  Old woman: MY SLIPPER! THEY ATE MY SLIPPER! You %$#@-ing little @#$%&! You #@$%-brained, %&*#-faced, *&^%$#@!! I'll have your #@$% stuffed and mounted on my WALL!
+  Old woman: ...I need a minute. And a tetanus shot. And don't you DARE tell Harold I said ANY of that.
+the door: Room 12. There's a big gold star on the door. Someone in there is singing scales. Badly.
+open it: Mom: *knock knock*... It's not locked. / Desiree Dazzle: If you're from the magazine, you're LATE!
+in Room 12:
+  Kid: MOM! MOM! There are PIRANHAS in the POOL! Real ones! They almost ATE me!
+  Desiree Dazzle: Not now, sweetie. Mommy's rehearsing her acceptance speech. ...'I'd like to thank... ME.'
+  Kid: But they had TEETH!
+  Scientist: Time for my nightly observations! I'm off to the roof to gaze at the stars. Don't touch ANYTHING. ...Especially the fish.
+  Desiree Dazzle: So do I, darling. Very expensive ones. Now go sit on your sleeping bag. Mommy's working.
+  Old woman: Hmph. All this excitement... I'll just rest my eyes... for one... Zzz...
+spots: Kid, Desiree Dazzle, Mirror, Poster, Poster, Award, Ring light, Bed, Sleeping bag, Door
+Desiree: Mm-hm. Was there a photographer? No? Then it didn't really happen, did it, darling.
+the kid: There were PIRANHAS in the pool! Real ones! With TEETH! And Mom didn't even look up.
+back out: upstairs

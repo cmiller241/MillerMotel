@@ -1,0 +1,34 @@
+in the hall: poopAt=null | cutscene=null
+Room 4: Norman in room4 | cutscene seen: 8 lines
+  Harold: Oh! Hello there. Did Gloria give you her key? She loses that thing more often than her sunglasses. Come in, come in.
+  Harold: Well, bless my soul! What a magnificent dog! ...Oh, dear. He's got that look.
+  Dad: Norman? Norman, NO. Not here. NOT HERE!
+  Norman: Hnnnnngh...
+  Norman: *PLOP*
+  Dad: I am SO sorry, Harold!
+  Harold: Oh, think nothing of it, friend. It's only carpet. It's seen worse. ...Not much worse.
+  Dad: ...Wait. What's that shiny thing in there?
+after: poop at 871,363 | Norman following again: true
+spots: Microchip, Poop, Quarter
+the shiny thing: Something small and shiny, poking out of Norman's... gift. It's a microchip!
+the poop: Norman's... gift. Something in there is shining.
+pick up the chip: Ew. Ew. EW. EWWWW. ...Okay. Got it.
+  then: Got the microchip. | pockets: microchip
+the poop again: No. I already went in there once. ONCE.
+read the chip: In tiny letters: 'TOP SECRET. PROPERTY OF THE UNITED STATES GOVERNMENT.' ...And a little bit of Norman.
+again: cutscene=null
+give Harold the chip:
+  Harold: Is that... Merciful heavens. Is that the CHIP?!
+  Dad: Norman ate it. In the penthouse. And then he, um... gave it back.
+  Harold: Friend, you have no idea what you've just done. Thank you. From the bottom of my heart: thank you.
+  Harold: I suppose there's no harm in telling you now. I'm not a preacher. Harold isn't even my real name.
+  Harold: I'm a federal agent. Undercover. I've been on the trail of those two men in the penthouse for eight long months.
+  Harold: They're terrorists. The worst kind there is: the patient kind. They stole that chip right out from under the government's nose.
+  Harold: Everything's on it. Codes. Plans. Names. In the wrong hands, it would have brought this whole country to its knees.
+  Harold: I've been sitting in this room for three days, praying for a chance to get it off them. And your dog just... carried it out of there. Inside him.
+  Harold: There's a team on its way. Those two won't be leaving this motel, except in handcuffs.
+  Harold: You, and your family, and that magnificent, slightly smelly dog... you saved America tonight.
+  Dad: We... saved AMERICA?! Norman, you saved AMERICA!
+  Norman: WOOF! WOOF! WOOF!
+  Harold: God bless you, friend. And God bless that dog.
+the end: gameWon=true | endingKind=agent | pockets: 

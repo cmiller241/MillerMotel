@@ -352,6 +352,7 @@ let hoverInv = -1;            // the pocket slot under the mouse
 // using a verb on something in your pockets
 function useItem(me, id, verb) {
   if (isKO(me)) { say(me, 'Zzz...'); return; }               // out cold (knockout.js)
+  if (me.tied) { say(me, "I can't reach my pockets! I'm all tied up!"); return; }   // (escape.js)
   const it = ITEMS[id], h = it.verbs && it.verbs[verb];
   if (verb === 'Give' || (verb === 'Use' && !h)) { giveItemId = id; heldVerb = verb; return; }   // ...to whom / with what? (the next click says)
   currentVerb = 'Go';
