@@ -43,7 +43,7 @@ function driveCarried() { return state.feastDone && state.taken.harddrive && !st
 function updateLooseNorman(dt) {
   const n = NORMAN;
   if (!n.goal) { n.moving = false; n.phase = 0; return; }
-  const [tx, ty] = n.goal, dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy), step = 200 * scaleAt(n.room, n.y) * dt;
+  const [tx, ty] = n.goal, dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy), step = 200 * WALK_SPEED * scaleAt(n.room, n.y) * dt;
   if (d <= step) {
     n.x = tx; n.y = ty; n.moving = false; n.phase = 0; n.goal = null;
     if (n.onGoal) { const f = n.onGoal; n.onGoal = null; f(); }

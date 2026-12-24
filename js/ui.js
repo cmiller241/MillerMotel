@@ -115,7 +115,7 @@ function drawUI() {
   } else if (hoverInv >= 0) {
     objText = ITEMS[activeChar().items[hoverInv]].name;
   }
-  const key = [currentVerb, hoverVerb, hint, hoverPortrait, activeIdx, verbText, objText, hoverInv, giveItemId, heldVerb, activeChar().items.join(','), activeChar().quarters].join('|');
+  const key = [currentVerb, hoverVerb, hint, hoverPortrait, activeIdx, verbText, objText, hoverInv, giveItemId, heldVerb, activeChar().items.join(','), activeChar().quarters, activeChar().airbuds].join('|');
   if (!panelCache) panelCache = makeLayer(W, H);
   if (key !== panelKey) {
     panelKey = key;
@@ -293,7 +293,9 @@ function drawSpeeches(people) {
   for (const c of talkers) {
     const f = faces.find(p => p[0] === c)[1], hx = (f[0] + f[2]) / 2, hy = f[1] + 6, fy = (f[1] + f[3]) / 2;
     let best = null;
-    for (const wrap of [32, 22]) {                                     // the usual shape, or narrower and taller
+    const kept = c.bubble && c.bubble.at === c.speechAt && c.bubble.text === c.speech ? c.bubble : null;   // once placed, a balloon stays put (next to its speaker) until it's gone
+    if (kept) best = { x: clamp(hx + kept.dx, 6, W - 6 - kept.bw), y: clamp(hy + kept.dy, 6, SCENE_H - 6 - kept.bh), lines: kept.lines, bw: kept.bw, bh: kept.bh };
+    else for (const wrap of [32, 22]) {                                     // the usual shape, or narrower and taller
       const lines = wrapText(c.speech, wrap);
       const bw = Math.max(...lines.map(l => l.length)) * charW + padX * 2, bh = lines.length * lineH + padY * 2;
       const fit = (x, y) => [clamp(x, 6, W - 6 - bw), clamp(y, 6, SCENE_H - 6 - bh)];
@@ -314,6 +316,7 @@ function drawSpeeches(people) {
         if (!best || cost < best.cost) best = { x, y, cost, lines, bw, bh };
       }
     }
+    if (!kept) c.bubble = { at: c.speechAt, text: c.speech, dx: best.x - hx, dy: best.y - hy, lines: best.lines, bw: best.bw, bh: best.bh };
     placed.push([best.x - 4, best.y - 4, best.x + best.bw + 4, best.y + best.bh + 4]);
     drawBalloon(c, best.lines, best.x, best.y, best.bw, best.bh, f, hx, hy, fy);
   }

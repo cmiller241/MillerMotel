@@ -14,7 +14,7 @@ for (const c of characters) { c.carrying = c.carriedBy = null; Object.assign(c, 
 GUARD.offDuty = true;
 const spot = (room, name) => rooms[room].spots.find(s => s.name === name && !(s.gone && s.gone()));
 const act = (me, room, name, verb, item) => { me.speech = null; useSpot(me, spot(room, name), verb, 0, item); until(() => me.speech && !me.targetX, 900); return me.speech; };
-const heard = (n, f) => { n.speech = null; f(); until(() => n.speech, 300); return n.speech; };
+const heard = (n, f) => { n.speech = null; f(); until(() => n.speech, 700); return n.speech; };
 const capture = (f, cond, max) => { const lines = [], sayWas = say; say = function (c, text) { lines.push(c.name + ': ' + text); return sayWas(c, text); }; f(); until(cond, max); say = sayWas; return lines; };
 
 // in the lab, with the scientist there
@@ -23,8 +23,9 @@ Object.assign(mom, { room: 'upstairs', p3: { x: 300, z: 260 } }); chooseCharacte
 hallToLab(mom); run(60);
 out.push('the bowl: ' + act(mom, 'lab', 'Piranhas', 'What is'));
 out.push('take it: ' + heard(SCIENTIST, () => useSpot(mom, spot('lab', 'Piranhas'), 'Pick up', 0)) + ' | have it: ' + hasItem(mom, 'piranhas'));
-for (let k = 0; k < 5; k++) mom.speech = null, SCIENTIST.speech = null, converse(mom, SCIENTIST, SCI_TALK), run(140);
-out.push('talk about them: ' + SCIENTIST.speech);
+let sciLast = null;
+for (let k = 0; k < 5; k++) { mom.speech = null; SCIENTIST.speech = null; converse(mom, SCIENTIST, SCI_TALK); until(() => SCIENTIST.speech, 400); sciLast = SCIENTIST.speech; until(() => !SCIENTIST.speech, 600); }
+out.push('talk about them: ' + sciLast);
 // off he goes, to the roof
 sciTrip.timer = 0.1; SCIENTIST.speech = null;
 const leave = capture(() => {}, () => SCIENTIST.room !== 'lab', 900);

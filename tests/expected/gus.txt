@@ -1,13 +1,13 @@
 the dryer: A dryer stuffed full of lint. It's more lint than dryer at this point.  uniform spot there=false
 open it: A solid wall of lint... and under it, somebody's repairman uniform!  uniform spot there=true
-pick it up: Got the repairman uniform.  Ava has: uniform
+pick it up: Got the repairman uniform.  Ava has: airbuds,uniform
 Ava tries it on: I'd be swimming in it! Dad could wear it, though.
-she gives it to Dad: Dad has uniform
+she gives it to Dad: Dad has airbuds,uniform
 Dad puts it on: Hm. Fits like a glove. Call me Gus.  outfit=uniform shirt=#6a7466 hat=cap
 what is Dad: It's Dad, in a repairman's uniform. The patch says GUS. He's really committing to it.
 try to hand it back while wearing it: I'm wearing it! I'd have to take it off first.
 the clerk sees him: FINALLY, the repairman! Do you know how long I've been waiting? Room 3. The guest painted his window shut, and now he says his room smells like something died in it. Here, catch!  guard help
-Dad: Got it! ...I mean, yes. Gus. Repairman. Room 3. On it.  has uniform,room3card, guard post
+Dad: Got it! ...I mean, yes. Gus. Repairman. Room 3. On it.  has airbuds,uniform,room3card, guard post
 walks past the desk: guard post, clerk says FINALLY, the repairman! Do you know how long I've been waiting? Room 3. The guest painted his window shut, and now he says his room smells like something died in it. Here, catch!
 talks to the clerk: "Hi. Have you seen a dog?" / "Dogs are not in your job description, Gus. Windows are. Room 3. Shoo."
 Room 3 door: A door with a brass 3 on it, and a keycard slot. There's paint on the handle.
@@ -36,7 +36,7 @@ Ava fixes it: It's stuck. Dad can fix it. He LOVES fixing stuff.  fixed=false
 Dad fixes it: Painted shut, huh? A little scraping... a little elbow grease... *hnngh*... THERE. Gus, you've still got it.  fixed=true
   painter: Air. AIR! Gus... you have given me the night. The smell... it is leaving. Or I am leaving it. Either way.
   painter: Please, take this. A pickle. It is the only thing I have ever painted that was not black. It frightens me. It should be with someone who fixes things.
-Dad: A painting of a pickle. ...Thanks! It's very... green.  has uniform,room3card,duck,picklepainting
+Dad: A painting of a pickle. ...Thanks! It's very... green.  has airbuds,uniform,room3card,duck,picklepainting
 the painting: A little painting of a pickle, from the painter in Room 3. It's very green. It's the happiest thing in the building.
 window now: The window's open now. Cool night air is coming in. Somebody's drawn a frame around the moon on the glass. / fix again: It's fixed. It opens and everything.
 takes the uniform off: Back to being Dad.  outfit=null shirt=#3a6ea5

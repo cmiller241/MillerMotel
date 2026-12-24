@@ -42,8 +42,6 @@ const SHELF_THINGS = [
     take: "They're glued to the shelf. By the paint.", art: () => { for (const [ox, c] of [[-14, '#8a8a7a'], [12, '#9a8a6a']]) { ctx.fillStyle = c; ctx.fillRect(ox - 11, -30, 22, 30); ctx.fillStyle = '#6a6a5a'; ctx.fillRect(ox - 12, -32, 24, 4); ctx.fillStyle = '#d8c8a0'; ctx.fillRect(ox - 4, -30, 3, 12); } } },
   { name: 'Toolbox', x: 1466, lv: 0, w: 48, h: 30, desc: "A toolbox. Finally, a tool thing. ...It's full of birthday candles.",
     take: "I've got enough candles, thanks.", art: () => { ctx.fillStyle = '#b8302a'; ctx.fillRect(-22, -22, 44, 22); ctx.strokeStyle = '#4a1010'; ctx.lineWidth = 2; ctx.strokeRect(-22, -22, 44, 22); ctx.strokeRect(-8, -30, 16, 8); } },
-  { name: 'Tuba', x: 1618, lv: 0, w: 70, h: 56, desc: "A tuba. On a tool shelf. In a basement. Why.",
-    take: "It's a TUBA.", art: () => { ctx.fillStyle = '#c8a040'; ctx.beginPath(); ctx.ellipse(-6, -24, 22, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#6a5018'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#3a2a10'; ctx.beginPath(); ctx.ellipse(-6, -24, 15, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#c8a040'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(18, -24, 12, -1.5, 1.6); ctx.stroke(); } },
   { name: 'Hammer', x: 1384, lv: 1, w: 40, h: 14, desc: "A hammer. An actual tool! It's made of rubber.",
     take: "It's a rubber hammer. I'd just bonk things softly.", art: () => { ctx.fillStyle = '#8a5a30'; ctx.fillRect(-18, -5, 30, 5); ctx.fillStyle = '#5a5a62'; ctx.fillRect(10, -11, 9, 11); } },
   { name: 'Goldfish bowl', x: 1570, lv: 1, w: 36, h: 34, desc: "A goldfish bowl. There's a goldfish in it. It's alive. It's doing great, honestly.",
@@ -76,7 +74,7 @@ const SHELF_THINGS = [
 // and then it's on the floor in front of the shelves. The penthouse wants one (kitchen.js).
 const LAX_SHELF = { x: 1500, lv: 4 };
 // Rat poison, on the bottom shelf. On the penthouse's pot roast, it's the end of the men in black (escape.js).
-const RAT_SHELF = { x: 1536, lv: 0 };
+const RAT_SHELF = { x: 1618, lv: 0 };                         // (on the bottom shelf, at the end)
 ITEMS.ratpoison = {
   name: 'Rat poison', wscale: 0.6,
   desc: "A yellow box of RAT-B-GONE. There's a skull on it. A cartoon rat is lying on his back with X's for eyes.",

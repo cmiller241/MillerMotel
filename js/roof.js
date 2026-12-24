@@ -198,7 +198,7 @@ function updateRoof(dt) {
       return;
     }
     case 'gazing':
-      if (s.speech) return;                                          // (he finishes what he's saying)
+      if (s.speech || characters.some(c => c.room === 'roof' && c.speech)) return;   // (he finishes what he's saying, and lets you finish too)
       if ((T.next -= dt) <= 0) { T.next = 15; if (watched('roof')) say(s, SCI_STAR_LINES[T.line++ % SCI_STAR_LINES.length]); return; }
       if ((T.timer -= dt) > 0) return;
       if (watched('roof')) say(s, SCI_TRIP_LINES.back);

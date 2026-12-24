@@ -1,0 +1,30 @@
+pockets at the start: Dad [airbuds] on | Mom [airbuds] on | Anthony [airbuds] on | Ava [airbuds] on | Adriana [airbuds] on
+  Dad's song: 4308 notes, 223s
+  Mom's song: 4056 notes, 220s
+  Anthony's song: 590 notes, 183s
+  Ava's song: 1524 notes, 327s
+  Adriana's song: 2743 notes, 158s
+playing as Dad: hearing Dad, notes playing
+switch to Ava: hearing Ava
+back to Dad: hearing Dad, carried on from where he was: true
+What is: Dad: My airbuds. Big, bright, seventies sunshine. The kind of song you conduct in the car.
+Turn off: Dad: Quiet. ...Too quiet. | on=false
+  hearing nothing
+Turn off again: Dad: They're already off.
+What is (off): Dad: My airbuds. Big, bright, seventies sunshine. The kind of song you conduct in the car. They're off right now.
+switch to Mom: hearing Mom
+back to Dad (still off): hearing nothing
+Turn on: Dad: Ahh. That's the stuff. | on=true
+  hearing Dad
+Use: Dad: Quiet. ...Too quiet. | on=false
+Use: Dad: Ahh. That's the stuff. | on=true
+Give: Dad: Share my airbuds? Ew. No. | still has them: true
+  Mom: Mom: My airbuds. Smooth guitar and a smoother voice. My happy place. | off: Mom: OK, I'm listening. To... nothing. | on: Mom: Mmm. Much better.
+  Anthony: Anthony: My airbuds. Synths, neon and night driving. | off: Anthony: Fine. Silence. Very dramatic. | on: Anthony: And we're back.
+  Ava: Ava: My airbuds. Dreamy, moody, a little bit sad. Perfect. | off: Ava: It's so quiet. I can hear the building humming. | on: Ava: Back to my soundtrack.
+  Adriana: Adriana: My airbuds. Pure pop. Absolute bops only. | off: Adriana: Airbuds off. I'm SAD now. | on: Adriana: BOPS: restored.
+Dad dancing: hearing nothing
+done dancing: hearing Dad
+Anthony at a piano nearby: hearing nothing
+he stops: hearing Dad
+the end of the song: starts again=true

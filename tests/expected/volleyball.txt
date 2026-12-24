@@ -32,7 +32,7 @@ Ava hits the poster: MINE! pose=spike flying=1
   *THWACK!* Bullseye. Nothing happened, but that was a perfect serve.
   ball back: pose=null  walked: false
 Ava hits Skye: Ha! Nice one! Now do it on purpose.
-give it back to Skye: Nah, that's yours now, champ. You earned it.
+give it back to Skye: Two balls? Watch this. *sets both at once, without looking* ...Okay, show's over. That one's still yours.
 Dad tries it: Me? Volleyball? I'd throw my back out. Ava's the volleyball star.  flying=0
 in the hall, at the window: MINE!  flying=1
   *BONK!* Nailed it. Didn't do anything. Still counts.

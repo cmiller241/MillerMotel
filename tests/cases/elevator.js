@@ -14,9 +14,9 @@ setState({ basementSlick: true });
 const st = n => rooms.street.spots.find(s => s.name === n), bs = n => rooms.basement.spots.find(s => s.name === n);
 out.push('in the slick window: ' + act(ava, st('Slick basement window'), 'Go') + '  -> ' + where(ava));
 out.push('basement spots: ' + [...new Set(rooms.basement.spots.map(s => s.name))].join(', '));
-for (const n of ['Washer', 'Dryer', 'Water heater', 'Tuba', 'Goldfish bowl', 'Framed photo']) out.push('  ' + n + ': ' + act(ava, bs(n), 'What is'));
+for (const n of ['Washer', 'Dryer', 'Water heater', 'Toolbox', 'Goldfish bowl', 'Framed photo']) out.push('  ' + n + ': ' + act(ava, bs(n), 'What is'));
 out.push('open the dryer: ' + act(ava, bs('Dryer'), 'Open'));
-out.push('pick up the tuba: ' + act(ava, bs('Tuba'), 'Pick up') + '  at ' + where(ava));
+out.push('pick up the toolbox: ' + act(ava, bs('Toolbox'), 'Pick up') + '  at ' + where(ava));
 
 // the elevator: it's up in the lobby, so calling it takes a moment
 const el = bs('Elevator');

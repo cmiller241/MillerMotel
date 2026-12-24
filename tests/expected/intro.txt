@@ -2,7 +2,7 @@ start: cutscene=intro family out: nobody  car x: 3480  Norman: run
 wiggling at the window: x 1005 (window 1005)
 car parked at 2380, door open: true
 steps: sniff > wiggle > squeeze > gone > barked > pan > drive > out > line > end
-ended after 22.8s: cutscene=null introDone=true door open: false Norman: null
+ended after 22.5s: cutscene=null introDone=true door open: false Norman: null
 family out: Dad,Mom,Anthony,Ava,Adriana
 Dad: The dog went into the hotel! Quick, let's go and find him!
 playing: Dad

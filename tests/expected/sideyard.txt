@@ -1,0 +1,11 @@
+turn starts after 27 frames at x=1437 y=336
+  u=0.34 facing=1
+  u=0.67 facing=1
+  u=1.00 facing=1
+turn took 61 frames
+turning=false room=side
+after turn: room=side x=555 y=366 camX=75
+back turn starts after 3 at x=540
+took 59
+back: turning=false room=street
+after turn back: room=street x=1437 y=338 camX=957

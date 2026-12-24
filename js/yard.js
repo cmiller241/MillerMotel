@@ -36,7 +36,7 @@ const DB = 1100, KB = F / DB;                    // distance to the back wall; s
 const BACK_CAM_Z = HOUSE_BACK3 + DB;
 const BACK_X0 = FENCE_X3 + 150;                  // backyard-view x = KB * (BACK_X0 - x)
 const BACK_W = 1420;                             // width of the backyard view
-const POOL = { x0: 300, x1: 1100, z0: HOUSE_BACK3 + 80, z1: HOUSE_BACK3 + 380 };
+const POOL = { x0: 300, x1: 1100, z0: HOUSE_BACK3 + 180, z1: HOUSE_BACK3 + 410 };   // (out from the house: a patio between it and the doors)
 const LOUNGERS = [{ x: 1250, z: HOUSE_BACK3 + 150 }, { x: 1250, z: HOUSE_BACK3 + 290 }];
 const BACK_WINDOWS = [80, 260, 850, 1040], BACK_LIT = [false, true, true, false];
 const BACK_DOOR = { x: 520, y: 100, w: 200, h: 200 };      // French doors onto the patio (picture px)
@@ -429,20 +429,31 @@ function houseSidePic(h) {
   return h.sidePic;
 }
 
-// the garage in the 3D layout (for the turns, and seen from the backyard)
-const garagePics = {};
-function garageFrontPic() {
-  const k = 'f' + Math.round(garageOpenness() * 24);
-  return garagePics[k] || (garagePics[k] = wallPicture(GAR_W, drawGarage));
-}
-function garageItems(out, cam) {
-  const X0 = GAR.x0 / U2X, X1 = GAR.x1 / U2X, z0 = DP, z1 = DP + GAR_D;
-  planeItems(out, cam, garageFrontPic(), [X0, z0], [X1, z0], [0, -1], 40);
-  const side = garagePics.side || (garagePics.side = wallPicture(Math.round(GAR_D * U2X), () => drawGarageWall(Math.round(GAR_D * U2X), false)));
-  const back = garagePics.back || (garagePics.back = wallPicture(GAR_W, () => drawGarageWall(GAR_W, true)));
-  planeItems(out, cam, side, [X0, z1], [X0, z0], [-1, 0], 20);
-  planeItems(out, cam, back, [X1, z1], [X0, z1], [0, 1], 24);
-  for (const f of garageRoofFaces()) faceItem(out, cam, f.p, f.c, 1);
+// A tall wooden privacy fence closing off the backyard's far end: it runs from the motel's back
+// corner (x = 0) straight back, past where the camera stands, so there's nothing to see round
+// the other side of the motel. Drawn like a wall picture: ground along the bottom, x = 0 at the back
+// of the yard, the far end toward the house.
+let fencePic = null;
+function privacyFencePic() {
+  if (fencePic) return fencePic;
+  const w = Math.round((BACK_CAM_Z + 300 - HOUSE_BACK3) * U2X), base = PAVE_BACK, top = base - 165;
+  fencePic = wallPicture(w, () => solid(() => {
+    ctx.fillStyle = '#4a3a2c'; ctx.fillRect(0, top, w, base - top);             // the boards
+    ctx.strokeStyle = '#3a2c20'; ctx.lineWidth = 2;
+    let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let x = 0; x < w; x += 14) {
+      ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, base); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,240,220,' + (0.03 + rnd() * 0.05).toFixed(3) + ')'; ctx.fillRect(x + 2, top, 10, base - top);
+    }
+    ctx.fillStyle = '#3e3024';                                                     // the rails
+    for (const y of [top + 22, base - 34]) ctx.fillRect(0, y, w, 7);
+    for (let x = 0; x < w; x += 112) {                                              // posts, with caps
+      ctx.fillStyle = '#3a2c20'; ctx.fillRect(x, top - 8, 12, base - top + 8);
+      ctx.fillStyle = '#5a4838'; ctx.fillRect(x - 3, top - 12, 18, 6);
+    }
+    ctx.fillStyle = '#2c2a24'; ctx.fillRect(0, base - 6, w, 6);                     // its shadow line on the ground
+  }));
+  return fencePic;
 }
 
 // a flat face of something in the yard (a roof slope), sorted with everything else
@@ -553,8 +564,6 @@ function renderYard(cam, o) {
         for (let X = -2800 + (r % 2) * 35; X < YARD_END; X += 70) lineSeg(cam, [X / U2X, 0, rowZ(r)], [X / U2X, 0, rowZ(r + 1)]);
       }
     });
-    const dx0 = (GAR.x0 + GDOOR.x - 24) / U2X, dx1 = (GAR.x0 + GDOOR.x + GDOOR.w + 24) / U2X;
-    groundPoly(cam, [[dx0, PAVE_FRONT3], [dx1, PAVE_FRONT3], [dx1, DP], [dx0, DP]], '#938d7f');   // driveway
     if (o.street > 0) {
       const S = FENCE_X3, R0 = ROAD_X3, z1 = zAt(PAVE_BACK - 6), z2 = zAt(HORIZON + 15), z3 = zAt(HORIZON + 12), z4 = zAt(HORIZON);
       groundPoly(cam, [[S, -BIG], [BIG, -BIG], [BIG, DP], [S, DP]], '#7d7f8c');            // sidewalk
@@ -586,7 +595,7 @@ function renderYard(cam, o) {
   const items = [];
   if (o.front) planeItems(items, cam, o.front, [0, DP], [HOUSE_R3, DP], [0, -1], 260);
   if (!o.backdrop) {
-    garageItems(items, cam);
+    planeItems(items, cam, privacyFencePic(), [0, BACK_CAM_Z + 300], [0, HOUSE_BACK3], [1, 0], 40);   // the backyard's far end
     planeItems(items, cam, backWallPic(), [HOUSE_R3, HOUSE_BACK3], [0, HOUSE_BACK3], [0, 1], 260);
     for (const l of LOUNGERS) billboard(items, cam, l.x, 0, l.z, 1, true, (x, y, k) => solid(() => drawLounger(x, y, k)));
     poolPeopleItems(items, cam);                       // the lifeguard, the old woman and the kid (pool.js)
@@ -642,6 +651,7 @@ function renderYard(cam, o) {
       ctx.beginPath(); ctx.arc(x, y, 9 * k, 0, Math.PI * 2); ctx.stroke();
     }));
   }
+  if (o.backPeople) { backStaticD = items.map(it => it.d); backPeopleItems(items, cam); }
   for (const p of o.people || []) {
     billboard(items, cam, p.x, 0, p.z, 1, true, (x, y, k) => solid(() =>
       drawCharacter(p.c, { x, y, scale: k, walking: !!p.walking, still: !p.walking, depth: null })));
@@ -700,9 +710,6 @@ function yardLights(cam, time, moonX, streetA = 1) {
   if (cam.z < DP) {                                         // the front of the house faces us
     MANSION_WINDOWS.forEach((wx, k) => { if (MANSION_LIT[k]) add((wx + WIN_W / 2) / U2X, hAt(200), DP, 230, 0.55, WARM); });
     if (state.frontDoorOpen) add((DOOR.x + DOOR.w / 2) / U2X, hAt(260), DP, 320, 1.0, WARM);
-    for (const lx of GAR_LAMPS) add((GAR.x0 + lx) / U2X, hAt(182), DP, 190, 0.8, WARM);
-    const go = garageOpenness();
-    if (go > 0) add((GAR.x0 + GDOOR.x + GDOOR.w / 2) / U2X, hAt(240), DP, 300, 0.55 * go, WARM);
   }
   if (cam.x > HOUSE_R3) {                                   // so does the side
     SIDE_WINDOWS.forEach((wx, k) => { if (SIDE_LIT[k]) add(HOUSE_R3, hAt(200), DP + (wx + WIN_W / 2) / U2X, 230, 0.55, WARM); });
@@ -731,7 +738,8 @@ function sideLights(t) {
 
 // ---------- the backyard view ----------
 function drawBackYard() {
-  renderYard(backCam(camX), { sky: skyFor(camX, Math.PI), street: 0, fence: 1, lot: 1 });
+  syncBackPeople();
+  renderYard(backCam(camX), { sky: skyFor(camX, Math.PI), street: 0, fence: 1, lot: 1, backPeople: true });
 }
 function backLights(t) {
   return yardLights(backCam(camX), t, skyFor(camX, Math.PI).moon, 0).map(l => Object.assign(l, { x: l.x + camX }));
@@ -779,7 +787,8 @@ rooms.side = {
 rooms.back = {
   label: 'Backyard', width: BACK_W, draw: drawBackYard, lights: backLights,
   ambient: [0.30, 0.33, 0.50], fog: 1,
-  floor: { top: 335, bottom: 392, vpY: OUT_VPY, minX: () => 200 },
+  get plan() { return BACK_PLAN; }, drawsPeople: true, cacheKey: backCacheKey,             // people stand on the yard itself (c.p3), and walk round the pool
+  floor: { top: 250, bottom: 392, vpY: OUT_VPY },
   spots: [
     { name: 'Side yard', x: 0, y: 100, w: 180, h: 300, walkX: 230,
       desc: "That way goes back around the side of the house.",
@@ -800,9 +809,124 @@ rooms.back = {
       w: BACK_DOOR.w * KB / U2X, h: BACK_DOOR.h * KB / U2X,
       get walkX() { return backPicXY(BACK_DOOR.x + BACK_DOOR.w / 2, 0)[0]; }, walkY: 336,
       get desc() { return state.poolDoorOpen ? "French doors, wide open. That's the motel lobby in there." : "French doors into the motel. There's a keycard reader beside them."; },
-      suggest: () => state.poolDoorOpen ? 'Go' : 'Open',
+      suggest: () => state.poolDoorOpen ? 'Go' : 'Open', walk3: { x: HOUSE_R3 - (BACK_DOOR.x + BACK_DOOR.w / 2) / U2X, z: HOUSE_BACK3 + 60 },
       verbs: poolDoorVerbs() },
     { name: 'Mansion', get x() { return backPicXY(0, 0)[0]; }, y: 0, w: MANSION_RIGHT * KB / U2X, h: 250,
       desc: "The back of the house. Even the back is fancy." },
   ],
 };
+
+// ---------- walking about in the backyard ----------
+// The backyard is a 3D room, like the hall upstairs: each person's spot on the ground (c.p3) is what
+// counts, and their x, y on the screen follow from it and the camera (so they stay put on the patio
+// as the view pans). There's the pool in the middle of it to walk round: behind it, a strip of patio
+// along the house, out to the French doors.
+//
+// Anything that just sets someone's x, y on the backyard screen (coming round the side of the house,
+// a test) still works: if their x, y aren't what was last worked out from c.p3, that's where they are
+// now, as seen with the view centred on them.
+const BACK_YARD = { x0: 70, x1: 1760, z0: HOUSE_BACK3 + 45, z1: HOUSE_BACK3 + 535 };   // where you can stand (the fence, the side yard; the wall, the front)
+const POOL_M = 32;                                                                     // keep this far from the water
+const POOL_BLOCK = { x0: POOL.x0 - POOL_M, x1: POOL.x1 + POOL_M, z0: POOL.z0 - POOL_M, z1: POOL.z1 + POOL_M };
+const backCamFor = x3 => clamp((BACK_X0 - x3) * KB - W / 2, 0, BACK_W - W);          // the view centred on someone
+function placeBack(c, x, z) {                     // put someone on the yard at x, z
+  c.p3 = { x, z }; c.p3back = true;
+  const p = fromWorld3(c.p3, 'back', backCamFor(x));
+  c.x = p.x; c.y = p.y; c.backSync = { x: c.x, y: c.y };
+}
+function syncBackPerson(c) {
+  if (c.room !== 'back' || c.carriedBy) return;
+  const placed = c.p3back && !c.backSync;                                              // (just put on the yard: placeBack, or set down off a stack)
+  if (!placed && (!c.p3back || c.x !== c.backSync.x || c.y !== c.backSync.y)) {        // moved on the screen: take that as where they are
+    const p = toWorld3(c, 'back', clamp(c.x - W / 2, 0, BACK_W - W));
+    c.p3 = backClamp(p.x, p.z); c.p3back = true;
+  }
+  const p = fromWorld3(c.p3, 'back', activeChar().room === 'back' ? camX : backCamFor(c.p3.x));
+  c.x = p.x; c.y = p.y; c.backSync = { x: c.x, y: c.y };
+}
+function syncBackPeople() { for (const c of characters) if (c.room === 'back') syncBackPerson(c); }
+function backFromScreen(sx, sy) { return toWorld3({ x: sx + camX, y: Math.max(sy, OUT_VPY + 4) }, 'back', camX); }
+// a spot you can stand on: in the yard, and out of the pool
+function backClamp(x, z) {
+  const Y = BACK_YARD, B = POOL_BLOCK;
+  x = clamp(x, Y.x0, Y.x1); z = clamp(z, Y.z0, Y.z1);
+  if (x > B.x0 && x < B.x1 && z > B.z0 && z < B.z1) {
+    const opts = [[x - B.x0, () => (x = B.x0)], [B.x1 - x, () => (x = B.x1)], [z - B.z0, () => (z = B.z0)], [B.z1 - z, () => (z = B.z1)]].sort((p, q) => p[0] - q[0]);
+    opts[0][1]();
+  }
+  return { x, z };
+}
+// does a straight walk cut across the pool (with a little room to spare)?
+function poolSegBlocked(ax, az, bx, bz) {
+  const e = 3, x0 = POOL_BLOCK.x0 + e, x1 = POOL_BLOCK.x1 - e, z0 = POOL_BLOCK.z0 + e, z1 = POOL_BLOCK.z1 - e;
+  let t0 = 0, t1 = 1;
+  const dx = bx - ax, dz = bz - az;
+  for (const [p, q] of [[-dx, ax - x0], [dx, x1 - ax], [-dz, az - z0], [dz, z1 - az]]) {
+    if (Math.abs(p) < 1e-9) { if (q < 0) return false; continue; }
+    const r = q / p;
+    if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+    else { if (r < t0) return false; if (r < t1) t1 = r; }
+  }
+  return t1 - t0 > 1e-6;
+}
+// the shortest way round the pool: by its corners, if need be
+function backRoute(ax, az, bx, bz) {
+  if (!poolSegBlocked(ax, az, bx, bz)) return [[bx, bz]];
+  const B = POOL_BLOCK, e = 2;
+  const nodes = [[ax, az], [B.x0 - e, B.z0 - e], [B.x1 + e, B.z0 - e], [B.x1 + e, B.z1 + e], [B.x0 - e, B.z1 + e], [bx, bz]];
+  const n = nodes.length, dist = Array(n).fill(Infinity), prev = Array(n).fill(-1), done = Array(n).fill(false);
+  dist[0] = 0;
+  for (let it = 0; it < n; it++) {
+    let u = -1;
+    for (let i = 0; i < n; i++) if (!done[i] && (u < 0 || dist[i] < dist[u])) u = i;
+    if (u < 0 || dist[u] === Infinity) break;
+    done[u] = true;
+    for (let v = 0; v < n; v++) {
+      if (done[v] || poolSegBlocked(nodes[u][0], nodes[u][1], nodes[v][0], nodes[v][1])) continue;
+      const nd = dist[u] + Math.hypot(nodes[v][0] - nodes[u][0], nodes[v][1] - nodes[u][1]);
+      if (nd < dist[v]) { dist[v] = nd; prev[v] = u; }
+    }
+  }
+  if (prev[n - 1] < 0) return [[bx, bz]];
+  const path = [];
+  for (let v = n - 1; v > 0; v = prev[v]) path.unshift(nodes[v]);
+  return path;
+}
+// near: a spot picked on the screen moves a little on the ground as the view pans, so this close counts as there
+const BACK_PLAN = { fromScreen: backFromScreen, clamp: backClamp, route: backRoute, sync: syncBackPerson, flip: true, near: 14,
+                    placed: c => { c.p3back = true; c.backSync = null; }, snap: syncBackPeople };
+
+// ---- drawing them, each in their place among the loungers, the chair and the fence ----
+let backStaticD = null;                          // how far away everything else in the picture is (for the cache key)
+function backPeople() {                          // everyone standing in the yard: [who, 3D spot, how to draw them]
+  const out = [];
+  for (const c of characters) if (c.room === 'back' && !c.carriedBy && c.p3back) out.push([c, c.p3, () => drawBackPerson(c)]);
+  const flat = n => () => { ctx.save(); ctx.translate(-camX, 0); n === NORMAN ? drawFollowNorman() : drawCharacter(n); ctx.restore(); };
+  if ((state.normanFree || NORMAN.loose) && NORMAN.room === 'back') out.push([NORMAN, toWorld3(NORMAN, 'back', camX), flat(NORMAN)]);   // (Norman, following someone: escape.js)
+  for (const n of NPCS) if (n.roaming && !n.behindDesk && n.room === 'back') out.push([n, toWorld3(n, 'back', camX), flat(n)]);
+  return out;
+}
+function backPeopleItems(items, cam) {
+  for (const [, p, draw] of backPeople()) {
+    const v = camSpace(cam, p.x, 0, p.z);
+    if (v[2] >= NEAR) items.push({ d: v[2] - 4, draw: () => live(draw) });   // (a touch nearer: in front of whatever they're standing right by)
+  }
+}
+function drawBackPerson(c) {
+  if (c.room !== 'back' || !c.p3back) return;
+  const v = camSpace(backCam(camX), c.p3.x, 0, c.p3.z);
+  if (v[2] < NEAR) return;
+  const [sx, sy] = toScreen(v);
+  solid(() => drawCharacter(c, { x: sx, y: sy, scale: F / v[2] }));
+}
+// The cached picture is good while everyone stays between the same things: when someone passes one,
+// the order changes and the picture is redrawn.
+function backCacheKey() {
+  if (!backStaticD) return '';
+  let key = '';
+  for (const [c, p] of backPeople()) {
+    const d = camSpace(backCam(camX), p.x, 0, p.z)[2] - 4;
+    key += c.name + '@' + backStaticD.filter(s => s > d).length + ',';
+  }
+  return key;
+}

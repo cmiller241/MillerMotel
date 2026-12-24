@@ -463,8 +463,11 @@ function openPoolDoorInside(me) {
 }
 function outToPool(me) {
   if (!state.poolDoorOpen) { say(me, "The door is closed."); return; }
-  const x = backPicXY(BACK_DOOR.x + BACK_DOOR.w / 2, 0)[0];
-  enterRoom(me, 'back', x, 337, x, 352);
+  me.room = 'back';                                     // just outside the French doors, and a few steps out onto the patio
+  me.targetX = me.targetY = null; me.path = me.path3 = null; me.onArrive = null;
+  placeBack(me, BACK_DOOR3.x, BACK_DOOR3.z + 30);
+  if (me === activeChar()) snapCamera();
+  walkTo3(me, BACK_DOOR3.x, BACK_DOOR3.z + 110);
   syncRiders();
 }
 function ringDeskBell(me) {

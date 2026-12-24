@@ -54,7 +54,7 @@ function trespasser(anywhere = false) {
 // one frame's step toward (tx, ty); true once he's there
 function guardStep(tx, ty, speed, dt) { return npcStep(GUARD, tx, ty, speed, dt); }
 function npcStep(g, tx, ty, speed, dt) {
-  const s = charScale(g), step = speed * s * dt;
+  const s = charScale(g), step = speed * WALK_SPEED * s * dt;
   const dx = tx - g.x, dy = ty - g.y, dist = Math.hypot(dx, dy * 1.6);    // moving in depth is slower on screen
   if (dist <= step) {
     g.x = tx; g.y = ty;
@@ -193,6 +193,16 @@ function throwOut(c) {
   g.timer = GUARD_SCOLD;
   say(g, "And don't come back inside!");
   setState({ bannedFromLobby: true });
+  if (!state.windowHinted) afterSpeech(g, () => windowHint(c));
+}
+// The first time anyone's thrown out, they notice the open window upstairs (the way in: room9.js), and
+// the view pans over to it while they say so.
+const WINDOW_HINT = "Well, THAT didn't work. ...Hey, look. There's a window open, up on the second floor. If only there was a way to get up to it...";
+function windowHint(c) {
+  if (state.windowHinted || c.room !== 'street') return;
+  setState({ windowHinted: true });
+  say(c, WINDOW_HINT);
+  if (stackBase(activeChar()) === stackBase(c)) camLook = { x: UPPER_WINDOWS[UPPER_OPEN] + UPPER_W / 2, until: tNow + c.speechTimer };
 }
 
 // ---------- the clerk at the piano ----------

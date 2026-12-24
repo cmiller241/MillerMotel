@@ -156,7 +156,14 @@ function drawRoom3() {
     ctx.fillStyle = '#5a6a8a'; ctx.fillRect(476, FOYER_FLOOR_BACK - 220, 84, 100);
     circle(518, FOYER_FLOOR_BACK - 184, 20, '#e4c098');
     ctx.fillStyle = '#3a1a2a'; ctx.beginPath(); ctx.ellipse(522, FOYER_FLOOR_BACK - 202, 21, 8, -0.2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#18181c'; ctx.fillRect(500, FOYER_FLOOR_BACK - 160, 36, 40); }
+    ctx.fillStyle = '#18181c'; ctx.fillRect(500, FOYER_FLOOR_BACK - 160, 36, 40);
+    if (state.portraitSmile) {                                    // somebody gave him a face (extras.js)
+      const fx = 518, fy = FOYER_FLOOR_BACK - 184;
+      ctx.fillStyle = '#18181c'; ctx.beginPath(); ctx.ellipse(fx - 7, fy - 4, 2.4, 3.4, 0, 0, Math.PI * 2); ctx.ellipse(fx + 7, fy - 4, 2.4, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#18181c'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(fx, fy + 1, 10, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+      ctx.fillStyle = 'rgba(232,90,110,0.45)'; for (const sx of [-12, 12]) { ctx.beginPath(); ctx.arc(fx + sx, fy + 4, 3.2, 0, Math.PI * 2); ctx.fill(); }   // rosy cheeks
+      ctx.lineCap = 'butt';
+    } }
 
   // the bed, buried under a spattered drop cloth, with canvases piled on it
   mrBox(R3_BED.x0, R3_BED.x1, 0, 6, 88, '#5a4a3a', '#6a5644', '#4a3e30');

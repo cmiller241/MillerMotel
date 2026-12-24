@@ -47,7 +47,7 @@ function startTurn(me, toRoom) {
 
 function updateTurn(dt) {
   const T = turning, me = T.me;
-  const speed = 70 + me.dims.thigh * 1.6;              // same pace as walking anywhere else
+  const speed = (70 + me.dims.thigh * 1.6) * WALK_SPEED;   // same pace as walking anywhere else
   T.u = Math.min(1, T.u + speed * dt / T.len);
   me.walkPhase += speed * dt / (me.dims.thigh * 0.55);
   // face whichever way they're moving across the screen

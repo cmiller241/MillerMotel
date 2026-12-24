@@ -138,7 +138,7 @@ function rideElevator(me, to) {
 function elevatorVerbs(floor) {
   const call = me => callElevator(me, floor);
   return {
-    'Push': call, 'Turn on': call, 'Use': (me, item) => (item ? say(me, "There's no slot for that. It just has a button.") : call(me)),
+    'Push': call, 'Turn on': call, 'Turn off': me => say(me, "There's no off switch. There's a big red STOP button, and I'm not pressing it."), 'Use': (me, item) => (item ? say(me, "There's no slot for that. It just has a button.") : call(me)),
     'Open': me => (state.elevatorOpen === floor ? say(me, "It's already open.") : call(me)),
     'Close': me => { if (state.elevatorOpen !== floor) say(me, "It's already closed."); else setElevator({ elevatorOpen: null }); },
     'Go': me => enterElevator(me, floor),

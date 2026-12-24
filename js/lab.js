@@ -17,11 +17,11 @@ const R2_BED = { x0: 676, x1: 790, d: 100 };                        // the bed, 
 const R2_GADGET = { x: 392, d: 22 };                                // the Magnus-Matic, on the bench
 const SCIENTIST = {
   name: 'Scientist', room: 'lab', at: { x: 476, d: 118 }, x: 0, y: 0, facing: -1, talks: 0, speechColor: '#b8f0a0',
-  colors: { shirt: '#4a6a8a', pants: '#3a3a46', robe: '#f2f2ee', robeTrim: '#dcdcd6', skin: '#e8c4a0', shoe: '#2a2018' },   // a lab coat over a blue shirt
+  colors: { shirt: '#4a6a8a', pants: '#3a3a46', coat: '#f2f2ee', skin: '#e8c4a0', shoe: '#2a2018', tie: '#8a2a2a' },   // a lab coat over a blue shirt and tie
   dims: makeDims({ head: 24, body: 46, upperArm: 27, lowerArm: 25, armW: 11, torsoW: 0.5, waist: 0.86, hand: 10,
                    thigh: 42, shin: 40, legW: 13, footW: 24, footH: 9 }),
   face: { style: 'classic', eyes: 'open', brows: 'worried', mouth: 'o', nose: 'big', glasses: true,
-          hair: { color: '#f2f2f4', kind: 'big' } },                                       // a white cloud of hair, standing on end
+          hair: { color: '#f2f2f4', kind: 'wild' } },                                      // bald on top, white tufts sticking out every which way
   targetX: null, targetY: null, walkPhase: 0, speech: null, speechTimer: 0,
 };
 NPCS.push(SCIENTIST);
@@ -375,8 +375,8 @@ rooms.lab = {
     npcSpot(SCIENTIST, { walkX: 400, walkY: 366, gone: () => SCIENTIST.room !== 'lab',
       koDesc: "The scientist's out cold, face down on a blueprint. He's drooling on the patent.",
       koVerbs: { 'Pick up': me => say(me, "He's surprisingly heavy for a man who hasn't eaten in two days.") },
-      get desc() { return state.sciFed ? "A scientist in a lab coat, wild white hair standing straight up. He looks a LOT happier. There's frosting in his eyebrows."
-                                        : "A scientist in a lab coat, wild white hair standing straight up. He looks pale and shaky. His stomach is growling like a bear."; },
+      get desc() { return state.sciFed ? "A scientist in a white lab coat. Bald on top, with wild white tufts sticking out over his ears. He looks a LOT happier. There's frosting in his eyebrows."
+                                        : "A scientist in a white lab coat. Bald on top, with wild white tufts sticking out over his ears. He looks pale and shaky. His stomach is growling like a bear."; },
       verbs: { 'Talk to': talkToScientist, 'Give': giveToScientist,
                'Pick up': me => say(SCIENTIST, "Please, no lifting. I'm running on fumes as it is."),
                'Push': me => say(SCIENTIST, "Whoa! Careful! I'm very low on blood sugar!"),

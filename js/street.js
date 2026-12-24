@@ -1,4 +1,5 @@
-// Outside the motel: the sky, the motel's front, the garage, the gate, the street.
+// Outside the motel: the sky, the motel's front, the gate, the street. The view stops at the motel's
+// left end (x = 0): there's nothing to see past it, and nowhere to go.
 
 // ---------- Outside ----------
 function rng(seed) {
@@ -405,6 +406,7 @@ function openCar(me) {
 // big headlight (its beam shining ahead while it's driving: carLightsOn, intro.js); a short
 // trunk and a steep back window behind, with the taillight.
 const CAR_SEAT = 152;                // the middle of the back seat, from the back bumper (person units)
+const CAR_FRONT_SEAT = 258;          // ...and of the front seat: the driver's, on our side
 function drawCar(x, y) {             // drawn in person units, origin = back bumper on the ground, facing right (drawWorld flips it)
   poly([[x + 62, y - 98], [x + 104, y - 150], [x + 238, y - 150], [x + 318, y - 98]], '#5e2222');   // cabin: steep at the back, raked windshield
   poly([[x + 80, y - 100], [x + 110, y - 142], [x + 198, y - 142], [x + 198, y - 100]], '#9fb4d0');   // back window
@@ -424,6 +426,13 @@ function drawCar(x, y) {             // drawn in person units, origin = back bum
     ctx.fillStyle = '#4a3a3e'; ctx.fillRect(x + 94, y - 70, 102, 24);
     poly([[x + 90, y - 100], [x + 48, y - 88], [x + 48, y - 30], [x + 90, y - 42]], '#7a2b2b');   // the door
     poly([[x + 86, y - 96], [x + 54, y - 86], [x + 54, y - 62], [x + 86, y - 70]], '#9fb4d0');    // its window
+  }
+  if (introDoor) {                                                           // the driver's door too, while everyone gets out (intro.js)
+    ctx.fillStyle = '#2a1a1e'; ctx.fillRect(x + 207, y - 98, 108, 56);         // inside: the front seat, and the steering wheel
+    ctx.fillStyle = '#4a3a3e'; ctx.fillRect(x + 211, y - 70, 70, 24);
+    ctx.strokeStyle = '#111'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(x + 292, y - 80, 6, 14, -0.35, 0, Math.PI * 2); ctx.stroke();
+    poly([[x + 207, y - 100], [x + 165, y - 88], [x + 165, y - 30], [x + 207, y - 42]], '#7a2b2b');   // the door, swung open toward us
+    poly([[x + 203, y - 96], [x + 171, y - 86], [x + 171, y - 62], [x + 203, y - 70]], '#9fb4d0');
   }
   ctx.fillStyle = '#1e1e24';                                                // grille
   ctx.fillRect(x + CAR_LEN - 10, y - 68, 10, 22);
@@ -469,210 +478,6 @@ function drawLampAt(x, gy, sc) {   // gy = where it stands on screen, sc = its s
 // The vanishing point sits in the middle of the screen at OUT_VPY (the same
 // height used to size the people outside), so as the camera scrolls, the
 // paving lines swing around just like they would through a real camera.
-
-// ---------- the garage: a one-storey wing on the left end of the house ----------
-const GAR = { x0: -650, x1: 0 };                     // world x of its front wall
-const GAR_W = GAR.x1 - GAR.x0, GAR_EAVE = 80;        // the wall runs up to y = GAR_EAVE, then the roof
-const GAR_D = 640;                                   // how far back it goes (units, in 3D)
-const GDOOR = { x: 100, y: 124, w: 430, h: 176 };    // the door, in the garage's own picture
-const GAR_LAMPS = [52, 578];                         // coach lamps either side of the door
-const GARAGE_SECONDS = 2.6;                          // how long the door takes to roll up or down
-function garageOpenness() {
-  const t = clamp((tNow - state.garageMovedAt) / GARAGE_SECONDS, 0, 1), e = t * t * (3 - 2 * t);
-  if (t < 1) noCache();
-  return state.garageOpen ? e : 1 - e;
-}
-
-// the front of the garage, drawn with its left end at x = 0
-function drawGarage() {
-  const R = GAR_W, base = MANSION_BASE, top = GAR_EAVE, d = GDOOR, open = garageOpenness();
-  solid(() => { ctx.fillStyle = '#5d5470'; ctx.fillRect(0, top, R, base - top); });
-  ctx.strokeStyle = '#544b66';
-  ctx.lineWidth = 2;
-  for (let y = top + 46, row = 0; y < base; y += 28, row++) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(R, y); ctx.stroke();
-    for (let x = (row % 2) * 42; x < R; x += 84) {
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, Math.min(base, y + 28)); ctx.stroke();
-    }
-  }
-  ctx.fillStyle = '#4a4260';                                       // fascia under the roof
-  ctx.fillRect(0, top, R, 16);
-  ctx.fillStyle = '#6e6484';
-  ctx.fillRect(0, top + 16, R, 5);
-  ctx.fillRect(0, top + 21, 22, base - top - 21);                  // corner pilaster
-
-  // door frame and header
-  ctx.fillStyle = '#7a7088';
-  ctx.fillRect(d.x - 16, d.y - 18, d.w + 32, 12);
-  ctx.fillStyle = '#2a2438';
-  ctx.fillRect(d.x - 8, d.y - 6, d.w + 16, d.h + 6);
-
-  // inside, wherever the door has rolled up out of the way: a dim bulb, shelves, bikes
-  const hv = d.h * (1 - open);                                     // how much door still hangs down
-  if (open > 0) {
-    const y0 = d.y + hv;
-    solid(() => { ctx.fillStyle = '#17141f'; ctx.fillRect(d.x, y0, d.w, d.y + d.h - y0); });
-    glow(() => { ctx.fillStyle = 'rgba(120, 98, 60, 0.3)'; ctx.fillRect(d.x, y0, d.w, d.y + d.h - y0); });
-    ctx.save();
-    ctx.beginPath(); ctx.rect(d.x, y0, d.w, d.y + d.h - y0); ctx.clip();
-    ctx.fillStyle = '#100d16';
-    for (const sy of [d.y + 30, d.y + 70, d.y + 110]) ctx.fillRect(d.x + 14, sy, 120, 6);   // shelves
-    for (const [bx, bw, bh] of [[d.x + 24, 40, 22], [d.x + 74, 50, 30], [d.x + 30, 60, 26]]) ctx.fillRect(bx, d.y + 110 - bh - 4, bw, bh);
-    ctx.strokeStyle = '#100d16';
-    ctx.lineWidth = 4;
-    for (const bx of [d.x + 210, d.x + 290]) {                       // two bikes
-      const by = d.y + d.h - 22;
-      ctx.beginPath(); ctx.arc(bx, by, 20, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(bx + 62, by, 20, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + 24, by - 30); ctx.lineTo(bx + 52, by - 30); ctx.lineTo(bx + 62, by);
-      ctx.moveTo(bx + 24, by - 30); ctx.lineTo(bx + 30, by); ctx.lineTo(bx + 52, by - 30);
-      ctx.moveTo(bx + 20, by - 38); ctx.lineTo(bx + 30, by - 38); ctx.moveTo(bx + 52, by - 30); ctx.lineTo(bx + 50, by - 42); ctx.stroke();
-    }
-    ctx.fillStyle = '#100d16';                                       // a lawnmower
-    ctx.fillRect(d.x + 372, d.y + d.h - 26, 44, 18);
-    ctx.fillRect(d.x + 410, d.y + d.h - 62, 4, 40);
-    ctx.restore();
-  }
-  // the door itself: four sections, the top one with windows, rolling up into the ceiling
-  if (hv > 0) {
-    ctx.save();
-    ctx.beginPath(); ctx.rect(d.x, d.y, d.w, hv); ctx.clip();
-    const sh = d.h / 4, y0 = d.y + hv - d.h;
-    for (let i = 0; i < 4; i++) {
-      const sy = y0 + i * sh;
-      ctx.fillStyle = '#857e90';
-      ctx.fillRect(d.x, sy, d.w, sh);
-      ctx.fillStyle = '#5e586c';
-      ctx.fillRect(d.x, sy + sh - 3, d.w, 3);
-      for (let k = 0; k < 6; k++) {
-        const px = d.x + 10 + k * (d.w - 20) / 6, pw = (d.w - 20) / 6 - 10;
-        if (i === 0) {
-          ctx.fillStyle = '#2a2438';
-          ctx.fillRect(px, sy + 9, pw, sh - 22);
-          ctx.fillStyle = '#1d2340';
-          ctx.fillRect(px + 3, sy + 12, pw - 6, sh - 28);
-        } else {
-          ctx.fillStyle = '#787184';
-          ctx.fillRect(px, sy + 9, pw, sh - 22);
-          ctx.fillStyle = '#958ea0';
-          ctx.fillRect(px, sy + 9, pw, 2);
-        }
-      }
-    }
-    ctx.fillStyle = '#2a2438';                                       // handle
-    ctx.fillRect(d.x + d.w / 2 - 16, d.y + hv - 18, 32, 5);
-    ctx.restore();
-  }
-
-  // coach lamps
-  for (const lx of GAR_LAMPS) {
-    ctx.fillStyle = '#1c1a22';
-    ctx.fillRect(lx - 3, 148, 6, 14);
-    ctx.fillRect(lx - 12, 160, 24, 6);
-    ctx.fillRect(lx - 10, 166, 20, 34);
-    glow(() => { ctx.fillStyle = '#f0c868'; ctx.fillRect(lx - 7, 169, 14, 27); });
-    solid(() => {
-      ctx.fillStyle = '#1c1a22';
-      ctx.fillRect(lx - 1, 169, 2, 27);
-      ctx.fillRect(lx - 13, 197, 26, 5);
-    });
-    live(() => drawMoths(lx, 182, 22, 2, lx % 31));
-  }
-  // foundation, with a concrete apron under the door
-  ctx.fillStyle = '#4a4440';
-  ctx.fillRect(0, base, R, 22);
-  ctx.fillStyle = '#8a8476';
-  ctx.fillRect(d.x - 8, base, d.w + 16, 22);
-}
-
-// the garage's left side and back: plain wall with a window (w px wide, drawn from x = 0)
-function drawGarageWall(w, door) {
-  const top = GAR_EAVE, base = MANSION_BASE;
-  solid(() => { ctx.fillStyle = '#585070'; ctx.fillRect(0, top, w, base - top); });
-  ctx.fillStyle = '#4a4260';
-  ctx.fillRect(0, top, w, 16);
-  ctx.fillStyle = '#2a2438';
-  ctx.fillRect(w * 0.3 - 46, 140, 92, 82);
-  ctx.fillStyle = '#1d2340';
-  ctx.fillRect(w * 0.3 - 40, 146, 80, 70);
-  ctx.fillStyle = '#2a2438';
-  ctx.fillRect(w * 0.3 - 2, 146, 4, 70);
-  if (door) {
-    ctx.fillStyle = '#2a2438';
-    ctx.fillRect(w * 0.7 - 44, 126, 88, 174);
-    ctx.fillStyle = '#4a3a30';
-    ctx.fillRect(w * 0.7 - 38, 132, 76, 168);
-    ctx.fillStyle = '#d9b44a';
-    ctx.fillRect(w * 0.7 + 24, 214, 6, 6);
-  }
-  ctx.fillStyle = '#4a4440';
-  ctx.fillRect(0, base, w, 22);
-}
-
-// the roof: a hip at the far end, running into the house at the other
-function garageRoofFaces() {
-  const X0 = GAR.x0 / U2X - 25, X1 = GAR.x1 / U2X, zf = DP - 25, zb = DP + GAR_D + 25, zr = DP + GAR_D / 2;
-  const hE = hAt(GAR_EAVE), hR = hE + 125, xr = X0 + GAR_D / 2 + 25;
-  return [
-    { c: '#22202e', p: [[X0, hE, zb], [X1, hE, zb], [X1, hR, zr], [xr, hR, zr]] },
-    { c: '#1f1d2b', p: [[X0, hE, zf], [xr, hR, zr], [X0, hE, zb]] },
-    { c: '#2c2a3a', p: [[X0, hE, zf], [X1, hE, zf], [X1, hR, zr], [xr, hR, zr]] },
-  ];
-}
-// ... drawn from the street camera, in world px (the street view's own coordinates)
-function drawGarageRoof() {
-  const cam = streetCam(camX);
-  const scr = p => { const v = camSpace(cam, ...p), q = toScreen(v); return [q[0] + camX, q[1]]; };
-  const [hip, front] = [garageRoofFaces()[1], garageRoofFaces()[2]];
-  solid(() => { poly(hip.p.map(scr), hip.c); poly(front.p.map(scr), front.c); });
-  ctx.strokeStyle = '#242232';                                     // shingle courses
-  ctx.lineWidth = 2;
-  const [a, b, c, d] = front.p;
-  for (let k = 1; k < 6; k++) {
-    const t = k / 6, mix = (p, q) => p.map((v, i) => v + (q[i] - v) * t);
-    const p0 = scr(mix(a, d)), p1 = scr(mix(b, c));
-    ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
-  }
-}
-function drawDriveway() {
-  const X0 = GAR.x0 + GDOOR.x - 24, X1 = GAR.x0 + GDOOR.x + GDOOR.w + 24, y0 = PAVE_BACK, y1 = SCENE_H;
-  poly([[X0, y0], [X1, y0], [persp(X1, y1), y1], [persp(X0, y1), y1]], '#938d7f');
-  ctx.strokeStyle = '#7a7466';
-  ctx.lineWidth = 2;
-  const mid = (X0 + X1) / 2;
-  ctx.beginPath(); ctx.moveTo(mid, y0); ctx.lineTo(persp(mid, y1), y1); ctx.stroke();
-  for (const y of [348, 385]) { ctx.beginPath(); ctx.moveTo(persp(X0, y), y); ctx.lineTo(persp(X1, y), y); ctx.stroke(); }
-}
-function garageSound() {
-  const ac = getAudio();
-  if (!ac) return;
-  const t = ac.currentTime, len = GARAGE_SECONDS;
-  const env = (g, v) => {
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(v, t + 0.15);
-    g.gain.setValueAtTime(v, t + len - 0.25);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-  };
-  const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();   // motor hum
-  o.type = 'sawtooth'; o.frequency.value = 58;
-  f.type = 'lowpass'; f.frequency.value = 260;
-  env(g, 0.12);
-  o.connect(f); f.connect(g); g.connect(ac.destination);
-  o.start(t); o.stop(t + len + 0.05);
-  const n = ac.createBufferSource(), nf = ac.createBiquadFilter(), ng = ac.createGain();   // chain rattle
-  n.buffer = noiseBuffer(ac); n.loop = true;
-  nf.type = 'bandpass'; nf.frequency.value = 900; nf.Q.value = 0.8;
-  env(ng, 0.05);
-  n.connect(nf); nf.connect(ng); ng.connect(ac.destination);
-  n.start(t); n.stop(t + len + 0.05);
-}
-function setGarage(me, open) {
-  if (tNow - state.garageMovedAt < GARAGE_SECONDS) { say(me, "Hang on, it's still moving."); return; }
-  if (state.garageOpen === open) { say(me, open ? "It's already open." : "It's already closed."); return; }
-  setState({ garageOpen: open, garageMovedAt: tNow });
-  garageSound();
-  say(me, open ? "There's a button by the door. Whirrrr..." : "Closing it up.");
-}
 
 function drawPaving() {
   const vpx = camX + W / 2, back = PAVE_BACK, front = SCENE_H;
@@ -855,11 +660,6 @@ function drawWorld() {
   drawGateBack('far');
 
   drawMansion();
-  drawGarageRoof();
-  ctx.save();
-  ctx.translate(GAR.x0, 0);
-  drawGarage();
-  ctx.restore();
   // bushes along the foundation (gap at the front steps)
   ctx.fillStyle = '#1b3a20';
   for (const bx of [170, 350, 530, 1112, 1250]) {      // (1112: clear of the basement window)
@@ -901,7 +701,6 @@ function drawWorld() {
   if (state.carOpen) drawWorldItem('spraytan', carKitAt);          // Mom's spray tan kit, on the back seat
   strip(ROAD_START, FAR, PAVE_BACK - 6, PAVE_BACK, '#b0b0b8');       // near curb
   drawPaving();
-  drawDriveway();
   for (const lx of LAMPS) drawLamp(lx);
 
   drawGateBack('near');
@@ -933,16 +732,13 @@ function streetLights(t) {
     if (UPPER_LIT[i]) L.push({ x: wx + UPPER_W / 2, y: UPPER_Y + UPPER_H * 0.6, r: 200, i: i === UPPER_OPEN ? 0.8 : 0.5, c: WARM });
   });
   if (state.frontDoorOpen) L.push({ x: DOOR.x + DOOR.w / 2, y: 260, r: 320, i: 1.0, c: WARM });
-  for (const lx of GAR_LAMPS) L.push({ x: GAR.x0 + lx, y: 182, r: 190, i: 0.8 * flicker(13 + lx, t), c: WARM });
-  const go = garageOpenness();
-  if (go > 0) L.push({ x: GAR.x0 + GDOOR.x + GDOOR.w / 2, y: 240, r: 300, i: 0.55 * go, c: WARM });
   return L;
 }
 
 rooms.street = {
-  label: 'Outside', left: GAR.x0 - 130, width: WORLD_W, draw: drawWorld, drawFront: drawGateFront, lights: streetLights,
+  label: 'Outside', left: 0, width: WORLD_W, draw: drawWorld, drawFront: drawGateFront, lights: streetLights,
   ambient: [0.30, 0.33, 0.50], fog: 1,
-  floor: { top: 335, bottom: 392, vpY: OUT_VPY },
+  floor: { top: 335, bottom: 392, vpY: OUT_VPY, minX: () => 60 },          // (not past the motel's left end)
   spots: [
     { name: 'Front door', x: DOOR.x, y: DOOR.y, w: DOOR.w, h: DOOR.h,
       walkX: DOOR.x + DOOR.w / 2, walkY: 337,
@@ -971,17 +767,6 @@ rooms.street = {
       walkX: (MANSION_RIGHT + YARD_END) / 2, walkY: 336,
       desc: "A strip of lawn runs down the side of the house.",
       verbs: { 'Go': me => startTurn(me, 'side') } },
-    { name: 'Garage door', x: GAR.x0 + GDOOR.x, y: GDOOR.y, w: GDOOR.w, h: GDOOR.h,
-      walkX: GAR.x0 + GDOOR.x + GDOOR.w / 2, walkY: 337,
-      suggest: () => state.garageOpen ? 'Close' : 'Open',
-      get desc() { return state.garageOpen ? "The garage is open. Bikes, boxes, and the lawnmower." : "The garage door. It's closed."; },
-      verbs: { 'Open': me => setGarage(me, true), 'Close': me => setGarage(me, false),
-               'Turn on': me => setGarage(me, true), 'Turn off': me => setGarage(me, false),
-               'Push': me => setGarage(me, true), 'Pull': me => setGarage(me, false),
-               'Go': me => say(me, state.garageOpen ? "Nothing in there I need right now." : "It's closed."),
-               'Pick up': me => say(me, "It's a garage door.") } },
-    { name: 'Garage', x: GAR.x0, y: 0, w: GAR_W, h: 322,
-      desc: "The garage. Big enough for two cars and a lot of junk." },
     { name: 'Mansion', x: 0, y: 0, w: MANSION_RIGHT, h: 322,
       desc: "The Miller mansion. It's even bigger up close." },
   ],

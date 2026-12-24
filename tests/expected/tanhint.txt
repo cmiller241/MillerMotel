@@ -1,0 +1,22 @@
+Ava:
+    Ava: Moonbathing?
+    Old woman: Working on my tan, dear. The moon is not cooperating. I'm still as pale as a pillowcase.
+    Ava: Ooh, Mom could give you a spray tan. She's super quick at it.
+Dad:
+    Dad: Moonbathing?
+    Old woman: Working on my tan, dear. The moon is not cooperating. I'm still as pale as a pillowcase.
+    Dad: My wife could give you a spray tan. She'd have you bronzed in no time.
+Mom, the kit still in the car:
+    Mom: Moonbathing?
+    Old woman: Working on my tan, dear. The moon is not cooperating. I'm still as pale as a pillowcase.
+    Mom: I can fix that in two minutes flat. ...My spray tan kit's in the car!
+Mom, with the kit:
+    Mom: Moonbathing?
+    Old woman: Working on my tan, dear. The moon is not cooperating. I'm still as pale as a pillowcase.
+    Mom: I can fix that in two minutes flat. I've got my spray tan kit right here.
+Mom, Ava has the kit:
+    Mom: Moonbathing?
+    Old woman: Working on my tan, dear. The moon is not cooperating. I'm still as pale as a pillowcase.
+    Mom: I can fix that in two minutes flat. ...Once I get my spray tan kit back from Ava.
+Ava answers only once the old woman has finished: true
+the other lines have no answer: Ava: Excuse me? / Old woman: Yes, dear? Can't you see I'm moonbathing?

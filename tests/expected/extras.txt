@@ -1,0 +1,118 @@
+upstairs / Window / Go:
+  Dad: Out a second-floor window? Not without a very, very long ladder.
+upstairs / Window / Go (Adriana):
+  Adriana: I have a theory I could climb down the drainpipe. ...I have another theory that I'd fall.
+upstairs / Window / Close:
+  Dad: It's painted shut. Closed is all it does.
+upstairs / Sconce / Push:
+  Dad: It wiggles. It's not a secret passage. ...I checked.
+upstairs / Sconce / Turn on:
+  Dad: It's already on.
+upstairs / Door / Talk to:
+  Dad: *knock knock*
+  Rocker: It's OPEN, dude! ...Wait. Is it? I never checked.
+upstairs / Door / Talk to:
+  Dad: *knock knock*
+  Skye: Come in! Mind the ball!
+upstairs / Elevator / Turn off:
+  Dad: There's no off switch. There's a big red STOP button, and I'm not pressing it.
+lab / Tesla coil / Turn on:
+  Dad: It's already on. VERY on.
+lab / Tesla coil / Push:
+  Dad: Touch it? My hair's already standing up, thanks.
+lab / Chalkboard / Fix:
+  Dad: I add '+ 1' to the bottom line. There. Now it's even more science.
+  Scientist: WHO touched my proof?! ...Hm. Actually, that's better. Don't tell anyone.
+lab / Piranhas / Push:
+  Dad: *tap tap* ...They all lunged at once. I'm never doing that again.
+lab / Piranhas / Close:
+  Dad: There's no lid. That's the whole problem.
+lab / Scientist / Turn off:
+  Scientist: Doctor's orders: I do not have an off switch. Believe me, I've looked.
+portrait before: A self-portrait of the painter. He's left the face blank. The title is 'ME?'
+room3 / Self-portrait / Fix:
+  Dad: He left the face blank. I'll just... draw a little smiley face. There.
+  Painter: You've RUINED it.
+  Painter: ...No. Wait. You've FINISHED it. 'ME!' ...With an exclamation mark.
+  portraitSmile=true | A self-portrait of the painter. It has a face now: a big smiley one. He keeps glancing at it, and very nearly smiling back.
+room3 / Self-portrait / Read:
+  Dad: 'ME?' ...Somebody's crossed out the question mark and put an exclamation mark.
+room3 / Self-portrait / Use:
+  Dad: It's already got a face. A very happy one.
+room3 / Paw prints / Go:
+  Dad: I follow them. Round the room, over the bed, through the paint, out the door... Norman, you menace.
+room3 / Fruit bowl / Give:
+  Dad: Here. A snack?
+  Painter: Ah. 'Still Life, Getting Less Still.' ...I'll call it that. Keep it away from me.
+room3 / Canvas / Talk to:
+  Dad: Hello? ...Anybody in there?
+  Painter: It won't answer you. That's the point.
+room4 / Bed / Go:
+  Harold: That's Gloria's side, friend. I wouldn't. She can smell it on you.
+room4 / Photos / Give:
+  Dad: Harold, are these yours?
+  Harold: Oh! Those. Old friends. From... the choir. Lovely singers. Terrible men.
+room4 / Passports / Give:
+  Dad: Harold, you dropped these.
+  Harold: Ah. Those are for a, er, mission trip. You have to have a different name for those. It's a church thing.
+room4 / Vanity / Open:
+  Dad: The drawers: bronzer. More bronzer. EMERGENCY bronzer. And one little packet of sunscreen, unopened, with a sad face drawn on it.
+room4 / Picture / Push:
+  Dad: It's a little crooked. I'll straighten it.
+  Harold: *gets up, tilts it back exactly how it was* ...It goes like that, friend.
+room6 / Medals / Use:
+  Dad: I'll just try one on. ...I feel faster already.
+  Skye: Hey! Earn your own! ...Okay, fine. You can wear it for one minute.
+room6 / Poster / Talk to:
+  Dad: Hi, Skye.
+  Skye: She can't hear you. ...I can, though.
+room6 / Bed / Go:
+  Dad: Forty protein bars. It's less of a bed than a pantry.
+room6 / Skye / Give volleyball (Ava):
+  Skye: Two balls? Watch this. *sets both at once, without looking* ...Okay, show's over. That one's still yours.
+room6 / Skye / Give tape:
+  Skye: Power ballads? ...Okay, don't tell anyone, but these are my warm-up songs. Keep it. I know them all by heart.
+room6 / Skye / Give duck:
+  Skye: Ha! Cute. He'd make a great team mascot. Keep him.
+motel / Rocker / Turn off:
+  Rocker: You can't turn off rock and roll, big man. It's not a lamp.
+motel / Rocker / Give signedphoto:
+  Rocker: Desiree Dazzle?! She was in Moonlight Kiss II! I CRIED, big man. ...Keep it safe. That's a treasure.
+motel / Amp / Use:
+  Dad: *taps the mic* CHECK ONE TWO-- *SKREEEEEEEEEE*
+  Dad: ...The window rattled. My teeth rattled.
+  Rocker: Now THAT'S a sound check, big man!
+motel / Bed / Go:
+  Dad: *boing* *boing* *boing*
+  Rocker: Rock and roll, big man!
+motel / Painting / Read:
+  Dad: Down in the corner: 'MIAMI, 1986.' ...Of course it is.
+motel / Drum kit / Use drumstick:
+  Dad: *ba-dum-TSS*
+  Rocker: Ha! Nice, big man!
+room12 / Mirror / Read:
+  Dad: 'YOU ARE A STAR.' Underneath, smaller: 'and so is Brayden'. That's been half rubbed off.
+room12 / Mirror / Fix:
+  Dad: Somebody rubbed out the bottom line. I'll find a lipstick and write it back in, nice and big.
+  Desiree Dazzle: Darling, is that MY lipstick? ...It's a good color on that mirror. Leave it.
+  mirrorFixed=true | A dressing-table mirror ringed with light bulbs. In lipstick: 'YOU ARE A STAR.' And under it, just as big: 'AND SO IS BRAYDEN!'
+room12 / Mirror / Read:
+  Dad: 'YOU ARE A STAR.' And underneath, big and red: 'AND SO IS BRAYDEN!'
+room12 / Award / Push:
+  Dad: *wobble wobble*
+  Desiree Dazzle: *GASP!* Don't you DARE! That is my RUNNER-UP!
+room12 / Award / Talk to:
+  Dad: Congratulations?
+  Desiree Dazzle: It can't hear you, darling. It's runner-up.
+room12 / Sleeping bag / Use:
+  Dad: I'll fluff his little pillow. ...There. That's better.
+room12 / Desiree Dazzle / Give hairspray:
+  Desiree Dazzle: MEGA HOLD! Finally, somebody who understands me. ...No, keep it, darling. I couldn't. I've got eleven.
+room12 / Desiree Dazzle / Give cake:
+  Desiree Dazzle: Carbs?! Get that away from me!
+room12 / Kid / Give signedphoto:
+  Kid: From my mom? ...She signed it to YOU. Mom never signs anything for ME.
+  Desiree Dazzle: ...Sweetie. Come here. *scribble* There. 'To Brayden.' ...Don't tell anyone. It'll ruin my image.
+room12 / Sleeping bag / Use:
+  Dad: I'll fluff his little pillow. ...There. That's better.
+  Kid: Nobody ever fluffs it.

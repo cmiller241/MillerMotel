@@ -309,6 +309,22 @@ function drawHair(hair, cx, cy, r, view, f) {
     }
     ctx.fill(); ctx.stroke(); ctx.restore(); return;
   }
+  if (hair.kind === 'wild') {                                     // bald on top, with unkempt tufts sticking out over the ears
+    const tuft = (sx, a0, a1) => {                                 // a ragged run of spikes down the side of the head, from angle a0 (up) to a1 (down)
+      const P = (a, k) => [cx + sx * r * k * Math.cos(a), cy + r * k * Math.sin(a)];
+      ctx.beginPath(); ctx.moveTo(...P(a0, 0.84));
+      const n = 8;
+      for (let i = 0; i <= n; i++) {
+        const a = a0 + (a1 - a0) * i / n;
+        ctx.lineTo(...(i % 2 ? P(a, 1.06) : P(a - 0.14, 1.3 + 0.2 * Math.abs(Math.sin(i * 2.7 + sx)))));   // tips flicking up and out, all different lengths
+      }
+      for (let a = a1; a >= a0; a -= 0.15) ctx.lineTo(...P(a, 0.84));
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    };
+    if (view === 'side') tuft(-f, -0.95, 0.55);                    // (from the side: round the back of his head)
+    else { tuft(-1, -0.72, 0.48); tuft(1, -0.72, 0.48); }
+    ctx.restore(); return;
+  }
   if (hair.kind === 'big') {                                      // teased up and out: a cloud of curls, down to the shoulders
     const puffs = view === 'side' ? [[-0.5, -0.9, 0.6], [0.1, -1.05, 0.55], [-0.95, -0.3, 0.55], [-0.95, 0.45, 0.5], [-0.6, 0.95, 0.45]].map(([x, y, k]) => [x * f, y, k])
                 : view === 'away' ? [[-0.6, -0.8, 0.6], [0.6, -0.8, 0.6], [0, -1.0, 0.65], [-0.9, 0.1, 0.6], [0.9, 0.1, 0.6], [-0.5, 0.8, 0.6], [0.5, 0.8, 0.6], [0, 0.4, 0.7]]
@@ -533,9 +549,10 @@ function drawArm(sx, sy, d, col, angle, elbow, dark) {
     { m: mLower, color: col.skin, path: () => taperPath(d.lowerArm, w * 0.88, w * 0.72) },
     { m: mUpper, color: col.skin, path: () => taperPath(d.upperArm, w * 1.05, w * 0.9) },
   ], dark);
-  if (col.robe) {           // a robe: wide sleeves all the way down to the wrist
-    drawPieces([{ m: mLower, color: col.shirt, path: () => taperPath(d.lowerArm, w * 1.2, w * 1.45) },
-                { m: mUpper, color: col.shirt, path: () => taperPath(d.upperArm + 2, w * 1.18, w * 1.2) }], dark);
+  if (col.robe || col.coat) {   // a robe: wide sleeves all the way down to the wrist (a lab coat: white ones, not so wide)
+    const sc = col.coat || col.shirt, wl = col.coat ? 1.22 : 1.45;
+    drawPieces([{ m: mLower, color: sc, path: () => taperPath(d.lowerArm, w * 1.18, w * wl) },
+                { m: mUpper, color: sc, path: () => taperPath(d.upperArm + 2, w * 1.18, w * 1.2) }], dark);
     drawPieces([{ m: mHand, color: col.skin, path: () => { ctx.beginPath(); ctx.ellipse(0, d.hand * 0.55, d.hand * 0.5, d.hand * 0.55, 0, 0, Math.PI * 2); } }], dark);   // hands out of the cuffs
     return;
   }
@@ -587,6 +604,15 @@ function armReach(d, sx, sy, tx, ty, side) {
   return (-Math.sin(A.a)) * side > (-Math.sin(B.a)) * side ? [A.a, A.e] : [B.a, B.e];   // the elbow that sticks out
 }
 // setting a volleyball: reach 1 = arms pushed straight up, 0 = elbows bent, hands just over the forehead
+// the phone in the 'phone' pose: gripped along its bottom edge by both hands, held up at the chest,
+// its back to us (and its camera lens)
+function drawHeldPhone(d, shoulderY) {
+  const y = shoulderY + d.upperArm * Math.cos(0.3) + d.lowerArm * Math.cos(2.0) + d.hand * 0.4, w = d.hand * 1.5, h = d.hand * 2.4;
+  ctx.fillStyle = '#e8b0c8'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2;   // (her case: pink, with rhinestones)
+  ctx.beginPath(); ctx.roundRect(-w / 2, y - h * 0.85, w, h, 3); ctx.fill(); ctx.stroke();
+  circle(-w * 0.2, y - h * 0.65, d.hand * 0.22, '#1a1a22');
+  ctx.fillStyle = '#fff'; for (const [px, py] of [[0.25, 0.3], [-0.1, 0.05], [0.3, -0.2]]) ctx.fillRect(px * w - 1, y - h * 0.35 + py * h - 1, 2, 2);
+}
 function setArm(reach) { return { A: 2.75 + 0.18 * reach, E: 0.95 - 0.53 * reach }; }
 function torsoRadii(d) { return { rx: d.body * (d.torsoW || 0.56), ry: d.body * 1.04 }; }   // torsoW: build
 // the shirt: half an ellipse, flat along the hem at hipY, arching up to the neck.
@@ -624,6 +650,7 @@ function drawTorso(d, col, hipY, view = 'front') {
   ctx.strokeStyle = OUTLINE;
   ctx.stroke();
   if (col.robe) drawRobe(d, col, rx, ry, hipY, view);
+  if (col.coat) drawLabCoat(d, col, rx, ry, hipY, view);
   if (col.tie && view !== 'away') drawTie(rx, ry, hipY, view === 'side', col.tie);
   if (col.number && view !== 'side') {                       // a jersey number, big on the chest (and the back)
     ctx.fillStyle = '#ffffff'; ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1;
@@ -661,6 +688,36 @@ function drawRobe(d, col, rx, ry, hipY, view) {
   }
   const cw = view === 'side' ? rx * 0.12 : rx * 0.2;                                   // the collar tab
   ctx.fillStyle = '#f8f6f0'; ctx.fillRect(-cw / 2 + (view === 'side' ? rx * 0.5 : 0), hipY - ry - 1, cw, ry * 0.1);
+}
+// a lab coat: white, down to the knees, hanging open down the front over the shirt, with pens in the pocket
+function drawLabCoat(d, col, rx, ry, hipY, view) {
+  const hem = -d.footH - d.shin * 0.8, w1 = rx * (view === 'side' ? 1.08 : 1.18);
+  ctx.save();
+  ctx.fillStyle = col.coat; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+  if (view !== 'front') {                                             // from the side or the back: all coat
+    ctx.beginPath(); ctx.ellipse(0, hipY, rx * 1.03, ry * 1.03, 0, Math.PI, Math.PI * 2);
+    ctx.lineTo(w1, hem); ctx.quadraticCurveTo(0, hem + 3, -w1, hem); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(view === 'side' ? rx * 0.55 : 0, hipY + 4); ctx.lineTo(view === 'side' ? rx * 0.6 : 0, hem); ctx.stroke();   // a seam (and, from behind, the vent)
+    ctx.restore(); return;
+  }
+  for (const sx of [-1, 1]) {                                         // the two front panels, with the shirt showing between them
+    ctx.beginPath();
+    if (sx < 0) ctx.ellipse(0, hipY, rx * 1.03, ry * 1.03, 0, Math.PI, Math.PI * 1.5 - 0.22);
+    else ctx.ellipse(0, hipY, rx * 1.03, ry * 1.03, 0, 0, Math.PI * 1.5 + 0.22, true);
+    ctx.lineTo(sx * rx * 0.12, hipY - ry * 0.28);                       // the lapel, down to where it buttons...
+    ctx.lineTo(sx * rx * 0.16, hem);                                    // ...and hanging open below
+    ctx.lineTo(sx * w1, hem); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 1.2;            // the lapel's fold
+    ctx.beginPath(); ctx.moveTo(sx * rx * 0.24, hipY - ry * 0.94); ctx.lineTo(sx * rx * 0.42, hipY - ry * 0.5); ctx.lineTo(sx * rx * 0.13, hipY - ry * 0.3); ctx.stroke();
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2;
+    ctx.strokeRect(sx * rx * 0.68 - rx * 0.2, hipY + (hem - hipY) * 0.3, rx * 0.4, rx * 0.04);   // a hip pocket
+  }
+  const px = -rx * 0.62, py = hipY - ry * 0.55;                         // the breast pocket, and its pens
+  for (const [ox, c] of [[-0.1, '#2a5ac8'], [0.02, '#c8302a'], [0.13, '#2a2a30']]) { ctx.fillStyle = c; ctx.fillRect(px + ox * rx, py - ry * 0.2, rx * 0.07, ry * 0.22); }
+  ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px - rx * 0.2, py); ctx.lineTo(px + rx * 0.26, py); ctx.stroke();
+  ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(px - rx * 0.2, py, rx * 0.46, ry * 0.2);
+  ctx.restore();
 }
 // a suit: the shirt collar showing at the neck, lapels, and a tie down the middle (from the side, just its edge)
 function drawTie(rx, ry, hipY, side, tie) {
@@ -828,10 +885,14 @@ function drawCharacter(c, opts = {}) {
         else if (c.pose === 'set') { const a = setArm(c.setReach ?? 1); drawArm(side * shoulderX, shoulderY, d, col, -side * a.A, -side * a.E, false); }   // both hands up over the head (volleyball)
         else if (c.pose === 'keys') { const b = Math.sin(tNow * 15 + side * 1.7) * 0.14; drawArm(side * shoulderX, shoulderY, d, col, -side * (0.42 + b), side * (1.25 - b), false); }   // hands down on a keyboard in front (gig.js)
         else if (c.pose === 'spike' && side === 1) drawArm(side * shoulderX, shoulderY, d, col, -2.99, 0, false);      // one arm straight up, hitting
+        else if (c.pose === 'hips' || (c.pose === 'headhand' && side === 1)) drawArm(side * shoulderX, shoulderY, d, col, -side * 0.75, side * 1.75, false);   // hands on hips (posing, room12.js)
+        else if (c.pose === 'headhand' || c.pose === 'bothhead') drawArm(side * shoulderX, shoulderY, d, col, -side * 2.3, -side * 1.6, false);           // a hand behind the head
+        else if (c.pose === 'phone') drawArm(side * shoulderX, shoulderY, d, col, -side * 0.3, side * 2.3, false);                                         // holding a phone up, both hands
         else drawArm(side * shoulderX, shoulderY, d, col, -side * 0.2, side * 0.32, false);         // relaxed: elbows bowed out a little
       }
     };
     if (rider) lateArms = arms; else arms();
+    if (c.pose === 'phone') drawHeldPhone(d, shoulderY);
     headBall(0, headY, d.head, col.skin);
     drawFaceOn(c, 0, headY, d.head, 'front');
     ctx.restore();
@@ -968,7 +1029,7 @@ function walkTo(c, x, y, onArrive) {
   if (c.pianist) stopPiano(c, true);       // at the piano: get up first
   if (!hopDown(c)) return;                 // up on someone's shoulders: climb down first
   if (rooms[c.room].plan) {                // a 3D room: x, y are a spot on the screen
-    const p = hallFromScreen(x - camX, y != null ? y : c.y);
+    const p = rooms[c.room].plan.fromScreen(x - camX, y != null ? y : c.y);
     walkTo3(c, p.x, p.z, onArrive);
     return;
   }
@@ -1013,7 +1074,7 @@ function updateCharacters(dt) {
     else if (rooms[c.room].plan) updatePlan(c, dt);
     else if (c.targetX !== null) {
       const s = charScale(c);
-      const step = (70 + c.dims.thigh * 1.6) * s * dt;   // longer legs walk faster; far away looks slower
+      const step = (70 + c.dims.thigh * 1.6) * WALK_SPEED * s * dt;   // longer legs walk faster; far away looks slower
       const dx = c.targetX - c.x, dy = c.targetY - c.y;
       const dist = Math.hypot(dx, dy * 1.6);              // moving in depth is slower on screen
       c.depthDir = Math.abs(dy) * 1.6 > Math.abs(dx) * 1.3 ? (dy < 0 ? 'away' : 'toward') : null;

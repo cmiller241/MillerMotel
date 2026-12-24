@@ -8,7 +8,7 @@ Tina now: It's HIM! It's really him! ...But he says he won't play without his ke
 Mom talks to the rocker: Waiting on my keyboard player, rad mom. Tall kid. Total natural. Send him up!
 Anthony by the arcade: cutscene=null
 walking over: cutscene=gig
-the gig: 1209 frames | Anthony on stage=true, playing=true | rocker rocking=true | dancing at once: 4 | gigDone=true
+the gig: 1208 frames | Anthony on stage=true, playing=true | rocker rocking=true | dancing at once: 4 | gigDone=true
   Rocker: Bro! You MADE it! The keyboard's all set up. Get up here!
   Dawn: Wait... is HE in the band?!
   Anthony: Okay. One song. Then back to finding Norman.
@@ -26,4 +26,4 @@ the gig: 1209 frames | Anthony on stage=true, playing=true | rocker rocking=true
   Anthony: That was... actually really fun.
 after: Anthony on stage=false lift=0 pose=null | rocker rocking=false | Mom dancing=false
 Crystal after: That keyboard player! Is he signing autographs? Tell him I said hi!
-encore: cutscene=gig | frames: 1169
+encore: cutscene=gig | frames: 1166

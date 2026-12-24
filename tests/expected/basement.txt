@@ -8,7 +8,7 @@ opened again: true
 the duck on it: That won't help me squeeze through.
 Use sunscreen with...: held=sunscreen Use
 ...the window: I slathered the whole bottle all over the frame. Slick as a waterslide!
-slick=true, name=Slick basement window, Ava has: duck
+slick=true, name=Slick basement window, Ava has: airbuds,duck
 what is: The basement window, slathered in SPF 100. Glistening. Slippery. Ready.
 suggest=Go, Ava goes in: Wheeeee- OOF. ...Ew. Everything down here is damp.
 Mom tries the spray tan on it: My good spray tan? On a WINDOW? Absolutely not.

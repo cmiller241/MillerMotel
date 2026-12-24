@@ -6,7 +6,7 @@
 // picture is redrawn without it) and puts it in that person's pockets (c.items). Each person
 // has their own pockets; Give hands things over.
 
-for (const c of characters) c.items = [];
+for (const c of characters) { c.items = ['airbuds']; c.airbuds = true; }   // everyone starts with their airbuds in, and on (music.js)
 const POCKETS = INV.cols * INV.rows;
 
 // art(s): drawn with its bottom middle at (0, 0), about 40 px across at s = 1
@@ -354,6 +354,7 @@ function useItem(me, id, verb) {
   if (isKO(me)) { say(me, 'Zzz...'); return; }               // out cold (knockout.js)
   if (me.tied) { say(me, "I can't reach my pockets! I'm all tied up!"); return; }   // (escape.js)
   const it = ITEMS[id], h = it.verbs && it.verbs[verb];
+  if (verb === 'Give' && it.keep && h) { currentVerb = 'Go'; h(me); return; }   // (things nobody hands over: they say so straight away)
   if (verb === 'Give' || (verb === 'Use' && !h)) { giveItemId = id; heldVerb = verb; return; }   // ...to whom / with what? (the next click says)
   currentVerb = 'Go';
   if (h) { h(me); return; }
@@ -468,3 +469,55 @@ function poolDoorVerbs() {
     'Go': go,
   };
 }
+
+// ---------- airbuds ----------
+// Everyone has a pair, in and playing their own music (music.js). Turn off for some quiet.
+const AIRBUD_LINES = {
+  Dad:     { desc: "My airbuds. Big, bright, seventies sunshine. The kind of song you conduct in the car.",
+             on: "Ahh. That's the stuff.", off: "Quiet. ...Too quiet." },
+  Mom:     { desc: "My airbuds. Smooth guitar and a smoother voice. My happy place.",
+             on: "Mmm. Much better.", off: "OK, I'm listening. To... nothing." },
+  Anthony: { desc: "My airbuds. Synths, neon and night driving.",
+             on: "And we're back.", off: "Fine. Silence. Very dramatic." },
+  Ava:     { desc: "My airbuds. Dreamy, moody, a little bit sad. Perfect.",
+             on: "Back to my soundtrack.", off: "It's so quiet. I can hear the building humming." },
+  Adriana: { desc: "My airbuds. Pure pop. Absolute bops only.",
+             on: "BOPS: restored.", off: "Airbuds off. I'm SAD now." },
+};
+function airbudLine(me, k) { return (AIRBUD_LINES[me.name] || AIRBUD_LINES.Dad)[k]; }
+function setAirbuds(me, on) {
+  if (me.airbuds === on) { say(me, on ? "They're already on." : "They're already off."); return; }
+  me.airbuds = on;
+  say(me, airbudLine(me, on ? 'on' : 'off'));
+}
+ITEMS.airbuds = {
+  name: 'Airbuds', wscale: 0.3, keep: true,
+  desc: "My airbuds.",
+  read: "Tiny letters on the case: 'DESIGNED TO BE LOST'.",
+  verbs: {
+    'What is': me => say(me, airbudLine(me, 'desc') + (me.airbuds ? '' : " They're off right now.")),
+    'Turn on': me => setAirbuds(me, true),
+    'Turn off': me => setAirbuds(me, false),
+    'Use': me => setAirbuds(me, !me.airbuds),
+    'Push': me => setAirbuds(me, !me.airbuds),
+    'Open': me => say(me, "They're already out of the case. They're in my ears."),
+    'Close': me => setAirbuds(me, false),
+    'Give': me => say(me, "Share my airbuds? Ew. No."),
+  },
+  art() {
+    ctx.save(); ctx.scale(1.2, 1.2);
+    roundRectPath(-15, -20, 30, 20, 8); ctx.fillStyle = '#f4f4f2'; ctx.fill(); ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2; ctx.stroke();   // the case
+    ctx.strokeStyle = '#c8c8c4'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-14, -13); ctx.lineTo(14, -13); ctx.stroke();
+    const me = activeChar();
+    ctx.fillStyle = me && me.airbuds ? '#46d060' : '#7a7a78';                       // its little light: green when they're playing
+    ctx.beginPath(); ctx.arc(0, -7, 1.8, 0, Math.PI * 2); ctx.fill();
+    for (const s of [-1, 1]) {                                                       // the two buds
+      ctx.save(); ctx.translate(s * 9, -27); ctx.scale(s, 1);
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(0, 0, 5, 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      roundRectPath(-1.5, 2, 3.5, 10, 1.6); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  },
+};

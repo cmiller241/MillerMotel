@@ -1,0 +1,9 @@
+{
+  "name": "miller-motel",
+  "private": true,
+  "description": "A point-and-click adventure: the Miller family search a motel for their dog.",
+  "scripts": {
+    "build": "node tools/build.js",
+    "test": "node tests/run.js"
+  }
+}

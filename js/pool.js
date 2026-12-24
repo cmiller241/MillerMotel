@@ -257,10 +257,18 @@ const LIFEGUARD_TALK = [
   ["Nice whistle.", "Thanks. I'm not allowed to blow it after ten. Noise complaints."],
   [null, "No running on the deck."],
 ];
-// awake, she's trying to get a tan. By moonlight.
+// awake, she's trying to get a tan. By moonlight. (Mom does spray tans: whoever's talking to her says so.)
+function sprayTanHint(me) {
+  if (me.name === 'Dad') return "My wife could give you a spray tan. She'd have you bronzed in no time.";
+  if (me.name !== 'Mom') return "Ooh, Mom could give you a spray tan. She's super quick at it.";
+  if (hasItem(me, 'spraytan')) return "I can fix that in two minutes flat. I've got my spray tan kit right here.";
+  if (!state.taken.spraytan) return "I can fix that in two minutes flat. ...My spray tan kit's in the car!";
+  const has = characters.find(c => hasItem(c, 'spraytan'));
+  return "I can fix that in two minutes flat. ...Once I get my spray tan kit back" + (has ? " from " + has.name : "") + ".";
+}
 const NAPPER_AWAKE_TALK = [
   ["Excuse me?", "Yes, dear? Can't you see I'm moonbathing?"],
-  ["Moonbathing?", "Working on my tan, dear. The moon is not cooperating. I'm still as pale as a pillowcase."],
+  ["Moonbathing?", "Working on my tan, dear. The moon is not cooperating. I'm still as pale as a pillowcase.", sprayTanHint],
   ["Have you seen a dog around here?", "Something with a cold nose sniffed my toes a while ago. I assumed it was Harold."],
   ["Can I borrow your keycard?", "Certainly not! That's my room key, and I'm keeping an eye on it. Both eyes."],
   [null, "Oh, what I wouldn't give for a proper spray tan. I'd sleep like a baby."],

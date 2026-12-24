@@ -1,20 +1,20 @@
-basement: Quarter "A quarter on the tool shelf, between the toolbox and the tuba. The most useful thing on the shelf."
-  picked up (30 frames): "A quarter! That's one game upstairs."  gone true, count 1
+basement: Quarter "A quarter on the tool shelf, between the toolbox and the rat poison. The most useful thing on the shelf."
+  picked up (23 frames): "A quarter! Finders keepers."  gone true, count 1
 foyer: Quarter "A quarter on the floor by the potted fern. Somebody dropped it checking in."
-  picked up (39 frames): "Another quarter! That's 2."  gone true, count 2
+  picked up (30 frames): "Another quarter! That's 2."  gone true, count 2
 room3: Quarter "A quarter on the table, under a little dab of green paint."
-  picked up (33 frames): "Another quarter! That's 3."  gone true, count 3
+  picked up (26 frames): "Another quarter! That's 3."  gone true, count 3
 room4: Quarter "A quarter on the floor by the nightstand. It must have rolled off."
-  picked up (37 frames): "Another quarter! That's 4."  gone true, count 4
+  picked up (28 frames): "Another quarter! That's 4."  gone true, count 4
 room6: Quarter "A quarter on the dresser, next to a pile of hair ties."
-  picked up (42 frames): "Another quarter! That's 5."  gone true, count 5
+  picked up (32 frames): "Another quarter! That's 5."  gone true, count 5
 motel: Quarter "A quarter on the floor in front of the bed. Rock and roll doesn't stop for loose change."
-  picked up (24 frames): "Another quarter! That's 6."  gone true, count 6
+  picked up (19 frames): "Another quarter! That's 6."  gone true, count 6
 kitchen: Quarter "A quarter on the counter. Someone's tip, maybe. Finders keepers?"
-  picked up (37 frames): "Another quarter! That's 7."  gone true, count 7
+  picked up (29 frames): "Another quarter! That's 7."  gone true, count 7
 back: Quarter "A quarter on the patio, glinting under the pool lights. Somebody's soda money."
-  picked up (106 frames): "Another quarter! That's 8."  gone true, count 8
-pockets: [quarter] 8 quarters; "8 quarters. That's 8 games upstairs in the lounge."
+  picked up (92 frames): "Another quarter! That's 8."  gone true, count 8
+pockets: [airbuds,quarter] 8 quarters; "8 quarters. I'm rich."
 again: "null" count 8
-gave one: Ava 7, Adriana 1 [quarter] "A quarter! Thanks!"
-gave them all: Ava 0 [], Adriana 8 "Thanks! That's 8 quarters."
+gave one: Ava 7, Adriana 1 [airbuds,quarter] "A quarter! Thanks!"
+gave them all: Ava 0 [airbuds], Adriana 8 "Thanks! That's 8 quarters."

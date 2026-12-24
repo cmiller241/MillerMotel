@@ -4,7 +4,7 @@ eat it: I'm NOT eating that. Somebody would have to be really, REALLY hungry.
 the door: Room 2. A sign on the knob: 'DO NOT DISTURB. SCIENCE IN PROGRESS.' Something in there goes *bzzzt*.
 open it: open=true | *knock knock*... It's not locked.
 in: lab | Visitors! Come in, come in! Mind the wires. And the coil. And the floor.
-him: A scientist in a lab coat, wild white hair standing straight up. He looks pale and shaky. His stomach is growling like a bear.
+him: A scientist in a white lab coat. Bald on top, with wild white tufts sticking out over his ears. He looks pale and shaky. His stomach is growling like a bear.
 talk: A dog? I haven't seen anything but this workbench in three days. And I haven't eaten in two.
 talk: The Magnus-Matic 3000! A metal attractor. PATENT PENDING. Press the button and every loose bit of metal in the room comes flying to you. Coins! Keys! Spoons!
 talk: I'm STARVING. I'd trade anything for a bite of food. Anything! ...Even the Magnus-Matic.
@@ -12,7 +12,7 @@ the gadget: Hands OFF! That's patent pending! ...Although. For a bite of food, I
 read the cake: 'HAPPY BIRTH-'. Happy birth what? Happy birthday to the mold, I guess.
 give him the cake: Scientist: CAKE?! For ME?! ...It's a little fuzzy. ...FUZZY IS JUST EXTRA FLAVOR! *nom nom nom* | Scientist: Mmmf. Best cake I ever had. Here! Take the Magnus-Matic 3000! Press the button, and every loose bit of metal in the room comes flying straight to you! | Mom: Got the Magnus-Matic 3000! ...A metal attractor. Neat!
   pockets: attractor | fed=true | gadget on the bench: false
-him now: A scientist in a lab coat, wild white hair standing straight up. He looks a LOT happier. There's frosting in his eyebrows.
+him now: A scientist in a white lab coat. Bald on top, with wild white tufts sticking out over his ears. He looks a LOT happier. There's frosting in his eyebrows.
 use it in the lab: Not in HERE! Everything in my lab is bolted down. I learned that the hard way.
 in Room 6: *WHIRRRR*... *CLINK!* Ha! A quarter! It works! | pulling: 1
   then: quarters=1 | taken=true | pockets: attractor, quarter

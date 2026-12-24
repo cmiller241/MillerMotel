@@ -59,7 +59,7 @@ function runCase(file) {
     window: { addEventListener() {}, NO_INTRO: true },   // (no opening scene: main.js)
     performance: { now: () => 0 },
     requestAnimationFrame: () => {},
-    setTimeout, clearTimeout, console,
+    setTimeout, clearTimeout, console, atob,
     listeners,
   });
   for (const s of gameScripts()) vm.runInContext(s.code, context, { filename: s.file });

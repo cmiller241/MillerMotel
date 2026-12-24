@@ -27,7 +27,7 @@ out.push("French doors, Open: " + act(ava, bk("Back door"), "Open"));
 out.push("French doors, Go: " + act(ava, bk("Back door"), "Go") + "  Ava in " + ava.room);
 ava.items.push("keycard");
 out.push("pool reader with the card: " + act(ava, bk("Keycard reader"), "Push") + "  poolDoorOpen=" + state.poolDoorOpen);
-useSpot(ava, bk("Back door"), "Go", 0); run(250);
+useSpot(ava, bk("Back door"), "Go", 0); run(450);
 out.push("through the doors: Ava in " + ava.room + " at " + Math.round(ava.x) + "," + Math.round(ava.y));
 const fb = rooms.foyer.spots.find(s => s.name === "Pool door");
 useSpot(ava, fb, "Go", 0); run(250);

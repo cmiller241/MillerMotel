@@ -234,9 +234,9 @@ function updateNorman(dt) {
     [n.x, n.y] = behind();
     return;
   }
-  if (rooms[c.room].plan) return;                 // (in the hall upstairs he just keeps up)
+  if (c.room === 'upstairs') return;              // (in the hall upstairs he just keeps up)
   const [tx, ty] = behind(), dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy);
-  const step = (240 + 80 * Math.min(1, d / 200)) * charScale(c) * dt;
+  const step = (240 + 80 * Math.min(1, d / 200)) * WALK_SPEED * charScale(c) * dt;
   n.moving = d > 6;
   if (!n.moving) { n.phase = 0; return; }
   if (Math.abs(dx) > 2) n.f = dx > 0 ? 1 : -1;

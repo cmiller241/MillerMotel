@@ -26,10 +26,23 @@ function useFallback(spot, item) {
 
 // a little back-and-forth: the player says their part, the other person answers.
 // pairs: [what I say (or null), what they say]; it works through them in turn.
+// A pair can have a third part: what you say back, once they've finished (text, or a function of who's talking).
 function converse(me, other, pairs) {
-  const [mine, theirs] = pairs[other.talks++ % pairs.length];
-  if (mine) say(me, mine);
-  setTimeout(() => say(other, theirs), mine ? 1500 : 0);
+  const [mine, theirs, back] = pairs[other.talks++ % pairs.length];
+  const reply = () => {
+    say(other, theirs);
+    const b = typeof back === 'function' ? back(me) : back;
+    if (b) afterSpeech(other, () => say(me, b));
+  };
+  if (!mine) { setTimeout(reply, 0); return; }
+  say(me, mine);
+  afterSpeech(me, reply);                          // they let you finish first
+}
+// do something once c has finished saying what they're saying now (their balloon's gone), and a beat after
+function afterSpeech(c, fn) {
+  const at = c.speechAt;
+  const wait = () => (c.speech && c.speechAt === at ? setTimeout(wait, 100) : setTimeout(fn, 250));
+  setTimeout(wait, 100);
 }
 
 function enterRoom(c, roomId, x, y, thenX, thenY) {

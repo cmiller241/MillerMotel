@@ -1,0 +1,41 @@
+Dad talks:
+  Dad: Hi! Have you seen a dog?
+  Desiree Dazzle: A dog? Darling, I haven't noticed anything since 1998 that wasn't a camera. Do you want an autograph? Of course you do.
+Dad talks:
+  Dad: Can I take your picture?
+  Desiree Dazzle: You? Oh, sweetie, no. I need someone who's photographed ten thousand children who wouldn't sit still. I need someone with a steady hand. I need a MOM.
+Dad pushes the light:
+  Desiree Dazzle: Don't touch my light! It's pointed at my BEST mirror.
+Mom talks:
+  Mom: Would you like me to take some pictures of you? For your followers?
+  Desiree Dazzle: Would I--? YES! My assistant quit this morning, and I haven't posted in SIX HOURS. They'll think I'm dead. Or worse: normal. Here, my phone. Don't read my texts.
+  phone: true | celebPhone=true
+phone, What is:
+  Mom: Desiree's phone, in a pink case with rhinestones. Her lock screen is a picture of her. So's her wallpaper. A different one.
+Dad tries the phone:
+  Desiree Dazzle: You're not my photographer! Where's the nice mother? Give that back to her.
+Mom snaps one, the light is wrong:
+  Mom: Say cheese!
+  Desiree Dazzle: STOP. Delete that. DELETE IT. I look like a regular person at a bus stop! Bring the ring light over here, darling. I don't DO shadows.
+  ring light suggests: Push
+wheel the light over:
+  Mom: *rolls it over*... There. Lit from the side, like a painting.
+  Desiree Dazzle: Yes. YES! I'm glowing. Like a young pearl.
+  ringMoved=true | The ring light, right up next to Desiree. She's glowing. She's VERY happy about it.
+the shoot:
+  Mom: Okay! Ready? Big smile!
+  Desiree Dazzle: I don't do big. I do MYSTERIOUS. ...Now.
+  Desiree Dazzle: Again. My left side. My other left. ...My RIGHT left.
+  Desiree Dazzle: Now one where I'm not trying. I'm trying VERY hard to look like I'm not trying.
+  Mom: These look great! ...You blinked in one, but it's fine.
+  Desiree Dazzle: I do not blink. Give me that. *tap tap tap*... Posted. 'Hashtag no filter, hashtag natural, hashtag just woke up like this.' Ooh. OOH! Two hundred likes already!
+  Desiree Dazzle: You have a gift, darling. Here: a signed photo of ME. Don't sell it. ...For less than fifty dollars.
+  Mom: 'To my photographer. You were ALMOST as good as me.' ...Aw. I think?
+  poses: hips, headhand, bothhead | Mom items: signedphoto | celebShot=true | poses now: null, null
+photo, Read:
+  Mom: 'To my photographer. You were ALMOST as good as me. Kisses, Desiree Dazzle.' ...Well, that's going on the fridge.
+Mom talks after:
+  Desiree Dazzle: Six thousand likes, darling! ...And forty comments asking about the sleeping bag on the floor. I'll have to crop it out.
+Dad asks after:
+  Dad: Can I take your picture?
+  Desiree Dazzle: Already done, darling. That nice mother took them. Four thousand likes! ...And one comment asking about the sleeping bag on the floor behind me. I don't know whose that is. ...Oh. It's my son's.

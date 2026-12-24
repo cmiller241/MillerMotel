@@ -5,13 +5,18 @@
 // yelling for her. She doesn't look up from her mirror.
 // Its door is in the hall's back wall; inside, (like Room 2) the door is in this room's left wall.
 // Built like Room 9 (the same box, MR).
+//
+// Her assistant quit, and she hasn't posted a picture in hours. Mom (only Mom: 'I need a MOM') can
+// offer to take some. Desiree hands over her phone; the ring light has to be wheeled over to her
+// first (she doesn't DO shadows); then three poses, three flashes, and she posts them. For her
+// trouble, Mom gets a signed photo of Desiree.
 
 const R12_DOOR = { d0: 55, d1: 125, h: 190 };              // in the left wall
 const R12_HALL_AT = -260;                                   // its door along the hall's back wall (hall.js)
 const R12_VANITY = { x0: 196, x1: 324, d0: 0, d1: 30, h: 70, m0: 96, m1: 204 };   // the dressing table, and its mirror (m0..m1 up the wall)
 const R12_POSTERS = [{ x0: 360, x1: 452, title: 'MOONLIGHT', sub: 'KISS' }, { x0: 472, x1: 564, title: 'MOONLIGHT', sub: 'KISS II' }];
 const R12_AWARD = { x0: 588, x1: 632, d0: 4, d1: 30, h: 88 };     // a pedestal, with her award on it
-const R12_RING = { x: 650, d: 64 };                                // a ring light, on a stand
+const R12_RING = { get x() { return state.ringMoved ? 410 : 650; }, get d() { return state.ringMoved ? 36 : 64; } };   // a ring light, on a stand (wheeled over to her, for the photo shoot)
 const R12_BED = { x0: 672, x1: 790, d: 100 };
 const R12_BAG = { x0: 560, x1: 680, d0: 150, d1: 178 };            // the kid's sleeping bag, on the floor
 const KID_HOME_AT = { x: 520, d: 152 };
@@ -86,6 +91,14 @@ function drawRoom12() {
     const g = ctx.createLinearGradient(0, r[1], 0, r[1] + r[3]); g.addColorStop(0, '#b8c4d0'); g.addColorStop(1, '#8a96a4');
     ctx.fillStyle = g; ctx.fillRect(r[0], r[1], r[2], r[3]);
     ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(r[0] + 12, r[1]); ctx.lineTo(r[0] + 40, r[1]); ctx.lineTo(r[0] + 8, r[1] + r[3]); ctx.lineTo(r[0], r[1] + r[3]); ctx.fill();
+    { const cx = r[0] + r[2] / 2;                                  // in lipstick: YOU ARE A STAR... and under it, rubbed out (or written back in: extras.js)
+      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'italic bold ' + Math.round(r[2] * 0.088) + 'px Georgia, serif';
+      ctx.fillStyle = '#d0204a'; ctx.fillText('YOU ARE A STAR', cx, r[1] + r[3] * 0.24);
+      if (state.mirrorFixed) { ctx.font = 'italic bold ' + Math.round(r[2] * 0.095) + 'px Georgia, serif'; ctx.fillText('AND SO IS', cx, r[1] + r[3] * 0.5); ctx.fillText('BRAYDEN!', cx, r[1] + r[3] * 0.68);
+        ctx.beginPath(); const hx = cx, hy = r[1] + r[3] * 0.86, s = r[2] * 0.04; ctx.moveTo(hx, hy + s * 1.4); ctx.bezierCurveTo(hx - s * 2.4, hy - s * 0.2, hx - s, hy - s * 2, hx, hy - s * 0.6); ctx.bezierCurveTo(hx + s, hy - s * 2, hx + s * 2.4, hy - s * 0.2, hx, hy + s * 1.4); ctx.fill(); }
+      else { ctx.fillStyle = 'rgba(208,32,74,0.3)'; ctx.font = 'italic ' + Math.round(r[2] * 0.08) + 'px Georgia, serif'; ctx.fillText('and so is Br', cx - r[2] * 0.08, r[1] + r[3] * 0.5);
+        ctx.fillStyle = 'rgba(208,32,74,0.18)'; ctx.fillRect(cx - r[2] * 0.05, r[1] + r[3] * 0.44, r[2] * 0.35, r[3] * 0.1); }   // (the smear)
+      ctx.restore(); }
     for (let i = 0; i <= 5; i++) for (const y of [r[1] - 5, r[1] + r[3] + 5]) glow(() => circle(r[0] + r[2] * i / 5, y, 4, '#fff4d0'));
     for (let i = 1; i < 4; i++) for (const x of [r[0] - 5, r[0] + r[2] + 5]) glow(() => circle(x, r[1] + r[3] * i / 4, 4, '#fff4d0'));
     mrBox(V.x0, V.x1, V.d0, V.d1, V.h, '#f4ecf0', '#e8dce2', '#d8ccd2');
@@ -119,7 +132,7 @@ function drawRoom12() {
     ctx.strokeStyle = '#2a2a30'; ctx.lineWidth = 2.5 * k;
     for (const dx of [-16, 16]) { ctx.beginPath(); ctx.moveTo(bx + dx * k, by); ctx.lineTo(bx, by - 30 * k); ctx.stroke(); }
     ctx.beginPath(); ctx.moveTo(bx, by - 30 * k); ctx.lineTo(bx, ty + 24 * k); ctx.stroke();
-    glow(() => { ctx.strokeStyle = '#fffaf0'; ctx.lineWidth = 6 * k; ctx.beginPath(); ctx.arc(bx, ty, 24 * k, 0, Math.PI * 2); ctx.stroke(); }); }
+    glow(() => { ctx.strokeStyle = '#fffaf0'; ctx.lineWidth = 6 * k; ctx.beginPath(); ctx.ellipse(bx, ty, (state.ringMoved ? 10 : 24) * k, 24 * k, 0, 0, Math.PI * 2); ctx.stroke(); }); }
   // the bed: pink satin, heart-shaped pillows. (Hers.)
   mrBox(R12_BED.x0, R12_BED.x1, 0, 6, 96, '#e8c050', '#d8b040', '#b89030');
   mrBox(R12_BED.x0 - 2, R12_BED.x1 + 2, 6, R12_BED.d, 40, '#f0a8c8', '#d8789a', '#c8688a');
@@ -133,12 +146,16 @@ function drawRoom12() {
     const [jx, jy] = hallPt(B.x1 + 16, 0, B.d1 - 6), k = 1 / hallZ(B.d1); ctx.fillStyle = '#e87a2a'; ctx.fillRect(jx - 5 * k, jy - 14 * k, 10 * k, 14 * k); ctx.fillStyle = '#f2f2ee'; ctx.fillRect(jx + 1 * k, jy - 20 * k, 2 * k, 7 * k); }
   if (CELEB.room === 'room12') drawNPC(CELEB);
   if (SWIMMER.room === 'room12') drawNPC(SWIMMER);
+  live(() => {                                                                          // the camera flash
+    const a = Math.min(1, 1 - (tNow - shootFlashAt) / 0.4);
+    if (a > 0) glow(() => { ctx.fillStyle = 'rgba(255,255,255,' + (0.45 * a).toFixed(3) + ')'; ctx.fillRect(-100, -100, W + 200, 800); });
+  });
 }
 function room12Lights(t) {
   const [lx, ly] = hallPt(480, 230, 100), v = mrRect(R12_VANITY.x0, R12_VANITY.x1, R12_VANITY.m0, R12_VANITY.m1, 0), [rx, ry] = hallPt(R12_RING.x, 150, R12_RING.d);
   return [{ x: lx, y: ly, r: 560, i: 0.55, c: [1.0, 0.85, 0.9] },
           { x: v[0] + v[2] / 2, y: v[1] + v[3] / 2, r: 240, i: 0.6, c: WARM },
-          { x: rx, y: ry, r: 260, i: 0.6, c: [1.0, 0.98, 0.95] }];
+          { x: rx, y: ry, r: state.ringMoved ? 300 : 260, i: state.ringMoved ? 0.8 : 0.6, c: [1.0, 0.98, 0.95] }];
 }
 
 // ---- the door, from the hall and from inside ----
@@ -227,8 +244,9 @@ rooms.room12 = {
     npcSpot(CELEB, { walkX: 430, walkY: 360, gone: () => CELEB.room !== 'room12',
       koDesc: "Desiree Dazzle, out cold, in a very elegant heap. Even asleep she's holding her chin up.",
       get desc() { return "Desiree Dazzle, the movie star. Pink feather robe, sunglasses, at night, indoors. She's blowing kisses at the mirror." + (state.kidHome ? " Not at her son, though." : ""); },
-      verbs: { 'Talk to': me => converse(me, CELEB, state.kidHome ? CELEB_TALK_KID : CELEB_TALK),
-               'Give': (me, item) => say(CELEB, item === 'spraytan' ? "Darling, I have PEOPLE for that." : item === 'cake' ? "Carbs?! Get that away from me!" : item === 'piranhas' ? "Do they come in a smaller size? For a handbag?" : "Is it jewelry? No? Then give it to my assistant. I don't have an assistant. Leave it in the hall."),
+      verbs: { 'Talk to': celebTalk,
+               'Use': (me, item) => item === 'celebphone' ? photoShoot(me) : say(me, item ? "I don't think she'd like that." : "She's not a thing, she's a STAR. She told me so."),
+               'Give': (me, item) => item === 'celebphone' ? say(CELEB, "Not yet, darling! You haven't taken any pictures!") : item === 'signedphoto' ? say(CELEB, "Keep it, darling. I have thousands. I sign them in my sleep.") : say(CELEB, item === 'spraytan' ? "Darling, I have PEOPLE for that." : item === 'cake' ? "Carbs?! Get that away from me!" : item === 'piranhas' ? "Do they come in a smaller size? For a handbag?" : "Is it jewelry? No? Then give it to my assistant. I don't have an assistant. Leave it in the hall."),
                'Push': me => say(CELEB, "Hands OFF the robe! It's vintage!"), 'Pull': me => say(CELEB, "Hands OFF the robe! It's vintage!"),
                'Pick up': me => say(CELEB, "Security! ...Oh, right. I fired security.") } }),
     r12Box({ name: 'Mirror', walkX: 300, walkY: 352,
@@ -243,10 +261,13 @@ rooms.room12 = {
       desc: "A gold statuette on a pedestal. The plaque says 'BEST ACTRESS - REGIONAL - RUNNER-UP'.",
       verbs: { 'Pick up': me => say(CELEB, "PUT. IT. DOWN. ...You didn't pick it up? Good. Keep not picking it up."), 'Read': me => say(me, "'BEST ACTRESS. TRI-COUNTY FILM FESTIVAL. RUNNER-UP.' ...There's a lot of polish on the word ACTRESS.") } },
       R12_AWARD.x0, R12_AWARD.x1, 0, R12_AWARD.h + 50, R12_AWARD.d1),
-    r12Box({ name: 'Ring light', walkX: R12_RING.x, walkY: 356,
-      desc: "A big round light on a stand, for selfies. It's very bright, and pointed at the mirror.",
-      verbs: { 'Turn off': me => say(CELEB, "Turn that back-- you didn't turn it off? Don't. I'll look like a NORMAL PERSON."), 'Use': me => say(me, "*click*... Wow. I've never looked so... evenly lit.") } },
-      R12_RING.x - 30, R12_RING.x + 30, 0, 180, R12_RING.d),
+    { name: 'Ring light', get x() { return mrRect(R12_RING.x - 30, R12_RING.x + 30, 0, 180, R12_RING.d)[0]; }, get y() { return mrRect(R12_RING.x - 30, R12_RING.x + 30, 0, 180, R12_RING.d)[1]; },
+      get w() { return mrRect(R12_RING.x - 30, R12_RING.x + 30, 0, 180, R12_RING.d)[2]; }, get h() { return mrRect(R12_RING.x - 30, R12_RING.x + 30, 0, 180, R12_RING.d)[3]; },
+      get walkX() { return R12_RING.x + (state.ringMoved ? 40 : 0); }, walkY: 358,
+      get desc() { return state.ringMoved ? "The ring light, right up next to Desiree. She's glowing. She's VERY happy about it." : "A big round light on a stand, for selfies. It's very bright, and pointed at the mirror."; },
+      get suggest() { return state.celebPhone && !state.ringMoved ? 'Push' : null; },
+      verbs: { 'Push': moveRingLight, 'Pull': moveRingLight, 'Pick up': moveRingLight,
+               'Turn off': me => say(CELEB, "Turn that back-- you didn't turn it off? Don't. I'll look like a NORMAL PERSON."),                'Use': (me, item) => item === 'celebphone' ? say(me, "It's lighting. You point it at HER, not the phone.") : say(me, "*click*... Wow. I've never looked so... evenly lit.") } },
     { name: 'Bed', get poly() { return [hallPt(R12_BED.x0, 96, 0), hallPt(R12_BED.x1, 96, 0), hallPt(R12_BED.x1 + 2, 0, R12_BED.d), hallPt(R12_BED.x0 - 2, 0, R12_BED.d)]; },
       walkX: 720, walkY: 352,
       desc: "A big bed, all pink satin and heart-shaped pillows. Just the one bed.",
@@ -261,3 +282,113 @@ rooms.room12 = {
       verbs: { 'Go': room12ToHall } },
   ],
 };
+
+// ---------- the photo shoot ----------
+ITEMS.celebphone = {
+  name: "Desiree's phone", wscale: 0.5, the: "Desiree's phone",
+  desc: "Desiree's phone, in a pink case with rhinestones. Her lock screen is a picture of her. So's her wallpaper. A different one.",
+  read: "Fourteen texts from her agent. All in capitals. The last one just says 'POST SOMETHING'.",
+  verbs: { 'Talk to': me => say(me, "Hello? ...It went to her voicemail. 'You've reached Desiree. Leave a compliment.'"),
+           'Use': me => say(me, me.room === 'room12' ? "I should point it at Desiree. That's sort of the whole idea." : "It's Desiree's. She wants pictures of HER, not of this.") },
+  art() {
+    ctx.fillStyle = '#e8b0c8'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2;
+    roundRectPath(-11, -40, 22, 40, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#2a2a38'; roundRectPath(-8, -36, 16, 31, 2); ctx.fill();                 // the screen...
+    circle(0, -24, 5, '#f4d870'); circle(0, -22, 3, '#f0c8b0'); ctx.fillStyle = '#1a1a20'; ctx.fillRect(-3, -23, 6, 1.5);   // ...with her on it
+    ctx.fillStyle = '#fff'; for (const [px, py] of [[-9, -38], [8, -30], [-9, -10], [8, -3]]) ctx.fillRect(px - 1, py - 1, 2, 2);   // rhinestones
+  },
+};
+ITEMS.signedphoto = {
+  name: 'Signed photo', wscale: 0.55, the: 'a signed photo of Desiree Dazzle',
+  desc: "A glossy photo of Desiree Dazzle, blowing a kiss, in sunglasses. Signed in gold pen, with a lot of loops.",
+  read: "'To my photographer. You were ALMOST as good as me. Kisses, Desiree Dazzle.' ...Well, that's going on the fridge.",
+  verbs: { 'Talk to': me => say(me, "She's blowing me a kiss. ...Even in the photo she's not looking at the camera. She's looking at herself in something."),
+           'Use': me => say(me, "I'll frame it when we get home. Somewhere Norman can't reach it.") },
+  art() {
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2;
+    ctx.fillStyle = '#f8f4ee'; ctx.fillRect(-16, -44, 32, 42); ctx.strokeRect(-16, -44, 32, 42);   // the white border
+    const g = ctx.createLinearGradient(0, -40, 0, -10); g.addColorStop(0, '#3a1030'); g.addColorStop(1, '#c8306a');
+    ctx.fillStyle = g; ctx.fillRect(-13, -41, 26, 30);
+    ctx.fillStyle = '#f4d870'; ctx.beginPath(); ctx.arc(0, -29, 8, 0, Math.PI * 2); ctx.fill();   // her hair, her face, her sunglasses
+    circle(0, -28, 5, '#f0c8b0'); ctx.fillStyle = '#1a1a20'; ctx.fillRect(-5, -29.5, 10, 2);
+    ctx.fillStyle = '#e8306a'; ctx.beginPath(); ctx.moveTo(-9, -11); ctx.quadraticCurveTo(0, -22, 9, -11); ctx.fill();
+    ctx.strokeStyle = '#d8a830'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-12, -6); ctx.bezierCurveTo(-6, -12, -2, 0, 3, -6); ctx.bezierCurveTo(6, -9, 9, -3, 12, -7); ctx.stroke();   // her autograph
+  },
+};
+
+let shootFlashAt = -10, shooting = false, shootStarted = false;
+const isMom = c => c.name === 'Mom';
+const CELEB_ASK = ["Can I take your picture?", "You? Oh, sweetie, no. I need someone who's photographed ten thousand children who wouldn't sit still. I need someone with a steady hand. I need a MOM."];
+const CELEB_ASK_DONE = ["Can I take your picture?", "Already done, darling. That nice mother took them. Four thousand likes! ...And one comment asking about the sleeping bag on the floor behind me. I don't know whose that is. ...Oh. It's my son's."];
+const CELEB_POSTED = [
+  [null, "Six thousand likes, darling! ...And forty comments asking about the sleeping bag on the floor. I'll have to crop it out."],
+  ["You're welcome, by the way.", "For what? Oh, the pictures. Yes. You were very lucky to take them."],
+];
+function celebTalk(me) {
+  if (isMom(me) && !state.celebPhone && !isKO(CELEB)) { offerPhotos(me); return; }
+  const base = state.kidHome ? CELEB_TALK_KID : CELEB_TALK;
+  const pairs = isMom(me) ? (state.celebShot ? [...CELEB_POSTED, ...base] : base) : [base[0], state.celebShot ? CELEB_ASK_DONE : CELEB_ASK, ...base.slice(1)];
+  converse(me, CELEB, pairs);
+}
+// Mom offers: Desiree hands over her phone
+function offerPhotos(me) {
+  say(me, "Would you like me to take some pictures of you? For your followers?");
+  setTimeout(() => {
+    say(CELEB, "Would I--? YES! My assistant quit this morning, and I haven't posted in SIX HOURS. They'll think I'm dead. Or worse: normal. Here, my phone. Don't read my texts.");
+    if (me.items.length >= POCKETS) { setTimeout(() => say(me, "Oh! My pockets are full. Hang on to it a minute."), 4500); return; }
+    setState({ celebPhone: true });
+    me.items.push('celebphone');
+  }, 1500);
+}
+function moveRingLight(me) {
+  if (state.ringMoved) { say(me, "It's right where she wants it. She told me. Twice."); return; }
+  if (!state.celebPhone) { say(CELEB, "Don't touch my light! It's pointed at my BEST mirror."); return; }
+  say(me, "*rolls it over*... There. Lit from the side, like a painting.");
+  setState({ ringMoved: true });
+  if (!isKO(CELEB)) setTimeout(() => say(CELEB, "Yes. YES! I'm glowing. Like a young pearl."), 1800);
+}
+// Use the phone on her: a quick one, if the light's wrong; else the whole shoot
+function photoShoot(me) {
+  if (shooting) return;
+  if (isKO(CELEB)) { say(me, "She's out cold. ...Honestly, she's never looked more relaxed."); return; }
+  if (!isMom(me)) { say(CELEB, "You're not my photographer! Where's the nice mother? Give that back to her."); return; }
+  const flash = () => { shootFlashAt = tNow; sceneChanged(); };
+  if (!state.ringMoved) {
+    me.pose = 'phone'; say(me, "Say cheese!");
+    setTimeout(() => { flash(); me.pose = null; say(CELEB, "STOP. Delete that. DELETE IT. I look like a regular person at a bus stop! Bring the ring light over here, darling. I don't DO shadows."); }, 1300);
+    return;
+  }
+  shooting = true; shootStarted = false;
+  setTimeout(() => { if (!shootStarted) shooting = false; }, 6000);              // (sent off somewhere else, on the way)
+  walkTo(me, 590, 382, () => photoShootSteps(me, flash));   // back up a bit, to get all of her in
+}
+function photoShootSteps(me, flash) {
+  if (!shooting) return;
+  shootStarted = true;
+  me.facing = CELEB.x > me.x ? 1 : -1;
+  const ok = () => !isKO(CELEB) && me.room === 'room12' && hasItem(me, 'celebphone');
+  const steps = [
+    [me, "Okay! Ready? Big smile!", () => { me.pose = 'phone'; }],
+    [CELEB, "I don't do big. I do MYSTERIOUS. ...Now.", () => { CELEB.pose = 'hips'; }, flash],
+    [CELEB, "Again. My left side. My other left. ...My RIGHT left.", () => { CELEB.pose = 'headhand'; }, flash],
+    [CELEB, "Now one where I'm not trying. I'm trying VERY hard to look like I'm not trying.", () => { CELEB.pose = 'bothhead'; }, flash],
+    [me, "These look great! ...You blinked in one, but it's fine.", () => { CELEB.pose = null; }],
+    [CELEB, "I do not blink. Give me that. *tap tap tap*... Posted. 'Hashtag no filter, hashtag natural, hashtag just woke up like this.' Ooh. OOH! Two hundred likes already!", () => { me.pose = null; me.items.splice(me.items.indexOf('celebphone'), 1); }],
+    [CELEB, "You have a gift, darling. Here: a signed photo of ME. Don't sell it. ...For less than fifty dollars.", () => { me.items.push('signedphoto'); CELEB.talks = 0; setState({ celebShot: true, taken: Object.assign({}, state.taken, { signedphoto: true }) }); }],
+    [me, "'To my photographer. You were ALMOST as good as me.' ...Aw. I think?"],
+  ];
+  const stop = () => { shooting = false; me.pose = CELEB.pose = null; sceneChanged(); };
+  let t = 0;
+  steps.forEach(([who, text, before, after], i) => {
+    setTimeout(() => {
+      if (!shooting) return;
+      if (i < 5 && !ok()) { stop(); return; }
+      if (before) before();
+      say(who, text);
+      if (after) setTimeout(() => { if (shooting) after(); }, 900);
+      sceneChanged();
+    }, t);
+    t += lineTime(text) * 1000 + 400;
+  });
+  setTimeout(() => { if (shooting) stop(); }, t);
+}

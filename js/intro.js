@@ -18,9 +18,9 @@ const INTRO_CAR_PARK = CAR.X;                                 // where the car e
 const INTRO_CAR_FROM = WORLD_W + 600;                         // ...and where it comes in from, off to the right
 const INTRO_CAR_SECS = 3.4;
 const INTRO_LINE = "The dog went into the hotel! Quick, let's go and find him!";
-// where they each end up on the sidewalk, from the car door: [dx, y]
+// where they each end up on the sidewalk, from the car's back door: [dx, y]
 const INTRO_SPOTS = [[-190, 352], [-110, 366], [-30, 356], [40, 370], [100, 358]];
-let introDoor = false;                                        // the car's back door, open while they climb out
+let introDoor = false;                                        // the car's doors, open while they climb out
 let carLightsOn = false;                                      // headlight beam on, while it drives in (street.js)
 
 function startIntro() {
@@ -36,6 +36,8 @@ function startIntro() {
 }
 
 function introDoorX() { const c = carRect(); return c.x + c.w - CAR_SEAT * c.k; }   // the back door, on screen (the car faces left)
+function introFrontDoorX() { const c = carRect(); return c.x + c.w - CAR_FRONT_SEAT * c.k; }   // the driver's door
+const INTRO_FRONT = ['Dad', 'Mom'];                          // who rides up front: Dad drives, Mom slides across and out after him
 
 function updateIntro(dt) {
   const cs = cutscene, n = NORMAN;
@@ -93,8 +95,8 @@ function updateIntro(dt) {
       return;
     case 'out': {                                            // ...and out they come, one at a time
       if (cs.next < characters.length) {
-        const c = characters[cs.next], [ox, oy] = INTRO_SPOTS[cs.next], door = introDoorX();
-        Object.assign(c, { inCar: false, x: door, y: 336, facing: -1 });
+        const c = characters[cs.next], [ox, oy] = INTRO_SPOTS[cs.next], door = introDoorX();   // (the spots are from the back door)
+        Object.assign(c, { inCar: false, x: INTRO_FRONT.includes(c.name) ? introFrontDoorX() : door, y: 336, facing: -1 });
         walkTo(c, door + ox, oy, () => { c.facing = -1; });
         cs.next++;
         cs.timer = 0.6;

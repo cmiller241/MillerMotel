@@ -5,7 +5,16 @@ a motel for their dog.
 
 ## Playing
 
-Open `index.html` in a browser (double-clicking it works; no server needed).
+Open `dist/index.html` in a browser (double-clicking it works; no server needed). That's the
+built copy: one file, `dist/bundle.js`, made from the scripts in `js/`. Changes to `js/` don't show
+up there until you build again:
+
+```
+npm run build        (or: node tools/build.js)
+```
+
+`index.html` at the top loads the scripts in `js/` directly: that's the working copy, handy while
+making changes.
 
 - Click a verb, then something in the scene. Right-click does the suggested verb.
 - Click a family portrait, or press 1–5, to switch who you're playing. Tab opens the Switch window.
@@ -13,6 +22,24 @@ Open `index.html` in a browser (double-clicking it works; no server needed).
   them like anything else; to hand it over, click Give, then the item, then who (or what) to give it to.
   Use works the same way: click Use, then the item, then what to use it with. Use on its own,
   on something in the scene, plays it, turns it on or opens it.
+- Everyone starts with their airbuds in, playing their own song on repeat: you hear whoever you're
+  playing as. Turn off (or Use) their Airbuds for quiet. The music starts once you click in the game
+  (browsers don't allow sound before that).
+
+## Music
+
+The airbud songs are the MIDI files in `music/`; `tools/music.js` packs them into `js/musicdata.js`,
+and `js/music.js` plays them on recorded instruments. Which file is whose is the `SONGS` list at the
+top of `tools/music.js`; `SONG_TWEAKS` in `js/music.js` changes a song's tempo, or the instrument,
+octave or volume of one of its parts.
+
+The instruments come from `tools/soundfont.js`, which downloads the ones the songs use (once: they're
+kept in `tools/.soundfont-cache/`) and packs just the notes needed into `js/soundfont.js`. The build
+runs both tools, so after changing a song or a tweak, just build.
+
+Instrument recordings: the FluidR3 General MIDI soundfont by Frank Wen, released under the
+[Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/) license, as rendered
+by [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts).
 
 ## The code
 

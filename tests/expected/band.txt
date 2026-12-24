@@ -16,7 +16,7 @@ Mom talks to him: "Dog... dog... Oh! Something's been howling along to my power 
 Ava talks to him: "No can do, little rocker. Big gig tomorrow night. I gotta nail this solo."
 Adriana talks to him: "That guy? Total buzzkill. Told me to turn it DOWN. Turn it DOWN! Can you believe it?"
 anything still says little dude: false
-Use the amp (no item): "It's already on. Very on." / rocker: "null"
+Use the amp (no item): "*taps the mic* CHECK ONE TWO-- *SKREEEEEEEEEE*" / rocker: "Now THAT'S a sound check, big man!"
 Use tape: held=tape verb=Use
 ...with the rocker: "" / rocker: "Listen to side B, big man. Trust me."
 Use a thing with nothing to do: It's already on.

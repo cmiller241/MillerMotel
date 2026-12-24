@@ -24,7 +24,7 @@ const QUARTER_ITEM = {
   art: drawQuarterArt,
 };
 ITEMS.quarter = Object.defineProperty(Object.assign({}, QUARTER_ITEM), 'desc', {
-  get() { const n = activeChar().quarters; return n > 1 ? n + " quarters. That's " + n + " games upstairs in the lounge." : QUARTER_ITEM.desc; },
+  get() { const n = activeChar().quarters; return n > 1 ? n + " quarters." + (state.loungeSeen ? " That's " + n + " games upstairs in the lounge." : " I'm rich.") : state.loungeSeen ? QUARTER_ITEM.desc : "A quarter. Twenty-five cents."; },
 });
 
 // where they are. at(): { x, y, k } on screen (bottom middle); walk(): where to stand
@@ -32,7 +32,7 @@ const flatAt = (x, h, d) => () => { const [px, py] = hallPt(x, h, d); return { x
 const flatWalk = (x, d) => () => ({ x: hallPt(x, 0, d)[0], y: hallPt(x, 0, d)[1] });
 const QUARTERS = [
   { id: 'quarter_bsmt', room: 'basement', at: () => shelfThingPt({ x: 1540, lv: 0 }), walk: () => ({ x: 1540, y: bsmtFloorY(SHELVES.d + 24) }),
-    desc: "A quarter on the tool shelf, between the toolbox and the tuba. The most useful thing on the shelf." },
+    desc: "A quarter on the tool shelf, between the toolbox and the rat poison. The most useful thing on the shelf." },
   { id: 'quarter_foyer', room: 'foyer', at: flatAt(FERN.x + 48, 0, FERN.d + 16), walk: flatWalk(FERN.x + 60, FERN.d + 60),
     desc: "A quarter on the floor by the potted fern. Somebody dropped it checking in." },
   { id: 'quarter_r3', room: 'room3', at: flatAt(R3_TABLE.x0 + 26, R3_TABLE.h, (R3_TABLE.d0 + R3_TABLE.d1) / 2), walk: flatWalk(R3_TABLE.x0 + 26, R3_TABLE.d1 + 26),
@@ -76,7 +76,7 @@ function pickUpQuarter(me, id) {
   setState({ taken: Object.assign({}, state.taken, { [id]: true }) });
   addQuarters(me, 1);
   playCoin();
-  say(me, me.quarters === 1 ? "A quarter! That's one game upstairs." : "Another quarter! That's " + me.quarters + ".");
+  say(me, me.quarters === 1 ? (state.loungeSeen ? "A quarter! That's one game upstairs." : "A quarter! Finders keepers.") : "Another quarter! That's " + me.quarters + ".");   // (games: once somebody's seen the arcade machines)
 }
 function giveQuarter(me, other) {
   if (other === me) { say(me, "I already have it."); return; }

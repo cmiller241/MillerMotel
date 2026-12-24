@@ -4,11 +4,11 @@ talk: Hi! Have you seen a dog? / A dog? Up here? Only if he can work an elevator
 machine: An arcade machine: BRICK TOWER. Stack the bricks as high as you can. HIGH SCORE: 12 (LOU).
 no quarters: Needs a quarter. I've got zero. Gotta find some.  arcade=null
 playing: brick "Bricks! It's basically Lego. And basically a workout. Let's build."  phase title
-after a click: play, quarters left 1, pockets quarter
+after a click: play, quarters left 1, pockets airbuds,quarter
 20 perfect, then 30px off: width 200 -> 170, bits falling: 1
 brick tower: 21 bricks, score 21, new best: true -> {"score":21,"who":"ANT"}
   "New record! That tower's got MUSCLES."
-play again: play, quarters left 0, pockets []
+play again: play, quarters left 0, pockets [airbuds]
 again, broke: over, quarters 0
 left the machine: arcade=null  Anthony says: Shake it off. Rebuild. Stronger.
 playing: spike "VOLLEYBALL! Okay, this one's MINE."

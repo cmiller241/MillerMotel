@@ -29,9 +29,9 @@ chooseCharacter(0); run(3);
 doUse(dad, 'foyer', 'Kitchen door', 'Push'); run(60);
 out.push('Dad pushes the door: room=' + dad.room + ' at ' + Math.round(dad.x) + ',' + Math.round(dad.y) + ' | chef: ' + said(CHEF));
 out.push('spots: ' + rooms.kitchen.spots.map(s => s.name).join(', '));
-doUse(dad, 'kitchen', 'Maid', 'Talk to'); run(60);
-out.push('Dad: ' + dad.speech + ' | maid: ' + said(MAID));
-doUse(dad, 'kitchen', 'Chef', 'Talk to'); run(60);
+doUse(dad, 'kitchen', 'Maid', 'Talk to'); run(170);
+out.push('Dad: ' + said(dad) + ' | maid: ' + said(MAID));
+doUse(dad, 'kitchen', 'Chef', 'Talk to'); run(170);
 out.push('chef: ' + said(CHEF));
 out.push('cart: ' + doUse(dad, 'kitchen', 'Room service cart', 'What is'));
 
@@ -43,8 +43,8 @@ setState({ thugSceneDone: true });
 out.push('cart after the order: ' + doUse(dad, 'kitchen', 'Room service cart', 'What is'));
 out.push('rail: ' + doUse(dad, 'kitchen', 'Ticket rail', 'Read'));
 out.push('stove: ' + doUse(dad, 'kitchen', 'Stove', 'What is'));
-for (let i = 0; i < 4; i++) { doUse(dad, 'kitchen', 'Chef', 'Talk to'); run(60); out.push('chef: ' + said(CHEF)); }
-for (let i = 0; i < 4; i++) { doUse(dad, 'kitchen', 'Maid', 'Talk to'); run(60); out.push('maid: ' + said(MAID)); }
+for (let i = 0; i < 4; i++) { doUse(dad, 'kitchen', 'Chef', 'Talk to'); run(170); out.push('chef: ' + said(CHEF)); }
+for (let i = 0; i < 4; i++) { doUse(dad, 'kitchen', 'Maid', 'Talk to'); run(170); out.push('maid: ' + said(MAID)); }
 
 // back out to the lobby, by the door
 doUse(dad, 'kitchen', 'Door', 'Go'); run(30);
@@ -59,5 +59,5 @@ const kitchenSaid = new Map();
 function said(c) { const s = kitchenSaid.get(c) || null; kitchenSaid.delete(c); return s; }
 {
   const sayWas = say;
-  say = function (c, text) { if (c === CHEF || c === MAID) kitchenSaid.set(c, text); return sayWas(c, text); };
+  say = function (c, text) { if (c === CHEF || c === MAID || c === characters[0]) kitchenSaid.set(c, text); return sayWas(c, text); };
 }

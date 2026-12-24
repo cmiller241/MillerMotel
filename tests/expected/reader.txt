@@ -9,14 +9,14 @@ French doors, Open: Locked. There's a keycard reader beside the doors.
 French doors, Go: The doors are locked.  Ava in back
 pool reader with the card: Beep! The doors clicked open.  poolDoorOpen=true
 through the doors: Ava in foyer at 2010,352
-back out the pool door: Ava in back at 658,352
+back out the pool door: Ava in back at 658,269
 closed behind her, opened again from inside: true
 duck: A yellow rubber duck. It squeaks when you squeeze it. Very loudly.
 pick it up: Got the rubber duck.  taken=true spot gone=true
-Ava has: keycard,duck
-gave the duck: Ava has keycard; Adriana has duck; Adriana says: Thanks! A rubber duck. Just what I always wanted.
+Ava has: airbuds,keycard,duck
+gave the duck: Ava has airbuds,keycard; Adriana has airbuds,duck; Adriana says: Thanks! A rubber duck. Just what I always wanted.
 squeeze it: *SQUEAK!*
 Give, then the duck: waiting for who=duck
 Room 9 items: keycard,tape,hairspray,drumstick,pick
-keycard: Got the keycard.  Adriana has duck,keycard
-give the rocker his pick: My lucky pick! ...Nah, you hang on to it, little dudette.  (Adriana still has: duck,keycard,pick)
+keycard: Got the keycard.  Adriana has airbuds,duck,keycard
+give the rocker his pick: My lucky pick! ...Nah, you hang on to it, little dudette.  (Adriana still has: airbuds,duck,keycard,pick)

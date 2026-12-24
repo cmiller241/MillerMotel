@@ -54,7 +54,10 @@ function frame(now) {
   syncRiders();
   updateHallCam(dt);
   syncHallPeople();
+  syncBackPeople();                                                // (yard.js)
+  if (!state.loungeSeen && characters.some(c => c.room === 'floor3')) setState({ loungeSeen: true });   // (quarters.js)
   updateDanceMusic();
+  updateAirbuds();                                                 // (music.js)
 
   // Camera: scroll when the active character nears the screen edge (in a cutscene: keep whoever
   // it's about in the middle)
@@ -63,7 +66,7 @@ function frame(now) {
   if (!turning) {
     const maxCam = Math.max(0, room.width - W);
     let want = camX;
-    const sx = me.x - camX, focus = cutscene && cutscene.focus;
+    const sx = me.x - camX, focus = (cutscene && cutscene.focus) || (camLook && tNow < camLook.until && me.room === 'street' ? camLook : null);
     if (focus) want = focus.x - W / 2;
     else if (sx < CAM_MARGIN) want = me.x - CAM_MARGIN;
     else if (sx > W - CAM_MARGIN) want = me.x - (W - CAM_MARGIN);

@@ -22,6 +22,8 @@
 //    people.js    the family and the motel staff: looks, drawing, walking
 //    stacking.js  shoulder rides          dancing.js  dance moves and music
 //    sound.js     sound effects           rooms.js    what all rooms share
+//    music.js     the airbud music: each of the family's own song (a MIDI file, from musicdata.js,
+//                 made by tools/music.js), whoever you're playing as; after sound.js
 //    foyer.js, room9.js, street.js, yard.js (side and back), hall.js: one file
 //                 per place, each with its drawing, lights and clickable spots
 //    pool.js      the people at the backyard pool (comes right after yard.js)
@@ -37,7 +39,7 @@
 //    roof.js      the roof, and its telescope: every so often the scientist goes up to look at the stars
 //    piranha.js   the scientist's piranhas, in the pool: the kid gets out; and pushing the old woman in
 //    room12.js    Room 12, upstairs: a movie star, and (once he's out of the pool) her son
-//    items.js     things to pick up, everyone's pockets, the keycard readers (after rooms.js)
+//    items.js     things to pick up, everyone's pockets (airbuds too), the keycard readers (after rooms.js)
 //    elevator.js  the elevator: its doors on three floors, calling it, the floor buttons (B, 1, 2, 3, Penthouse)
 //    guard.js     the lobby guard: chasing people out
 //    cutscene.js  the man from the penthouse coming down to order room service (after guard.js)
@@ -150,8 +152,6 @@ const state = {
   carOpen: false,             // the family car's back door (Mom's spray tan kit is on the back seat)
   napperTanned: false,        // Mom has given the old woman at the pool a spray tan...
   napperAsleep: false,        // ...and she's lain back down and nodded off (so her keycard can be taken)
-  garageOpen: false,
-  garageMovedAt: -10,         // game time the garage door last started moving
   poolLit: true,              // the pool's underwater light
   room9DoorOpen: false,       // Room 9's door: the same door is seen from the room and the hall
   bannedFromLobby: false,     // the guard has thrown someone out: he now chases anyone in the lobby
@@ -185,6 +185,13 @@ const state = {
   kidHome: false,             // ...and the kid has run up to Room 12, to his mother (room12.js)
   kidHomeSeen: false,         // ...and told her all about it
   room12DoorOpen: false,
+  celebPhone: false,          // Mom offered to take Desiree's pictures, and has her phone (room12.js)...
+  ringMoved: false,           // ...the ring light's been wheeled over to her...
+  loungeSeen: false,          // somebody's been up to the Top Shelf lounge, and seen its arcade machines (quarters.js)
+  windowHinted: false,        // the first person thrown out noticed the open window upstairs (guard.js)
+  portraitSmile: false,       // somebody drew a smiley face on the painter's self-portrait (extras.js)
+  mirrorFixed: false,         // ...and wrote 'AND SO IS BRAYDEN!' back on Desiree's mirror
+  celebShot: false,           // ...and the photo shoot's done: posted, and Mom has a signed photo
   thugsGone: false,           // ...and they've walked out of the motel, and away down the street
 };
 function setState(changes) {
@@ -275,12 +282,15 @@ let tNow = 0;   // seconds, updated every frame (used for twinkling)
 
 function activeChar() { return characters[activeIdx]; }
 function currentRoom() { return rooms[activeChar().room]; }
+// how fast everyone walks (the family, everyone else in the motel, and Norman keeping up): 1 = the original pace
+const WALK_SPEED = 1.3;
+let camLook = null;          // { x, until }: the view pans over to look at something for a moment (guard.js)
 function clamp(v, lo, hi) { return Math.min(Math.max(v, lo), hi); }
 
 function snapCamera() {
   const room = currentRoom();
   camX = clamp(activeChar().x - W / 2, room.left || 0, Math.max(room.left || 0, room.width - W));
-  if (room.plan) { hallCamZ = hallWantZ(); syncHallPeople(); }
+  if (room.plan) room.plan.snap();
 }
 
 // ---------- Lights (used by the lighting shader) ----------

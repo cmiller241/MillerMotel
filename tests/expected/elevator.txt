@@ -1,13 +1,13 @@
 in the slick window: Wheeeee- OOF. ...Ew. Everything down here is damp.  -> basement 300,324
-basement spots: Quarter, Slick basement window, Crate, Repairman uniform, Washer, Dryer, Pile of laundry, Water heater, Vent, Elevator, Laxative, Rat poison, Moldy birthday cake, Paint cans, Toolbox, Tuba, Hammer, Goldfish bowl, Roller skate, Rope, Jar of pickled eggs, Bowling trophy, Mannequin head, Rubber chicken, Saw, Stack of waffles, Framed photo, Box, Lava lamp, Shelves, Light bulb, Drain, Puddle, Pipes
+basement spots: Quarter, Slick basement window, Crate, Repairman uniform, Washer, Dryer, Pile of laundry, Water heater, Vent, Elevator, Laxative, Rat poison, Moldy birthday cake, Paint cans, Toolbox, Hammer, Goldfish bowl, Roller skate, Rope, Jar of pickled eggs, Bowling trophy, Mannequin head, Rubber chicken, Saw, Stack of waffles, Framed photo, Box, Lava lamp, Shelves, Light bulb, Drain, Puddle, Pipes
   Washer: A washing machine. There's a load in it. It's been in there a while. It smells like a swamp.
   Dryer: A dryer stuffed full of lint. It's more lint than dryer at this point.
   Water heater: A rusty water heater with a DANGER sign. It's sweating. Water heaters shouldn't sweat.
-  Tuba: A tuba. On a tool shelf. In a basement. Why.
+  Toolbox: A toolbox. Finally, a tool thing. ...It's full of birthday candles.
   Goldfish bowl: A goldfish bowl. There's a goldfish in it. It's alive. It's doing great, honestly.
   Framed photo: A framed photo of the night clerk... in a tiara. He looks VERY happy.
 open the dryer: A solid wall of lint... and under it, somebody's repairman uniform!
-pick up the tuba: It's a TUBA.  at basement 1618,309
+pick up the toolbox: I've got enough candles, thanks.  at basement 1466,309
 elevator: An elevator, with an old-timey floor dial over the doors. The needle's on 1.  suggest=Push
 go in, doors shut: The doors are closed. I should push the button.
 push the button: *Click.* ...I can hear it coming.  calledTo=basement open=null

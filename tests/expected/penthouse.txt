@@ -10,7 +10,7 @@ give it after the order: Oh, sugar, you're a lifesaver! The penthouse wants a la
   chef: The pot roast is NOT READY. Do not rush the pot roast!
   maid, asked: Laxative, check. Pot roast, any minute. Then I wheel this cart up to the penthouse.
 Adriana hides: Theory: nobody ever looks under a tablecloth. | underCart=true | visible:  | cutscene: delivery
-the ride: 3002 frames, Adriana in kitchen > penthouse
+the ride: 2993 frames, Adriana in kitchen > penthouse
   Maid: Ooh, the roast's done! One pot roast... one laxative... and off to the penthouse.
   Chef: Go! GO! And tell them there is also SOUP.
   Maid: Room service! One pot roast, and one laxative. Extra strength.

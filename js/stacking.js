@@ -57,8 +57,10 @@ function setDown(r) {
   r.room = base.room;
   r.facing = base.facing;
   if (room.plan && base.p3) {
-    r.p3 = hallClamp(base.p3.x - base.facing * 50, base.p3.z);
-    syncHallPerson(r);
+    const P = room.plan, s = P.flip ? -1 : 1;
+    r.p3 = P.clamp(base.p3.x - s * base.facing * 50, base.p3.z);
+    if (P.placed) P.placed(r);
+    P.sync(r);
   } else {
     r.x = clamp(base.x - base.facing * 50 * charScale(base), (room.left || 0) + r.dims.body, room.width - r.dims.body);
     r.y = base.y;

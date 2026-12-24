@@ -338,23 +338,37 @@ function hallRoute(ax, az, bx, bz) {
   for (let v = n - 1; v > 0; v = prev[v]) path.unshift(nodes[v]);
   return path;
 }
+// A 3D room's floor plan (room.plan): how a click on the screen becomes a spot on the floor, where
+// you may stand, how to get there, and how to put someone back on the screen. The hall's, here; the
+// backyard has its own (yard.js). flip: its camera looks the other way (so left and right, and
+// toward and away, are swapped).
+const HALL_PLAN = { fromScreen: hallFromScreen, clamp: hallClamp, route: hallRoute, sync: syncHallPerson,
+                    snap() { hallCamZ = hallWantZ(); syncHallPeople(); } };
 function walkTo3(c, x, z, onArrive) {
   if (c.climb || isHeld(c) || isDown(c)) return;
   if (!hopDown(c)) return;
   c.danceUntil = 0;
-  const t = hallClamp(x, z);
-  c.path3 = hallRoute(c.p3.x, c.p3.z, t.x, t.z);
+  const P = rooms[c.room].plan;
+  P.sync(c);                                 // (in case they were just put somewhere on the screen)
+  const t = P.clamp(x, z);
+  if (Math.hypot(t.x - c.p3.x, t.z - c.p3.z) < (P.near || 2)) {   // already there (near enough)
+    c.path3 = null; c.targetX = c.targetY = null; c.onArrive = null;
+    if (onArrive) onArrive();
+    return;
+  }
+  c.path3 = P.route(c.p3.x, c.p3.z, t.x, t.z);
   c.onArrive = onArrive || null;
   c.targetX = c.targetY = 0;                 // (just marks them as walking)
 }
 function updatePlan(c, dt) {
   if (c.targetX === null || !c.path3) return;
-  let step = (70 + c.dims.thigh * 1.6) * dt;
+  let step = (70 + c.dims.thigh * 1.6) * WALK_SPEED * dt;
   c.walkPhase += step / (c.dims.thigh * 0.55);
+  const s = rooms[c.room].plan.flip ? -1 : 1;
   while (step > 0 && c.path3.length) {
     const [tx, tz] = c.path3[0], dx = tx - c.p3.x, dz = tz - c.p3.z, dist = Math.hypot(dx, dz);
-    if (Math.abs(dx) > 0.3 * dist && dist > 1) c.facing = dx > 0 ? 1 : -1;
-    if (dist > 1) c.depthDir = Math.abs(dz) > Math.abs(dx) * 1.3 ? (dz > 0 ? 'away' : 'toward') : null;
+    if (Math.abs(dx) > 0.3 * dist && dist > 1) c.facing = s * dx > 0 ? 1 : -1;
+    if (dist > 1) c.depthDir = Math.abs(dz) > Math.abs(dx) * 1.3 ? (s * dz > 0 ? 'away' : 'toward') : null;
     if (dist <= step) { c.p3 = { x: tx, z: tz }; c.path3.shift(); step -= dist; }
     else { c.p3 = { x: c.p3.x + dx / dist * step, z: c.p3.z + dz / dist * step }; step = 0; }
   }
@@ -411,7 +425,7 @@ const hallSpots = [
 
 rooms.upstairs = {
   label: 'Upstairs', width: W, draw: drawHall, lights: hallLights,
-  plan: true, drawsPeople: true, cacheKey: hallCacheKey,                  // a 3D room: people stand on its floor plan (c.p3)
+  plan: HALL_PLAN, drawsPeople: true, cacheKey: hallCacheKey,                  // a 3D room: people stand on its floor plan (c.p3)
   ambient: [0.33, 0.30, 0.34], fog: 0,
   floor: { top: 0, bottom: SCENE_H, vpY: OUT_VPY },
   spots: hallSpots,
