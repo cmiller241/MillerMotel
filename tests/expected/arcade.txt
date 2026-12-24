@@ -1,0 +1,22 @@
+ride to 3: floor3 "Third floor. Ooh, it's a lounge! And are those ARCADE GAMES?"  doors open on: floor3
+Lou: The bartender, Lou. Polishing a glass that is already very clean.
+talk: Hi! Have you seen a dog? / A dog? Up here? Only if he can work an elevator. ...Mind you, I've heard the elevator going up past this floor at all hours lately.
+machine: An arcade machine: BRICK TOWER. Stack the bricks as high as you can. HIGH SCORE: 12 (LOU).
+no quarters: Needs a quarter. I've got zero. Gotta find some.  arcade=null
+playing: brick "Bricks! It's basically Lego. And basically a workout. Let's build."  phase title
+after a click: play, quarters left 1, pockets quarter
+20 perfect, then 30px off: width 200 -> 170, bits falling: 1
+brick tower: 21 bricks, score 21, new best: true -> {"score":21,"who":"ANT"}
+  "New record! That tower's got MUSCLES."
+play again: play, quarters left 0, pockets []
+again, broke: over, quarters 0
+left the machine: arcade=null  Anthony says: Shake it off. Rebuild. Stronger.
+playing: spike "VOLLEYBALL! Okay, this one's MINE."
+spike: 7-0 won in 53s, 32 touches, score 1200 -> {"score":1200,"who":"AVA"}
+  "Game, set, match. Too easy."
+Esc: arcade=null  Ava says: Game, set, match. Too easy.
+playing: unicorn "UNICORNS!!! Out of my way, everybody!"
+rainbow dash: 45s, hearts 3, stars 32, score 1715
+  over: score 1787, new best: true -> {"score":1787,"who":"ADR"}  "Sparkle power! New high score!"
+the machine now: RAINBOW DASH. 25 CENTS. High score: 1787, by ADR.
+down: foyer "Back in the lobby."

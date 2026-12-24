@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Humanoid rig and motion sheet</title>
+<meta name="claude:search" content="A jointed humanoid figure built from 51 bones, from pelvis and spine to every knuckle of each finger, drawn as a mannequin. A sprite-sheet grid shows nine frames each of idling, walking, running, swinging a baseball bat, chopping a tree with an axe and hoeing a garden bed. A live preview plays any row, turns the camera by dragging, and overlays the skeleton's joints. A character picker rebuilds the skeleton with different proportions and colours. Like an animator's model sheet or a rigging test.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--panel:#24162b;--line:#3a2844;--ink:#fff;--dim:#c9bcd6;--rose:#ff8fa3;--dusk:#8f7aa8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+h1{font:300 clamp(32px,5vw,52px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 10px}
+h2{font:500 22px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 12px}
+p.lede{color:var(--dim);max-width:70ch;margin:0 0 22px}
+.scroll{overflow-x:auto}
+.sheet{display:grid;grid-template-columns:6.5rem repeat(9,minmax(0,1fr));gap:4px;min-width:960px}
+.rowlab{display:flex;flex-direction:column;justify-content:center;padding-right:8px}
+.rowlab b{font:500 18px/1.2 "Inter Tight",Inter,sans-serif}
+.rowlab span{color:var(--dim);font-size:13px}
+.cell{background:var(--panel);border:1px solid transparent;border-radius:6px;padding:0;cursor:pointer;display:flex;flex-direction:column;color:var(--dim);font:13px Inter,sans-serif}
+.cell:hover{border-color:var(--dusk)}
+.cell.on{border-color:var(--rose);background:#33203c;color:var(--ink)}
+.cell canvas{width:100%;aspect-ratio:2/3;display:block}
+.cell small{padding:2px 0 5px;text-align:center;font-size:13px}
+.cell:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.sheetbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:0 0 12px}
+.lower{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;margin-top:36px}
+@media(max-width:860px){.lower{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border-radius:10px;overflow:hidden;position:relative}
+#pv{width:100%;height:min(68vh,600px);display:block;touch-action:none;cursor:grab}
+.hint{position:absolute;left:12px;top:10px;color:var(--dim);font-size:13px;pointer-events:none}
+.ctl{display:grid;gap:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font:500 15px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button.on{background:var(--rose);border-color:var(--rose);color:#1a0f1f}
+label{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:15px}
+input[type=range]{flex:1;accent-color:var(--rose);min-height:44px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--rose)}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.joints{border-top:1px solid var(--line);padding-top:14px}
+.joints table{border-collapse:collapse;width:100%;font-size:14px}
+.joints td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.joints td:first-child{color:var(--ink);font-weight:500;white-space:nowrap}
+.joints td{color:var(--dim)}
+.chain{color:var(--dim);font-size:14px;margin:0 0 10px}
+.chain b{color:var(--rose);font-weight:500}
+@media (prefers-reduced-motion:reduce){#pv{cursor:default}}
+</style>
+</head>
+<body>
+<main>
+<h1>Humanoid rig and motion sheet</h1>
+<p class="lede">A mannequin built from 51 bones: pelvis, spine, chest, neck and head; on each side a collarbone, upper arm, forearm, palm, three segments for every finger and the thumb, thigh, shin, foot and toes. Each bone turns about a joint at its base. Idle, walk and run are posed joint by joint; the bat swing, the axe chop and the hoe stroke plant the feet and put both hands on the handle with two-bone IK. The axe's top hand slides down the handle as it swings, and the chop ends with the blade stuck in the tree. The hoe is raised, struck into a soil bed and pulled back, dragging a clod of earth toward the feet. Pick a character to rebuild the skeleton with that member of the Miller Motel family's game proportions and colours.</p>
+
+<div class="sheetbar">
+  <label>Character <select id="who"></select></label>
+  <label><input type="checkbox" id="sJ"> Show joints on the sheet</label>
+  <label><input type="checkbox" id="sF"> Sheet uses the preview camera</label>
+</div>
+<div class="scroll"><div class="sheet" id="sheet"></div></div>
+
+<div class="lower">
+  <div class="stage">
+    <canvas id="pv" aria-label="Animated preview of the figure"></canvas>
+    <div class="hint">Drag to turn the camera</div>
+  </div>
+  <div class="ctl">
+    <div>
+      <h2>Preview</h2>
+      <div class="seg" id="anims"></div>
+    </div>
+    <div class="row">
+      <button id="play">Pause</button>
+      <select id="speed" aria-label="Speed"><option value="0.25">¼ speed</option><option value="0.5">½ speed</option><option value="1" selected>Full speed</option></select>
+      <select id="focus" aria-label="Framing"><option value="body">Whole body</option><option value="hand">Right hand</option><option value="lhand">Left hand</option></select>
+    </div>
+    <label>Time <input type="range" id="time" min="0" max="1" step="0.001" value="0"></label>
+    <label>Turn <input type="range" id="yaw" min="-3.14" max="3.14" step="0.01"></label>
+    <label>Tilt <input type="range" id="pitch" min="-0.3" max="1.2" step="0.01"></label>
+    <div class="row">
+      <label><input type="checkbox" id="pJ" checked> Joints</label>
+      <label><input type="checkbox" id="pX"> X-ray</label>
+    </div>
+    <div class="joints">
+      <h2>Joints</h2>
+      <p class="chain"><b>Core</b> pelvis (root) › spine › chest › neck › head<br>
+      <b>Arm ×2</b> chest › collarbone › shoulder › elbow › wrist › 5 digits × 3 knuckles<br>
+      <b>Leg ×2</b> pelvis › hip › knee › ankle › toes</p>
+      <table id="jt"></table>
+    </div>
+  </div>
+</div>
+</main>
+
+<script>
+{
+// ---------- vector and matrix helpers (3x3 row-major) ----------
+const TAU = Math.PI * 2, Z3 = [0, 0, 0];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const scl = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const len = a => Math.hypot(a[0], a[1], a[2]);
+const norm = a => scl(a, 1 / (len(a) || 1));
+const perp = (v, u) => sub(v, scl(u, dot(v, u)));
+const M = {
+  mul(a, b) { const r = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) r.push(a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]); return r; },
+  v: (a, p) => [a[0] * p[0] + a[1] * p[1] + a[2] * p[2], a[3] * p[0] + a[4] * p[1] + a[5] * p[2], a[6] * p[0] + a[7] * p[1] + a[8] * p[2]],
+  rx: t => { const c = Math.cos(t), s = Math.sin(t); return [1, 0, 0, 0, c, -s, 0, s, c]; },
+  ry: t => { const c = Math.cos(t), s = Math.sin(t); return [c, 0, s, 0, 1, 0, -s, 0, c]; },
+  rz: t => { const c = Math.cos(t), s = Math.sin(t); return [c, -s, 0, s, c, 0, 0, 0, 1]; },
+  axes: (x, y, z) => [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]],
+};
+// a joint's local turn: twist (y) of a bend (z) of a sideways tilt (x)
+const euler = e => M.mul(M.ry(e[1]), M.mul(M.rz(e[2]), M.rx(e[0])));
+
+// ---------- the skeleton ----------
+// Units are centimetres. x = forward, y = up, z = the figure's left. In the rest pose every
+// limb hangs straight down its bone's -y axis. A bone's joint sits at `attach` in its parent's
+// frame; `tip` is where the bone ends in its own frame. lim: [x, y, z] ranges, for hinge joints.
+const BONES = [], BI = {};
+let HAS_CHILD = new Set(), SOLE = null, FOOT = null, HAND_S = 1, HEAD_S = 1;
+function bone(name, parent, attach, tip, prim, o = {}) {
+  BI[name] = BONES.length;
+  BONES.push(Object.assign({ name, parent, attach, tip, prim: [].concat(prim) }, o));
+}
+const slab = (x0, x1, y0, y1, zb, zt, tx0 = x0, tx1 = x1) => [-1, 1].flatMap(z => [[x0, y0, z * zb], [x1, y0, z * zb], [tx0, y1, z * zt], [tx1, y1, z * zt]]);
+const box = (x0, x1, y0, y1, z0, z1) => slab(x0, x1, y0, y1, z1, z1).map(p => [p[0], p[1], p[2] < 0 ? z0 : z1]);
+const DEG = Math.PI / 180;
+const FINGERS = [   // index, middle, ring, pinky: where each leaves the palm, and its three segments
+  { x: 3.0, y: -8.6, len: [4.2, 2.5, 1.8], w: 1 }, { x: 1.0, y: -9.2, len: [4.6, 2.9, 1.9], w: 1 },
+  { x: -1.0, y: -9.0, len: [4.3, 2.7, 1.8], w: 0.95 }, { x: -2.9, y: -8.3, len: [3.4, 2.1, 1.6], w: 0.85 }];
+const THUMB = [4.0, 3.1, 2.5], THUMB_R = [1.25, 1.05, 0.9];
+
+// The body's proportions. MANNEQUIN is the plain figure; fromGame() turns a Miller Motel
+// character's dims (people.js: head radius, body = torso height, limb lengths and widths, in game
+// px, which run about a centimetre each) into the same numbers.
+const MANNEQUIN = { tx: 1, ty: 1, tz: 1, wz: 1, hipZ: 9, neck: 9, head: 1, shZ: 17, uarm: 28, farm: 25, armR: [4.6, 3.7, 3.6, 2.5],
+                    hand: 1, thigh: 44, shin: 43, legR: [7.2, 5, 4.9, 3.2], fx: 1, fy: 1 };
+function fromGame(d) {
+  const rx = d.body * (d.torsoW || 0.56), shX = rx * 0.69 + d.armW / 2 - 3;          // the game's own shoulder placement
+  const tz = (shX - d.armW * 0.38) / 18.5;
+  return { round: true, tx: d.body / 46, ty: 1.04 * d.body / 47, tz, wz: tz * (d.waist || 1), hipZ: d.legW * 0.54 + 4.5, neck: 3 + 0.12 * d.body,
+           head: 2 * d.head / 23, shZ: shX, uarm: d.upperArm, farm: d.lowerArm, armR: [0.38, 0.31, 0.29, 0.21].map(k => k * d.armW),
+           hand: d.hand / 11, thigh: d.thigh, shin: d.shin, legR: [0.48, 0.34, 0.33, 0.22].map(k => k * d.legW), fx: d.footW / 21.5, fy: d.footH / 7.5 };
+}
+function buildRig(P) {
+  BONES.length = 0; for (const k in BI) delete BI[k];
+  const T = p => [p[0] * P.tx, p[1] * P.ty, p[2]];                                    // torso space
+  const Tz = (pts, z) => pts.map(p => [p[0] * P.tx, p[1] * P.ty, p[2] * z]);
+  bone('pelvis', null, Z3, T([0, 4, 0]), { k: 'hull', pts: Tz(slab(-5, 4, -4, 4, 7.5, 9), Math.max(P.wz, P.hipZ / 9)), r: 5 * P.ty, cg: 'pants' });
+  bone('spine', 'pelvis', T([0, 4, 0]), T([0, 18, 0]), { k: 'hull', pts: Tz(slab(-4, 3, 2, 15, 8, 8.5), P.wz), r: 5 * P.ty, cg: 'shirt' });
+  bone('chest', 'spine', T([0, 18, 0]), T([0, 22, 0]), { k: 'hull', pts: Tz(slab(-4, 4, 1, 17, 9, 12.5, -5, 4), P.tz), r: 6 * P.ty, cg: 'shirt' });
+  bone('neck', 'chest', T([0, 22, 0]), [0, P.neck, 0], { k: 'cap', r0: 4.3 * Math.min(1.3, P.head), r1: 3.9 * Math.min(1.3, P.head), cg: 'skin' }, { rest: [0, 0, -0.12] });
+  bone('head', 'neck', [0, P.neck, 0], [0, 21 * P.head, 0], P.round ? { k: 'hull', pts: slab(-1.5, 2.5, 8.5, 11.5, 1.2, 1.2).map(p => scl(p, P.head)), r: 9.8 * P.head, face: 1, cg: 'skin' }   // round, as in the game
+            : { k: 'hull', pts: slab(-4, 5, 5, 15, 4.2, 4.2).map(p => scl(p, P.head)), r: 6.5 * P.head, face: 1, cg: 'skin' }, { rest: [0, 0, 0.12] });
+  const h = P.hand, R = P.armR;
+  for (const s of [1, -1]) {
+    const S = s > 0 ? 'L' : 'R';
+    const flex = s > 0 ? [-0.15, 1.75] : [-1.75, 0.15];         // knuckles bend toward the palm only
+    bone(S + '.clav', 'chest', [0, 19 * P.ty, s * 2], [0, 0, s * (P.shZ - 2)], { k: 'cap', r0: 3.2, r1: 3.2, cg: 'shirt' });
+    bone(S + '.uarm', S + '.clav', [0, 0, s * (P.shZ - 2)], [0, -P.uarm, 0], [{ k: 'ball', r: R[0] * 1.13, cg: 'shirt' }, { k: 'cap', r0: R[0], r1: R[1], cg: 'skin' }]);
+    bone(S + '.farm', S + '.uarm', [0, -P.uarm, 0], [0, -P.farm, 0], { k: 'cap', r0: R[2], r1: R[3], cg: 'skin' }, { lim: [null, null, [0, 150 * DEG]] });
+    bone(S + '.hand', S + '.farm', [0, -P.farm, 0], [0, -9 * h, 0], { k: 'hull', pts: box(-3, 3, -8.3, -1.3, -0.5, 0.5).map(p => scl(p, h)), r: 1.4 * h, cg: 'skin' },
+         { lim: [[-0.5, 0.5], null, [-1.2, 1.2]] });
+    for (let j = 0; j < 3; j++)
+      bone(`${S}.f0.${j}`, j ? `${S}.f0.${j - 1}` : S + '.hand', j ? [0, -THUMB[j - 1] * h, 0] : [2.8 * h, -1.8 * h, -s * 0.5 * h], [0, -THUMB[j] * h, 0],
+           { k: 'cap', r0: THUMB_R[j] * h, r1: THUMB_R[j] * 0.92 * h, cg: 'skin' }, j ? { lim: [flex, null, null] } : { rest: [s * 0.35, 0, 0.8] });
+    FINGERS.forEach((f, i) => {
+      for (let j = 0; j < 3; j++)
+        bone(`${S}.f${i + 1}.${j}`, j ? `${S}.f${i + 1}.${j - 1}` : S + '.hand', j ? [0, -f.len[j - 1] * h, 0] : [f.x * h, f.y * h, 0], [0, -f.len[j] * h, 0],
+             { k: 'cap', r0: [0.92, 0.82, 0.72][j] * f.w * h, r1: [0.85, 0.75, 0.62][j] * f.w * h, cg: 'skin' }, { lim: [flex, null, j ? [0, 0] : [-0.35, 0.35]] });
+    });
+  }
+  const fx = P.fx, fy = P.fy, F = p => [p[0] * fx, p[1] * fy, p[2] * fx];
+  for (const s of [1, -1]) {
+    const S = s > 0 ? 'L' : 'R', L = P.legR;
+    bone(S + '.thigh', 'pelvis', [0, -3 * P.ty, s * P.hipZ], [0, -P.thigh, 0], { k: 'cap', r0: L[0], r1: L[1], cg: 'pants' });
+    bone(S + '.shin', S + '.thigh', [0, -P.thigh, 0], [0, -P.shin, 0], { k: 'cap', r0: L[2], r1: L[3], cg: 'pants' }, { lim: [null, null, [-150 * DEG, 0]] });
+    bone(S + '.foot', S + '.shin', [0, -P.shin, 0], F([11, -4.8, 0]),
+         { k: 'hull', r: 2 * fy, cg: 'shoe', pts: [[-3, -5.5, 2], [-3, -5.5, -2], [9.5, -5.5, 2.6], [9.5, -5.5, -2.6], [9, -3, 2.3], [9, -3, -2.3], [-1, -0.5, 1.6], [-1, -0.5, -1.6]].map(F) },
+         { lim: [[-0.35, 0.35], null, [-0.9, 0.5]] });
+    bone(S + '.toes', S + '.foot', F([11, -4.8, 0]), F([5, 0, 0]), { k: 'hull', pts: box(0.3, 4, -1.2, 0, -2.3, 2.3).map(F), r: 1.5 * fy, cg: 'shoe' }, { lim: [null, null, [-0.6, 1.0]] });
+  }
+  HAS_CHILD = new Set(BONES.map(b => b.parent));
+  SOLE = { foot: [[-5, -7.5, 0], [11.5, -7.5, 0]].map(F), toes: [[1.8, -2.7, 0], [5.5, -2.7, 0]].map(F) };
+  FOOT = F([11, -7.5, 0]);                   // the ball of the foot, from the ankle
+  HAND_S = h; HEAD_S = P.head;
+}
+
+// ---------- posing: forward kinematics, with two-bone IK where a pose asks for it ----------
+function solve(pose) {
+  const W = {};
+  for (const b of BONES) {
+    let P, R;
+    if (!b.parent) { P = pose.root.p; R = euler(pose.root.e); }
+    else {
+      const q = W[b.parent];
+      P = add(q.p, M.v(q.R, b.attach));
+      if (W[b.name]) R = W[b.name].R;                                  // already set by IK
+      else {
+        let e = pose.rot[b.name] || Z3;
+        if (b.lim) e = e.map((v, i) => b.lim[i] ? clamp(v, b.lim[i][0], b.lim[i][1]) : v);
+        let L = euler(e);
+        if (b.rest) L = M.mul(euler(b.rest), L);
+        R = M.mul(q.R, L);
+      }
+    }
+    W[b.name] = { p: P, R };
+    const ik = pose.ik && pose.ik[b.name];
+    if (ik) solveIK(W, b, ik.fn ? ik.fn(P) : ik);
+  }
+  return W;
+}
+// upper bone b, the next two bones are its lower bone and its end (hand or foot)
+function solveIK(W, b, g) {
+  const lo = BONES[BI[b.name] + 1], end = BONES[BI[b.name] + 2];
+  const P = W[b.name].p, a = len(b.tip), c = len(lo.tip);
+  const u = norm(sub(g.T, P)), d = clamp(len(sub(g.T, P)), Math.abs(a - c) + 0.5, a + c - 0.05);
+  const A = Math.acos(clamp((a * a + d * d - c * c) / (2 * a * d), -1, 1));
+  let n = perp(g.pole, u); if (len(n) < 1e-4) n = perp([1, 0, 0], u); n = norm(n);    // which way the elbow or knee points
+  const E = add(P, add(scl(u, a * Math.cos(A)), scl(n, a * Math.sin(A)))), T = add(P, scl(u, d));
+  const yU = norm(sub(P, E)), xU = norm(scl(perp(n, yU), g.sign));
+  W[b.name].R = M.axes(xU, yU, cross(xU, yU));
+  const yL = norm(sub(E, T)), xL = norm(perp(xU, yL));
+  W[lo.name] = { R: M.axes(xL, yL, cross(xL, yL)) };
+  if (g.R) W[end.name] = { R: g.R };
+}
+// stand it on the ground: the lowest point of either foot goes to y = 0
+function grounded(pose) {
+  let W = solve(pose), m = 1e9;
+  for (const S of ['L', 'R']) for (const k in SOLE) { const w = W[S + '.' + k]; for (const q of SOLE[k]) m = Math.min(m, add(w.p, M.v(w.R, q))[1]); }
+  pose.root.p = add(pose.root.p, [0, -m + (pose.lift || 0), 0]);
+  return solve(pose);
+}
+
+// ---------- the motions ----------
+const bump = (p, c, w) => { const d = ((p - c) % TAU + TAU * 1.5) % TAU - Math.PI; return Math.exp(-((d / w) ** 2)); };
+const SIDES = [['L', 1], ['R', -1]];
+function hand(rot, S, s, curl, thumb, spread = 1) {
+  const sp = [0.1, 0.02, -0.05, -0.12];
+  for (let i = 1; i <= 4; i++) for (let j = 0; j < 3; j++) rot[`${S}.f${i}.${j}`] = [s * curl[j] * (1 + (i - 1) * 0.06), 0, j ? 0 : sp[i - 1] * spread];
+  for (let j = 0; j < 3; j++) rot[`${S}.f0.${j}`] = [s * thumb[j], 0, -0.6 * thumb[j]];   // the thumb folds in across the palm
+}
+function idle(t) {
+  const p = TAU * t, br = Math.sin(p), rot = {};
+  rot.spine = [0, 0, -0.02 + 0.012 * br]; rot.chest = [0, 0, 0.015 * br];
+  rot.neck = [0, 0.07 * Math.sin(p + 1), 0.02]; rot.head = [0, 0.09 * Math.sin(p + 1), 0.03 * br];
+  for (const [S, s] of SIDES) {
+    rot[S + '.uarm'] = [-s * 0.1, 0, 0.06 + 0.02 * br];
+    rot[S + '.farm'] = [0, 0, 0.22 + 0.03 * br];
+    rot[S + '.hand'] = [0, 0, 0.05];
+    hand(rot, S, s, [0.3, 0.4, 0.3], [0.15, 0.25, 0.2]);
+    rot[S + '.thigh'] = [0, -s * 0.12, 0.02 + 0.02 * s * br];
+    rot[S + '.shin'] = [0, 0, -0.04 - 0.04 * Math.max(0, s * br)];
+  }
+  return grounded({ root: { p: [0, 100, 0.8 * br], e: [0.015 * br, 0, 0] }, rot });
+}
+function walk(t) {
+  const p = TAU * t, rot = {};
+  rot.spine = [0, -0.06 * Math.sin(p), -0.04]; rot.chest = [0, -0.1 * Math.sin(p), 0];
+  rot.neck = [0, 0.04 * Math.sin(p), 0.02]; rot.head = [0, 0.04 * Math.sin(p), 0.02];
+  for (const [S, s] of SIDES) {
+    const ph = s > 0 ? p : p + Math.PI;
+    rot[S + '.thigh'] = [0, -s * 0.06, 0.05 + 0.4 * Math.sin(ph)];
+    rot[S + '.shin'] = [0, 0, -(0.05 + 0.25 * bump(ph, 2.1, 0.45) + 1.1 * bump(ph, -0.25, 0.6) + 0.35 * bump(ph, -1.1, 0.35))];
+    rot[S + '.foot'] = [0, 0, 0.05 * bump(ph, 1.57, 0.3) - 0.12 * bump(ph, 2.1, 0.35) + 0.12 * bump(ph, 3.6, 0.6) - 0.3 * bump(ph, -1.0, 0.4) + 0.15 * bump(ph, 0.4, 0.6)];
+    rot[S + '.toes'] = [0, 0, 0.55 * bump(ph, -1.05, 0.4)];
+    rot[S + '.uarm'] = [-s * 0.08, 0, 0.05 - 0.32 * Math.sin(ph)];
+    rot[S + '.farm'] = [0, 0, 0.25 + 0.3 * Math.max(0, -Math.sin(ph))];
+    rot[S + '.hand'] = [0, 0, 0.05];
+    hand(rot, S, s, [0.3, 0.45, 0.3], [0.15, 0.25, 0.2]);
+  }
+  return grounded({ root: { p: [0, 100, 0], e: [0, 0.1 * Math.sin(p), 0] }, rot });
+}
+function run(t) {
+  const p = TAU * t, rot = {};
+  rot.spine = [0, -0.1 * Math.sin(p), -0.16]; rot.chest = [0, -0.18 * Math.sin(p), 0];
+  rot.neck = [0, 0.07 * Math.sin(p), 0.12]; rot.head = [0, 0.07 * Math.sin(p), 0.08];
+  for (const [S, s] of SIDES) {
+    const ph = s > 0 ? p : p + Math.PI;
+    rot[S + '.thigh'] = [0, -s * 0.04, 0.3 + 0.7 * Math.sin(ph)];
+    rot[S + '.shin'] = [0, 0, -(0.25 + 1.8 * bump(ph, -0.45, 0.95) + 0.45 * bump(ph, 2.2, 0.5))];
+    rot[S + '.foot'] = [0, 0, 0.25 * bump(ph, 0.8, 0.8) - 0.55 * bump(ph, 3.9, 0.5) + 0.1 * bump(ph, 2.6, 0.4)];
+    rot[S + '.toes'] = [0, 0, 0.6 * bump(ph, 3.8, 0.4)];
+    rot[S + '.uarm'] = [s * 0.08, 0, 0.1 - 0.7 * Math.sin(ph)];
+    rot[S + '.farm'] = [0, 0, 1.5 - 0.2 * Math.sin(ph)];
+    rot[S + '.hand'] = [0, 0, -0.1];
+    hand(rot, S, s, [1.4, 1.6, 1.1], [1.15, 0.7, 0.6], 0.2);
+  }
+  const lift = 5.5 * Math.max(0, (Math.cos(2 * (p - 4.57)) - 0.35) / 0.65);   // both feet off the ground between strides
+  return grounded({ root: { p: [0, 100, 0], e: [0, 0.15 * Math.sin(p), 0] }, rot, lift });
+}
+
+// The bat swing, for a right-handed batter facing +x (the plate) with the pitcher off to +z.
+// Nine key poses; K = the bat's knob, D = the way the bat points. F and R: the front (left) and
+// rear (right) foot: ball of the foot x, y, z, turn, heel lift.
+const BK = [
+  { n: 'Stance',    pY: 0,     pz: -1, py: 88, sY: 0,     sX: 0,     cY: 0,     K: [28, 140, -24], D: [-0.3, 1, -0.25],    F: [9, 0, 24, -0.15, 0],    R: [9, 0, -26, 0.05, 0],    RP: [0, -1, -0.4], LP: [0, -1, 0.2] },
+  { n: 'Load',      pY: 0.22,  pz: -3, py: 88, sY: 0.08,  sX: 0,     cY: 0.1,   K: [20, 143, -30], D: [-0.15, 1, -0.55],   F: [9, 0, 24, -0.15, 0.15], R: [9, 0, -26, 0.05, 0],    RP: [0, -1, -0.4], LP: [0, -1, 0.2] },
+  { n: 'Stride',    pY: 0.25,  pz: -1, py: 89, sY: 0.1,   sX: 0,     cY: 0.12,  K: [18, 143, -31], D: [-0.1, 1, -0.45],    F: [11, 5, 31, -0.1, 0.25], R: [9, 0, -26, 0.05, 0],    RP: [0, -1, -0.4], LP: [0, -1, 0.2] },
+  { n: 'Launch',    pY: -0.15, pz: 2,  py: 87, sY: 0.08,  sX: -0.05, cY: 0.07,  K: [32, 118, -24], D: [-0.45, 0.75, -0.6], F: [11, 0, 34, -0.15, 0],   R: [9, 0, -26, 0, 0.15],    RP: [0, -1, -0.2], LP: [0, -1, 0.2] },
+  { n: 'Mid-swing', pY: -0.55, pz: 4,  py: 86, sY: 0.08,  sX: -0.12, cY: 0.07,  K: [42, 104, -4],  D: [-0.6, 0.1, -0.8],   F: [11, 0, 34, -0.25, 0],   R: [9, 0, -26, -0.3, 0.35], RP: [0, -1, -0.1], LP: [0, -1, 0.2] },
+  { n: 'Contact',   pY: -0.95, pz: 5,  py: 86, sY: 0.08,  sX: -0.18, cY: 0.07,  K: [42, 104, 14],  D: [1, -0.12, 0.08],    F: [11, 0, 34, -0.4, 0],    R: [9, 0, -26, -0.6, 0.6],  RP: [0, -1, -0.1], LP: [0, -1, 0.2] },
+  { n: 'Extension', pY: -1.2,  pz: 5,  py: 87, sY: -0.05, sX: -0.12, cY: -0.1,  K: [42, 108, 40],  D: [0.45, 0.05, 0.9],   F: [11, 0, 34, -0.5, 0],    R: [9, 0, -25, -0.8, 0.8],  RP: [0, -1, 0],    LP: [0, -1, 0.2] },
+  { n: 'Follow-through', pY: -1.3, pz: 5, py: 88, sY: -0.15, sX: 0, cY: -0.2, K: [0, 144, 46], D: [-0.75, 0.5, -0.4], F: [11, 0, 34, -0.55, 0], R: [9, 0, -24, -0.95, 0.95], RP: [0.2, -0.6, 1], LP: [0.1, -0.7, 0.8] },
+  { n: 'Finish',    pY: -1.3,  pz: 5,  py: 90, sY: -0.25, sX: 0.05,  cY: -0.2,  K: [-20, 158, 14], D: [0.45, -0.5, -0.75], F: [11, 0, 34, -0.55, 0],   R: [9, 0, -24, -1.0, 1.0],  RP: [0.3, -0.2, 1], LP: [0.2, -0.3, 1] },
+];
+const mixKey = (a, b, u) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((v, i) => v + (b[k][i] - v) * u) : typeof a[k] === 'number' ? a[k] + (b[k] - a[k]) * u : a[k]; return o; };
+const ease = u => u * u * (3 - 2 * u);
+const BAT_LEN = 84;
+const contactPt = () => add(add(scl(BK[5].K, CH.sS), scl(norm(BK[5].D), 66 * CH.sT)), [0, 3, 0]);   // (a touch above the bat's centre, so it shows)
+// A two-handed swing through a list of key poses (f: key number; fractions blend). The left hand
+// holds the end of the handle; the right hand sits RO along it (it slides, on an axe).
+// The keys are set for the mannequin; CH scales them to whoever is swinging (sH: by hip height, for
+// the stance; sS: by shoulder height, for the hands; sT: the tool's size).
+let CH = { sH: 1, sS: 1, sT: 1, id: '' };
+const scaleKey = k => Object.assign({}, k, { K: scl(k.K, CH.sS), py: k.py * CH.sH, pz: k.pz * CH.sH, RO: k.RO === undefined ? undefined : k.RO * CH.sT,
+  F: [...scl(k.F.slice(0, 3), CH.sH), k.F[3], k.F[4]], R: [...scl(k.R.slice(0, 3), CH.sH), k.R[3], k.R[4]] });
+function swing(KEYS, tool, f) {
+  const n = KEYS.length, i = Math.floor(f) % n, k = scaleKey(mixKey(KEYS[i], KEYS[(i + 1) % n], ease(f - Math.floor(f))));
+  const D = norm(k.D), K = k.K, rot = {}, ik = {};
+  rot.spine = [k.sX, k.sY, k.lean ?? -0.16]; rot.chest = [0, k.cY, 0.02];
+  const [ly, lz] = tool.look(k);                          // where the eyes go: turn, and tilt down
+  rot.neck = [0, ly * 0.5, 0.1 + lz * 0.5]; rot.head = [0, ly * 0.5, 0.05 + lz * 0.5];
+  for (const [S, s, off, pole] of [['R', -1, k.RO ?? 11.5, k.RP], ['L', 1, 3.5, k.LP]]) {
+    hand(rot, S, s, [1.25, 1.5, 1.0], [0.4, 0.8, 0.6], 0.1);
+    const grip = add(K, scl(D, off));
+    ik[S + '.uarm'] = { fn: P => {
+      const fd = norm(perp(sub(grip, P), D)), ya = scl(fd, -1), xa = norm(perp(D, ya)), za = cross(xa, ya);
+      return { T: sub(sub(grip, scl(fd, 6.3 * HAND_S)), scl(za, -s * 2.0 * HAND_S)), R: M.axes(xa, ya, za), pole, sign: -1 };
+    } };
+  }
+  for (const [S, F] of [['L', k.F], ['R', k.R]]) {
+    const R = M.mul(M.ry(F[3]), M.rz(-F[4]));
+    ik[S + '.thigh'] = { T: sub(F.slice(0, 3), M.v(R, FOOT)), R, pole: add(M.v(R, [1, 0, 0]), [0, 0.3, 0]), sign: 1 };
+    rot[S + '.toes'] = [0, 0, F[4]];
+  }
+  const pose = { root: { p: [0, k.py, k.pz], e: [0, k.pY, 0] }, rot, ik, tool: { kind: tool.kind, K, D, len: tool.len * CH.sT } };
+  if (tool.extra) tool.extra(pose, f);
+  return [solve(pose), pose];
+}
+const bat = f => swing(BK, { kind: 'bat', len: BAT_LEN, look: k => [-1.45 - (k.pY + k.sY + k.cY), 0],       // eyes on the pitcher
+  extra(pose, f) { if (Math.abs(f - 5) < 0.45) pose.ball = f <= 5 ? add(contactPt(), [0, 0, (5 - f) * 160]) : add(contactPt(), scl([0.3, 0.35, 1], (f - 5) * 170)); } }, f);
+
+// The axe: a right-handed diagonal chop into the side of a tree, which ends with the blade stuck
+// in the cut. The axe swings in one tilted plane: AXE_DC is the handle's direction at contact,
+// AXE_EC the way the blade's edge faces then (into the tree: toward +z and a little down).
+const AXE_LEN = 80, AXE_DC = norm([1, -0.1, 0.05]), AXE_EC = norm(perp([0, -0.6, 1], AXE_DC)), AXE_N = cross(AXE_DC, AXE_EC);
+const axeD = deg => add(scl(AXE_DC, Math.cos(deg * DEG)), scl(AXE_EC, -Math.sin(deg * DEG)));   // the handle, swung back by deg in that plane
+const axeEdge = D => norm(perp(cross(AXE_N, D), D));
+const AF = (lift = 0) => ({ F: [10, 0, 24, -0.35, 0], R: [8, 0, -24, -0.1, lift] });
+const AK = [
+  { n: 'Address',   pY: -0.55, pz: 2,  py: 86, sY: -0.1, sX: -0.05, cY: -0.1, lean: -0.35, K: [54, 86, 16], D: axeD(0),   RO: 44, RP: [0, -1, 0],      LP: [0, -1, 0.2], ...AF(0.2) },
+  { n: 'Take-away', pY: -0.3,  pz: 0,  py: 87, sY: 0,    sX: 0,     cY: 0,    lean: -0.22, K: [28, 106, -20], D: axeD(60),  RO: 36, RP: [0, -1, -0.2],   LP: [0, -1, 0.2], ...AF() },
+  { n: 'Raise',     pY: -0.05, pz: -2, py: 88, sY: 0.1,  sX: 0.05,  cY: 0.1,  lean: -0.12, K: [18, 130, -28], D: axeD(115), RO: 30, RP: [0.3, -1, -0.4], LP: [0, -1, 0.2], ...AF() },
+  { n: 'Top',       pY: 0.1,   pz: -3, py: 89, sY: 0.18, sX: 0.08,  cY: 0.18, lean: -0.06, K: [8, 150, -26], D: axeD(165), RO: 30, RP: [0, -0.6, -1],   LP: [0, -1, 0.2], ...AF() },
+  { n: 'Drop',      pY: 0,     pz: -2, py: 88, sY: 0.12, sX: 0.05,  cY: 0.12, lean: -0.1,  K: [12, 154, -26], D: axeD(150), RO: 24, RP: [0, -0.8, -0.6], LP: [0, -1, 0.2], ...AF() },
+  { n: 'Mid-swing', pY: -0.25, pz: 0,  py: 87, sY: 0.02, sX: 0,     cY: 0,    lean: -0.2,  K: [38, 144, -18], D: axeD(118), RO: 16, RP: [0, -1, -0.3],   LP: [0, -1, 0.2], ...AF() },
+  { n: 'Release',   pY: -0.45, pz: 1,  py: 86, sY: -0.05, sX: -0.03, cY: -0.05, lean: -0.28, K: [47, 104, 0], D: axeD(70), RO: 10, RP: [0, -1, 0],      LP: [0, -1, 0.2], ...AF(0.1) },
+  { n: 'Pre-contact', pY: -0.55, pz: 2, py: 86, sY: -0.1, sX: -0.05, cY: -0.1, lean: -0.33, K: [52, 92, 10], D: axeD(28), RO: 6, RP: [0, -1, 0],      LP: [0, -1, 0.2], ...AF(0.2) },
+  { n: 'Contact',   pY: -0.55, pz: 2,  py: 86, sY: -0.1, sX: -0.05, cY: -0.1, lean: -0.35, K: [54, 86, 16], D: axeD(0),   RO: 5,  RP: [0, -1, 0],      LP: [0, -1, 0.2], ...AF(0.2) },
+];
+// the tree goes where the blade lands: its edge 5 cm into the bark
+const TREES = {};
+function tree() {                                   // (one for each size of chopper)
+  if (TREES[CH.id]) return TREES[CH.id];
+  const k = AK[AK.length - 1], c = add(scl(k.K, CH.sS), scl(norm(k.D), (AXE_LEN - 4) * CH.sT)), S = add(c, scl(AXE_EC, 5));
+  const n = norm([AXE_EC[0], 0, AXE_EC[2]]), r = 17;
+  return TREES[CH.id] = { r, notch: S, n, c: [S[0] + n[0] * r, 0, S[2] + n[2] * r] };
+}
+const axe = f => swing(AK, { kind: 'axe', len: AXE_LEN,
+  look: k => [Math.atan2(-(tree().notch[2] - k.pz), tree().notch[0] - 5) - (k.pY + k.sY + k.cY), -0.35],   // eyes on the cut
+  extra(pose) { pose.tree = tree(); } }, f);
+
+// Hoeing a garden bed: raise the hoe, chop the blade into the soil, drag it back toward the feet,
+// recover; then again. Facing +x, left foot forward. The left hand holds the top of the handle (K);
+// the right hand sits RO down it. D is set by the handle's angle below level (negative: raised).
+const HOE_LEN = 125, hoeD = deg => [Math.cos(deg * DEG), -Math.sin(deg * DEG), 0];
+const hoeBlade = D => { const E = norm(cross(D, [0, 0, 1])); return norm(add(scl(E, 0.94), scl(D, -0.34))); };   // the blade, angled back toward the gardener
+const HF = { F: [14, 0, 13, 0.05, 0], R: [-6, 0, -14, -0.15, 0] }, HP = { RP: [0, -1, -0.5], LP: [0, -1, 0.5] };
+const HK = [
+  { n: 'Ready',   pY: -0.1, pz: 0, py: 92, sY: 0,    sX: 0, cY: 0.05, lean: -0.3,  K: [26, 96, -2], D: hoeD(46), RO: 26, ...HF, ...HP },
+  { n: 'Lift',    pY: -0.1, pz: 0, py: 93, sY: 0,    sX: 0, cY: 0.05, lean: -0.2,  K: [12, 102, -2], D: hoeD(15), RO: 32, ...HF, ...HP },
+  { n: 'Raise',   pY: -0.1, pz: 0, py: 94, sY: 0.02, sX: 0, cY: 0.05, lean: -0.1,  K: [24, 110, -2], D: hoeD(-20), RO: 29, ...HF, ...HP },
+  { n: 'Top',     pY: -0.1, pz: 0, py: 94, sY: 0.02, sX: 0, cY: 0.05, lean: -0.05, K: [18, 108, -2], D: hoeD(-45), RO: 41, ...HF, ...HP },
+  { n: 'Strike',  pY: -0.1, pz: 1, py: 92, sY: 0,    sX: 0, cY: 0.05, lean: -0.3,  K: [18, 102, -2], D: hoeD(7), RO: 35, ...HF, ...HP },
+  { n: 'Bite',    pY: -0.1, pz: 2, py: 90, sY: 0,    sX: 0, cY: 0.05, lean: -0.42, K: [44, 102, -2], D: hoeD(56), RO: 26, ...HF, ...HP },
+  { n: 'Pull',    pY: -0.1, pz: 0, py: 91, sY: 0,    sX: 0, cY: 0.05, lean: -0.32, K: [4, 92, -2], D: hoeD(46), RO: 26, ...HF, ...HP },
+  { n: 'Pull in', pY: -0.1, pz: -2, py: 92, sY: 0,   sX: 0, cY: 0.05, lean: -0.25, K: [-2, 106, -2], D: hoeD(56), RO: 26, ...HF, ...HP },
+  { n: 'Recover', pY: -0.1, pz: -1, py: 93, sY: 0,   sX: 0, cY: 0.05, lean: -0.25, K: [8, 98, -2], D: hoeD(30), RO: 26, ...HF, ...HP },
+];
+const hoeEdge = (K, D, L) => add(add(K, scl(D, L)), scl(hoeBlade(D), 13 * L / HOE_LEN));
+const hoe = f => swing(HK, { kind: 'hoe', len: HOE_LEN,
+  look: k => [-(k.pY + k.sY + k.cY), -0.45],                                                  // eyes on the blade
+  extra(pose, f) {
+    const { K, D, len } = pose.tool, e = hoeEdge(K, D, len);
+    pose.bed = true;
+    if (f > 5 && f < 8.6) pose.clod = { p: [e[0] - 6, 1.5, e[2]], r: 2.5 + 3 * Math.min(1, (f - 5) / 2) };   // the soil it drags back
+  } }, f);
+
+const ANIMS = [
+  { id: 'idle', name: 'Idle', note: 'breathing', yaw: 0.6, pitch: 0.12, period: 3, at: t => [idle(t), null] },
+  { id: 'walk', name: 'Walk', note: 'one stride', yaw: 0.5, pitch: 0.12, period: 1.1, at: t => [walk(t), null] },
+  { id: 'run', name: 'Run', note: 'one stride', yaw: 0.5, pitch: 0.12, period: 0.7, at: t => [run(t), null] },
+  // keyed: how long each key pose takes to reach the next (the last one holds, then eases back to the first)
+  { id: 'bat', name: 'Bat swing', note: 'key poses', yaw: 2.1, pitch: 0.2, dur: [0.7, 0.45, 0.35, 0.14, 0.08, 0.07, 0.12, 0.16, 1.2],
+    view: { center: [0, 0, 0], span: 150, spanBig: 230, tall: 225 }, at(t) { return bat(keyAt(this, t)); } },
+  { id: 'axe', name: 'Axe chop', note: 'ends in the tree', yaw: 2.8, pitch: 0.2, dur: [0.6, 0.35, 0.3, 0.3, 0.1, 0.07, 0.06, 0.05, 1.4],
+    view: { center: [60, 0, 10], span: 190, spanBig: 260, tall: 225 }, at(t) { return axe(keyAt(this, t)); } },
+];
+ANIMS.push({ id: 'hoe', name: 'Hoeing', note: 'breaking ground', yaw: 0.55, pitch: 0.25, dur: [0.22, 0.2, 0.18, 0.12, 0.08, 0.14, 0.22, 0.2, 0.22], hold: 0,
+  view: { center: [60, 0, 0], span: 200, spanBig: 260, tall: 235 }, at(t) { return hoe(keyAt(this, t)); } });
+for (const a of ANIMS) if (a.dur) a.period = a.dur.reduce((x, y) => x + y);
+function keyAt(a, t) {
+  let x = t * a.period; const last = a.dur.length - 1;
+  for (let i = 0; i <= last; i++) { if (x < a.dur[i]) { const hold = a.hold ?? a.dur[i] - 0.6; return i === last ? last + Math.max(0, (x - hold) / (a.dur[i] - hold)) : i + x / a.dur[i]; } x -= a.dur[i]; }
+  return 0;
+}
+const keyTime = (a, i) => a.dur.slice(0, i).reduce((x, y) => x + y, 0) / a.period;     // the time of key pose i
+const FRAMES = 9;                                   // frames per row on the sheet
+const frameT = (a, i) => a.dur ? keyTime(a, i) : i / FRAMES;
+const keyNames = a => ({ bat: BK, axe: AK, hoe: HK })[a.id]?.map(k => k.n) || null;
+
+// ---------- drawing ----------
+const C = { near: '#f4ecfa', far: '#7d6a96', out: '#120a16', rose: '#ff8fa3', woodN: '#e8b277', woodF: '#8f5f33', ground: '#2e1f36' };
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
+function camera(yaw, pitch, k, center, sx, sy) {
+  const cy = Math.cos(yaw), sy_ = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  return { k, P(p) { const q = sub(p, center), x1 = q[0] * cy - q[2] * sy_, z1 = q[0] * sy_ + q[2] * cy; return [sx + x1 * k, sy - (q[1] * cp - z1 * sp) * k, q[1] * sp + z1 * cp]; } };
+}
+function hull(pts) {
+  const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const q of p) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of p.reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+function capPath(g, a, b, r0, r1) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy);
+  if (d <= Math.abs(r0 - r1) + 0.01) { const [c, r] = r0 > r1 ? [a, r0] : [b, r1]; g.arc(c[0], c[1], r, 0, TAU); return; }
+  const th = Math.atan2(dy, dx), ph = Math.acos((r0 - r1) / d);
+  g.arc(a[0], a[1], r0, th + ph, th - ph + TAU); g.arc(b[0], b[1], r1, th - ph, th + ph); g.closePath();
+}
+const tipOf = (w, b) => add(w.p, M.v(w.R, b.tip));
+// every body part as a flat shape with a depth; painted far to near
+function parts(W, pose, cam) {
+  const L = [], dc = cam.P(W.pelvis.p)[2];
+  for (const b of BONES) {
+    const w = W[b.name];
+    for (const pr of b.prim) {
+      const col = PAL[pr.cg];
+      if (pr.k === 'cap') { const a = cam.P(w.p), t = cam.P(tipOf(w, b)); L.push({ k: 'cap', a, b: t, r0: pr.r0 * cam.k, r1: pr.r1 * cam.k, d: (a[2] + t[2]) / 2, col }); }
+      else if (pr.k === 'ball') { const a = cam.P(w.p); L.push({ k: 'ball', a, r: pr.r * cam.k, d: a[2], col }); }
+      else { const pts = pr.pts.map(q => cam.P(add(w.p, M.v(w.R, q)))); L.push({ k: 'hull', pts: hull(pts), r: pr.r * cam.k, d: pts.reduce((s, q) => s + q[2], 0) / pts.length, face: pr.face ? w : null, col }); }
+    }
+  }
+  if (pose && pose.tool && pose.tool.kind === 'axe') axeParts(L, pose.tool, cam);
+  if (pose && pose.tree) treeParts(L, pose.tree, cam);
+  if (pose && pose.tool && pose.tool.kind === 'hoe') hoeParts(L, pose.tool, cam);
+  if (pose && pose.bed) bedParts(L, cam);
+  if (pose && pose.clod) { const a = cam.P(scl(pose.clod.p, 1)); L.push({ k: 'ball', a, r: pose.clod.r * cam.k, d: a[2], col: SOIL }); }
+  if (pose && pose.tool && pose.tool.kind === 'bat') {
+    const { K, D, len: BL } = pose.tool, rad = u => u < 0.3 ? 1.35 : 1.35 + 1.9 * ease(Math.min(1, (u - 0.3) / 0.55));
+    const U = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1];
+    for (let i = 0; i < U.length - 1; i++) {
+      const a = cam.P(add(K, scl(D, U[i] * BL))), b = cam.P(add(K, scl(D, U[i + 1] * BL)));
+      L.push({ k: 'cap', a, b, r0: rad(U[i]) * cam.k, r1: rad(U[i + 1]) * cam.k, d: (a[2] + b[2]) / 2, wood: 1 });
+    }
+    const kn = cam.P(K); L.push({ k: 'ball', a: kn, r: 2.2 * cam.k, d: kn[2] - 0.5, wood: 1 });
+  }
+  if (pose && pose.ball) { const a = cam.P(pose.ball); L.push({ k: 'ball', a, r: 3.7 * cam.k, d: a[2], white: 1 }); }
+  for (const it of L) it.t = (clamp((it.d - dc) / 16, -1, 1) + 1) / 2;
+  return L.sort((a, b) => a.d - b.d);
+}
+const STEEL = ['#565c69', '#dde1ea'], HAFT = ['#8f6a3c', '#ecc98f'], BARK = ['#5a3d26', '#9c744a'];
+function axeParts(L, { K, D, len: AL }, cam) {
+  const hs = AL / AXE_LEN;                                       // (a smaller axe for a smaller chopper)
+  const U = [0, 0.3, 0.6, 0.85, 1];
+  for (let i = 0; i < U.length - 1; i++) {
+    const a = cam.P(add(K, scl(D, U[i] * AL))), b = cam.P(add(K, scl(D, U[i + 1] * AL)));
+    L.push({ k: 'cap', a, b, r0: (1.5 + 0.3 * U[i]) * cam.k, r1: (1.5 + 0.3 * U[i + 1]) * cam.k, d: (a[2] + b[2]) / 2, col: HAFT });
+  }
+  const kn = cam.P(K); L.push({ k: 'ball', a: kn, r: 2.0 * cam.k, d: kn[2] - 0.5, col: HAFT });
+  const E = axeEdge(D), F = cross(D, E), c = add(K, scl(D, AL - 4 * hs));
+  const pts = [[-4, -3.5, 1.6], [4, -3.5, 1.6], [-3, 2, 1.2], [3, 2, 1.2], [-6.5, 10, 0.35], [6.5, 10, 0.35]].flatMap(([d, e, f]) => [[d, e, f], [d, e, -f]])
+    .map(([d, e, f]) => cam.P(add(c, scl(add(scl(D, d), add(scl(E, e), scl(F, f))), hs))));
+  L.push({ k: 'hull', pts: hull(pts), r: 0.6 * cam.k, d: pts.reduce((x, q) => x + q[2], 0) / pts.length + 0.3, col: STEEL });
+}
+const SOIL = ['#3a2414', '#7a5232'];
+function hoeParts(L, { K, D, len: HL }, cam) {
+  const hs = HL / HOE_LEN, U = [0, 0.25, 0.5, 0.75, 1];
+  for (let i = 0; i < U.length - 1; i++) {
+    const a = cam.P(add(K, scl(D, U[i] * HL))), b = cam.P(add(K, scl(D, U[i + 1] * HL)));
+    L.push({ k: 'cap', a, b, r0: 1.5 * cam.k, r1: 1.4 * cam.k, d: (a[2] + b[2]) / 2, col: HAFT });
+  }
+  const E = hoeBlade(D), Z = norm(cross(E, D)), c = add(K, scl(D, HL));
+  const at = (e, z, t) => cam.P(add(c, scl(add(scl(E, e), add(scl(Z, z), scl(D, t))), hs)));
+  const neck = [at(0, -1, 0), at(3.5, -1, 0), at(0, 1, 0), at(3.5, 1, 0)];
+  L.push({ k: 'hull', pts: hull(neck), r: 0.8 * cam.k, d: neck.reduce((x, q) => x + q[2], 0) / 4, col: STEEL });
+  const plate = [at(3, -7.5, -0.3), at(3, 7.5, -0.3), at(13, -8, -0.3), at(13, 8, -0.3), at(3, -7.5, 0.3), at(3, 7.5, 0.3), at(13, -8, 0.3), at(13, 8, 0.3)];
+  L.push({ k: 'hull', pts: hull(plate), r: 0.4 * cam.k, d: plate.reduce((x, q) => x + q[2], 0) / 8 + 0.1, col: STEEL });
+}
+// the tilled bed, flat on the ground (painted first), with its furrows
+function bedParts(L, cam) {
+  const s = CH.sS, P = (x, z) => cam.P([x * s, 0, z * s]);
+  L.push({ k: 'hull', pts: hull([P(45, -30), P(165, -30), P(45, 30), P(165, 30)]), r: 3 * cam.k, d: -1e9, col: ['#3a2414', '#3a2414'] });
+  for (const z of [-20, -7, 7, 20]) L.push({ k: 'cap', a: P(52, z), b: P(158, z), r0: 1.6 * cam.k, r1: 1.6 * cam.k, d: -1e9 + 1, col: ['#5a3a20', '#5a3a20'] });
+  for (const [x, z, r] of [[70, -14, 2.2], [128, 12, 2.6], [150, -24, 2], [96, 24, 1.8], [140, -4, 1.6]]) {
+    const a = P(x, z); L.push({ k: 'ball', a, r: r * s * cam.k, d: -1e9 + 2, col: SOIL });
+  }
+}
+function treeParts(L, T, cam) {
+  const d0 = cam.P([T.c[0], T.notch[1], T.c[2]])[2];            // the whole trunk sorts as one thing, at the cut's height
+  L.push({ k: 'cap', a: cam.P([T.c[0], T.r * 0.4, T.c[2]]), b: cam.P([T.c[0], 600, T.c[2]]), r0: T.r * 1.12 * cam.k, r1: T.r * 0.9 * cam.k, d: d0, col: BARK });
+  const S = T.notch, o = scl(T.n, -1), tg = cross([0, 1, 0], o);   // o: out of the bark, toward the chopper
+  if (cam.P(add(S, o))[2] < cam.P(S)[2]) return;                 // the cut faces away from us
+  const at = (u, v, w) => cam.P(add(S, add(scl(tg, u), add([0, v, 0], scl(o, w)))));   // w: out from the blade's depth (the bark is at w = 5)
+  L.push({ k: 'hull', pts: hull([at(-9, 8, 4), at(9, 8, 4), at(-8, -1, 4), at(8, -1, 4)]), r: 0.4 * cam.k, d: d0 + 0.01, col: ['#2a160c', '#3a2214'] });   // the V of the cut
+  L.push({ k: 'hull', pts: hull([at(-8, -1, 4), at(8, -1, 4), at(-7, -3.5, 4.5), at(7, -3.5, 4.5)]), r: 0.4 * cam.k, d: d0 + 0.02, col: ['#b08c5c', '#f0d29c'] });   // pale fresh wood
+}
+function paint(g, L, cam, o) {
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  for (const it of L) {
+    const col = it.white ? '#ffffff' : it.col ? mix(it.col[0], it.col[1], it.t) : it.wood ? mix(C.woodF, C.woodN, it.t) : mix(C.far, C.near, it.t);
+    g.beginPath();
+    if (it.k === 'cap') capPath(g, it.a, it.b, it.r0, it.r1);
+    else if (it.k === 'ball') g.arc(it.a[0], it.a[1], it.r, 0, TAU);
+    else { it.pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); }
+    if (it.k === 'hull') { g.strokeStyle = C.out; g.lineWidth = 2 * (it.r + o); g.stroke(); g.fillStyle = g.strokeStyle = col; g.lineWidth = 2 * it.r; g.fill(); g.stroke(); }
+    else { g.strokeStyle = C.out; g.lineWidth = 2 * o; g.stroke(); g.fillStyle = col; g.fill(); }
+    if (it.white) { g.strokeStyle = '#d0263e'; g.lineWidth = Math.max(0.6, it.r * 0.18); g.beginPath(); g.arc(it.a[0] - it.r * 0.9, it.a[1], it.r * 0.7, -0.9, 0.9); g.stroke(); g.beginPath(); g.arc(it.a[0] + it.r * 0.9, it.a[1], it.r * 0.7, Math.PI - 0.9, Math.PI + 0.9); g.stroke(); }
+    if (it.face) face(g, it.face, cam, col, o);
+  }
+}
+function face(g, w, cam, col, o) {
+  const at = q => cam.P(add(w.p, M.v(w.R, scl(q, HEAD_S)))), c = at([0.5, 10, 0]);
+  const nose = at([11.6, 8.5, 0]);
+  if (nose[2] > c[2] - 3) { g.beginPath(); g.arc(nose[0], nose[1], 1.6 * HEAD_S * cam.k, 0, TAU); g.strokeStyle = C.out; g.lineWidth = 2 * o; g.stroke(); g.fillStyle = col; g.fill(); }
+  for (const z of [3.6, -3.6]) {
+    const e = at([10, 11.5, z]);
+    if (e[2] > c[2]) { g.beginPath(); g.arc(e[0], e[1], Math.max(0.9, 1.0 * HEAD_S * cam.k), 0, TAU); g.fillStyle = C.out; g.fill(); }
+  }
+}
+function joints(g, W, cam) {
+  const k = cam.k;
+  g.lineCap = 'round';
+  g.strokeStyle = C.rose; g.lineWidth = Math.max(1, 0.35 * k);
+  for (const b of BONES) { const a = cam.P(W[b.name].p), t = cam.P(tipOf(W[b.name], b)); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(t[0], t[1]); g.stroke(); }
+  for (const b of BONES) {
+    const small = /\.f\d/.test(b.name), r = Math.max(small ? 1 : 1.8, (small ? 0.45 : 1.5) * k);
+    const a = cam.P(W[b.name].p);
+    g.beginPath(); g.arc(a[0], a[1], r, 0, TAU); g.fillStyle = C.rose; g.fill(); g.lineWidth = Math.max(0.6, r * 0.4); g.strokeStyle = C.out; g.stroke();
+    if (!HAS_CHILD.has(b.name)) { const t = cam.P(tipOf(W[b.name], b)); g.beginPath(); g.arc(t[0], t[1], r * 0.8, 0, TAU); g.strokeStyle = C.rose; g.lineWidth = Math.max(0.8, r * 0.35); g.stroke(); }
+  }
+}
+function ground(g, cam, c, rad, grid) {
+  if (grid) {
+    g.strokeStyle = C.ground; g.lineWidth = 1;
+    for (let v = -100; v <= 100; v += 25) for (const [a, b] of [[[v, 0, -100], [v, 0, 100]], [[-100, 0, v], [100, 0, v]]]) {
+      const p = cam.P(add(c, a)), q = cam.P(add(c, b)); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke();
+    }
+  }
+  g.beginPath();
+  for (let i = 0; i <= 32; i++) { const a = i / 32 * TAU, p = cam.P(add(c, [Math.cos(a) * rad, 0, Math.sin(a) * rad * 0.8])); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }
+  g.fillStyle = 'rgba(0,0,0,0.38)'; g.fill();
+}
+// draw one figure into a canvas
+function render(cv, a, t, view) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const [W, pose] = a.at(t);
+  let cam, center;
+  if (view.focus && view.focus !== 'body') {
+    const hw = W[(view.focus === 'hand' ? 'R' : 'L') + '.hand'];
+    center = add(hw.p, M.v(hw.R, [0, -9, 0]));
+    cam = camera(view.yaw, view.pitch, Math.min(w, h) / 30, center, w / 2, h / 2);
+  } else {
+    const v = a.view || { center: [W.pelvis.p[0], 0, W.pelvis.p[2]], span: 110, spanBig: 110, tall: 200 };
+    center = a.view ? scl(v.center, CH.sS) : v.center;
+    const k = Math.min((h - (view.big ? 70 : 18)) / (view.big ? 200 : v.tall), w / (view.big ? v.spanBig : v.span));
+    cam = camera(view.yaw, view.pitch, k, center, w / 2, h - (view.big ? 40 : 12));
+    ground(g, cam, a.view ? [0, 0, 0] : center, a.view ? 38 : 26, view.big);
+  }
+  const o = Math.max(0.7, cam.k * 0.4);
+  g.globalAlpha = view.xray ? 0.32 : 1;
+  paint(g, parts(W, pose, cam), cam, o);
+  g.globalAlpha = 1;
+  if (view.joints) joints(g, W, cam);
+}
+
+// ---------- who's in the rig ----------
+// The Miller Motel family, with the dims and colours they have in the game (js/people.js).
+const FAMILY = {
+  Dad:     { colors: { shirt: '#3a6ea5', pants: '#4a4a52', skin: '#e0ac84', shoe: '#2b1d14' },
+             dims: { head: 19, body: 48, upperArm: 28, lowerArm: 26, armW: 13, hand: 11, thigh: 42, shin: 40, legW: 15, footW: 26, footH: 9 } },
+  Mom:     { colors: { shirt: '#b8435a', pants: '#3e5c76', skin: '#f1c3a0', shoe: '#5a2a2a' },
+             dims: { head: 18, body: 44, upperArm: 25, lowerArm: 24, armW: 11.5, torsoW: 0.52, waist: 0.85, hand: 10, thigh: 39, shin: 37, legW: 14, footW: 23, footH: 8 } },
+  Anthony: { colors: { shirt: '#4f8a3c', pants: '#2f3f6b', skin: '#d9a07a', shoe: '#e8e8e8' },
+             dims: { head: 18, body: 46, upperArm: 27, lowerArm: 25, armW: 13.5, torsoW: 0.56, waist: 0.76, hand: 10, thigh: 41, shin: 39, legW: 14, footW: 25, footH: 9 } },
+  Ava:     { colors: { shirt: '#9b59b6', pants: '#5b7fa3', skin: '#f3c9a8', shoe: '#d64a7a' },
+             dims: { head: 15, body: 33, upperArm: 19, lowerArm: 18, armW: 9, waist: 0.88, hand: 8, thigh: 28, shin: 27, legW: 11, footW: 18, footH: 7 } },
+  Adriana: { colors: { shirt: '#e6a23c', pants: '#3f7f6f', skin: '#e8b48f', shoe: '#3b6fd6' },
+             dims: { head: 15, body: 31, upperArm: 17, lowerArm: 17, armW: 9, waist: 0.9, hand: 8, thigh: 25, shin: 24, legW: 11, footW: 17, footH: 7 } },
+};
+const hexOf = rgb => '#' + rgb.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
+const tone = (h, to, t) => hexOf(hex(h).map((v, i) => v + (hex(to)[i] - v) * t));
+let PAL = {};
+function setCharacter(id) {
+  const fam = FAMILY[id], P = fam ? fromGame(fam.dims) : MANNEQUIN;
+  buildRig(P);
+  const hip = P.thigh + P.shin + 7.5 * P.fy + 3 * P.ty, sh = hip + 41 * P.ty;
+  CH = { id, sH: hip / 97.5, sS: sh / 138.5, sT: clamp(sh / 138.5, 0.72, 1.05) };
+  PAL = {};
+  for (const g of ['shirt', 'pants', 'skin', 'shoe']) PAL[g] = fam ? [tone(fam.colors[g], '#1a0f1f', 0.55), tone(fam.colors[g], '#ffffff', 0.12)] : [C.far, C.near];
+}
+
+// ---------- the page ----------
+const $ = id => document.getElementById(id);
+const st = Object.assign({ who: 'Dad', anim: 0, t: 0, playing: true, speed: 1, yaw: ANIMS[0].yaw, pitch: ANIMS[0].pitch, joints: true, xray: false, focus: 'body', sJ: false, sF: false, sel: null },
+                         window.claude?.hot?.data || {});
+setCharacter(FAMILY[st.who] ? st.who : 'Mannequin');
+$('who').innerHTML = ['Mannequin', ...Object.keys(FAMILY)].map(n => `<option>${n}</option>`).join('');
+$('who').addEventListener('change', e => { st.who = e.target.value; setCharacter(st.who); sync(); });
+const sheet = $('sheet'), cells = [];
+sheet.innerHTML = ANIMS.map((a, r) => `<div class="rowlab"><b>${a.name}</b><span>${a.note}</span></div>` +
+  Array.from({ length: FRAMES }, (_, i) => `<button class="cell" data-r="${r}" data-i="${i}" aria-label="${a.name}, frame ${i + 1}"><canvas></canvas><small>${keyNames(a) ? keyNames(a)[i] : i + 1}</small></button>`).join('')).join('');
+sheet.querySelectorAll('.cell').forEach(el => cells.push({ el, cv: el.querySelector('canvas'), r: +el.dataset.r, i: +el.dataset.i }));
+function drawSheet() {
+  for (const c of cells) {
+    const a = ANIMS[c.r];
+    render(c.cv, a, frameT(a, c.i), { yaw: st.sF ? st.yaw : a.yaw, pitch: st.sF ? st.pitch : a.pitch, joints: st.sJ });
+    c.el.classList.toggle('on', !!st.sel && st.sel[0] === c.r && st.sel[1] === c.i);
+  }
+}
+$('anims').innerHTML = ANIMS.map((a, i) => `<button data-a="${i}">${a.name}</button>`).join('');
+function chooseAnim(i, keepCam) {
+  st.anim = i; if (!keepCam) { st.yaw = ANIMS[i].yaw; st.pitch = ANIMS[i].pitch; }
+  sync();
+}
+function sync() {
+  document.querySelectorAll('#anims button').forEach(b => b.classList.toggle('on', +b.dataset.a === st.anim));
+  $('play').textContent = st.playing ? 'Pause' : 'Play';
+  $('yaw').value = st.yaw; $('pitch').value = st.pitch; $('time').value = st.t;
+  $('pJ').checked = st.joints; $('pX').checked = st.xray; $('sJ').checked = st.sJ; $('sF').checked = st.sF;
+  $('focus').value = st.focus; $('who').value = st.who; $('speed').value = String(st.speed);
+  drawSheet(); drawPreview();
+  window.claude?.hot?.snapshot?.(() => st);
+}
+const pv = $('pv');
+function drawPreview() { render(pv, ANIMS[st.anim], st.t, { yaw: st.yaw, pitch: st.pitch, joints: st.joints, xray: st.xray, focus: st.focus, big: true }); }
+
+$('anims').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.sel = null; chooseAnim(+b.dataset.a); } });
+sheet.addEventListener('click', e => {
+  const b = e.target.closest('.cell'); if (!b) return;
+  const r = +b.dataset.r, i = +b.dataset.i;
+  st.sel = [r, i]; st.playing = false; st.t = frameT(ANIMS[r], i);
+  chooseAnim(r, st.sF);
+});
+$('play').addEventListener('click', () => { st.playing = !st.playing; st.sel = null; sync(); });
+$('speed').addEventListener('change', e => { st.speed = +e.target.value; sync(); });
+$('focus').addEventListener('change', e => { st.focus = e.target.value; sync(); });
+$('time').addEventListener('input', e => { st.t = +e.target.value; st.playing = false; st.sel = null; sync(); });
+$('yaw').addEventListener('input', e => { st.yaw = +e.target.value; if (st.sF) drawSheet(); drawPreview(); });
+$('pitch').addEventListener('input', e => { st.pitch = +e.target.value; if (st.sF) drawSheet(); drawPreview(); });
+for (const [id, key] of [['pJ', 'joints'], ['pX', 'xray'], ['sJ', 'sJ'], ['sF', 'sF']]) $(id).addEventListener('change', e => { st[key] = e.target.checked; sync(); });
+let drag = null;
+pv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: st.yaw, pitch: st.pitch }; pv.setPointerCapture(e.pointerId); });
+pv.addEventListener('pointermove', e => {
+  if (!drag) return;
+  st.yaw = drag.yaw - (e.clientX - drag.x) * 0.01; st.yaw = ((st.yaw + Math.PI) % TAU + TAU) % TAU - Math.PI;
+  st.pitch = clamp(drag.pitch + (e.clientY - drag.y) * 0.006, -0.3, 1.2);
+  $('yaw').value = st.yaw; $('pitch').value = st.pitch; drawPreview(); if (st.sF) drawSheet();
+});
+pv.addEventListener('pointerup', () => { drag = null; window.claude?.hot?.snapshot?.(() => st); });
+
+// the joint table
+const JT = [
+  ['Pelvis', 'root: moves and turns freely'], ['Spine, chest', 'ball joints: bend, lean, twist'], ['Neck, head', 'ball joints'],
+  ['Collarbone', 'ball joint at the breastbone'], ['Shoulder', 'ball joint: swing, raise, twist'], ['Elbow', 'hinge, 0° to 150°, plus forearm twist'],
+  ['Wrist', 'two axes: ±69° bend, ±29° side'], ['Knuckles', 'base: hinge −9° to 100° with ±20° spread; middle and tip: hinge only'],
+  ['Thumb', 'base set across the palm, then hinges'], ['Hip', 'ball joint'], ['Knee', 'hinge, 0° to 150°'], ['Ankle', 'two axes: −52° to 29° bend, ±20° roll'], ['Toes', 'hinge, −34° to 57°'],
+];
+$('jt').innerHTML = JT.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+
+let last = performance.now();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tick(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (st.playing && !reduce) { st.t = (st.t + dt * st.speed / ANIMS[st.anim].period) % 1; $('time').value = st.t; drawPreview(); }
+  requestAnimationFrame(tick);
+}
+if (reduce) st.playing = false;
+const ro = new ResizeObserver(() => { drawSheet(); drawPreview(); });
+ro.observe(sheet); ro.observe(pv);
+sync();
+requestAnimationFrame(tick);
+window.__rig = { st, sync, ANIMS, solve, BONES, render, frameT, setCharacter };
+}
+</script>
+</body>
+</html>

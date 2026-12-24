@@ -1,0 +1,38 @@
+Room 6 door: Room 6. The door's open a crack. Something in there goes *thump... thump... thump*, steady as a clock.
+unlock it: It's not even locked. It's open a crack.
+read it: Room 6. Someone's stuck a little volleyball sticker under the number.
+Dad goes in: room6 110,356  door open=true, Skye: Oh, hey! Door's open, come on in. Mind the ball.
+spots: Quarter, Skye, Volleyball, Jersey, Medals, Poster, Window, Bed, Door
+  Quarter: A quarter on the dresser, next to a pile of hair ties.
+  Skye: A tall woman in a blue number 12 jersey, setting a volleyball to herself. Over and over. She never misses.
+  Volleyball: A spare volleyball, on the floor by the bed. It's signed.
+  Jersey: A volleyball jersey in a frame: MALONE, number 12, signed across the number. The little plaque says 'GOLD MEDAL MATCH'.
+  Medals: Two gold medals and a silver, hanging on blue ribbons. And a trophy: a little gold girl, spiking a ball.
+  Poster: A poster of Skye, mid-spike: 'SKY HIGH'. She hung up her own poster. In a motel.
+  Window: A window with the blinds half shut. Out there: the parking lot, and the blue glow of the ice machine.
+  Bed: A motel bed with a big blue duffel bag on it. Kneepads, ankle tape, and about forty protein bars.
+  Door: The door to the hall, propped open a crack.
+  talk: "Hi! Have you seen a dog?" / "A dog? Nope. But I've been in here doing wall sets for two hours, so I'm not the best lookout. Sorry!"
+  talk: "Who are you?" / "Skye Malone. Two gold medals, one bad knee, and a team bus with a busted axle. So: this motel. Glamorous, right?"
+  talk: "Why's your door open?" / "Fresh air. And so I can hear the ice machine. It's the most exciting thing on this floor."
+  talk: "What's the other volleyball for?" / "That's my spare. It goes to anybody who can keep a rally going with me. Most people can't. Want to try? Just grab it."
+  talk: "Any tips?" / "Soft hands, quick feet, and call the ball. LOUD. If you don't yell 'MINE!', it isn't yours."
+  talk: "Are you famous?" / "Eh. Famous enough that people ask me to sign volleyballs. Not famous enough that this motel has room service."
+Dad picks up the ball: Skye: You want the spare? Gotta earn it. Keep a rally going with me. Ready?  rally=true
+  Dad: Got it! Got it! ...*BONK* Didn't have it.  pose=set
+  Skye: Ooh. Rough. Sorry, the spare stays here till somebody keeps a rally going with me.  rally=false pose=null  has ball: false
+Ava goes in: room6
+Ava picks up the ball: Skye: You want the spare? Gotta earn it. Keep a rally going with me. Ready?
+  Ava, in the rally: Mine! / Got it! / MINE! / Easy!  touches flown
+  Skye: EIGHT! No drops! Kid, you've got the hands. Here, the spare's yours. With a serve like that, you could hit anything from across the room.
+  Ava: Got the volleyball.  has ball: true  taken: true
+ball gone from the floor: true
+talk again (Ava): Same as up close, champ. Eyes on the target, step, swing. Then yell something cool.
+Ava hits the poster: MINE! pose=spike flying=1
+  *THWACK!* Bullseye. Nothing happened, but that was a perfect serve.
+  ball back: pose=null  walked: false
+Ava hits Skye: Ha! Nice one! Now do it on purpose.
+give it back to Skye: Nah, that's yours now, champ. You earned it.
+Dad tries it: Me? Volleyball? I'd throw my back out. Ava's the volleyball star.  flying=0
+in the hall, at the window: MINE!  flying=1
+  *BONK!* Nailed it. Didn't do anything. Still counts.

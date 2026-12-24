@@ -1,0 +1,29 @@
+floor3 spots: Tina, Crystal, Dawn, Stage, Lou, BRICK TOWER machine, SPIKE! machine, RAINBOW DASH machine, Elevator, Bar, Bottles, Bar stools, Neon sign, Window
+stage: A little stage under the window, with a speaker at each end. Nobody's playing tonight.
+Tina: A dog? No, hon. We're waiting for a BAND. Lou says nobody's played that stage since 1986.
+Crystal: Sorry, no. But I heard Neon Thunder is staying in this motel. THE Neon Thunder.
+keyboard: Anthony: A little something I picked up by ear. | Rocker: Bro... that was BEAUTIFUL. Like a laser show for my ears. | Rocker: Whoa, wait. Bro. That needs a REAL stage. Meet me up at the Top Shelf: third floor, the lounge with the bar and the arcade games. There's a stage up there. Let's JAM! | Anthony: Sure! ...After we find our dog. Okay. Maybe ONE song. | invite=true | rocker in motel
+after leaving: rocker in floor3 | Room 9 rocker spot: false | floor3 rocker spot: true
+Tina now: It's HIM! It's really him! ...But he says he won't play without his keyboard player.
+Mom talks to the rocker: Waiting on my keyboard player, rad mom. Tall kid. Total natural. Send him up!
+Anthony by the arcade: cutscene=null
+walking over: cutscene=gig
+the gig: 1209 frames | Anthony on stage=true, playing=true | rocker rocking=true | dancing at once: 4 | gigDone=true
+  Rocker: Bro! You MADE it! The keyboard's all set up. Get up here!
+  Dawn: Wait... is HE in the band?!
+  Anthony: Okay. One song. Then back to finding Norman.
+  Rocker: One! Two! One, two, three, FOUR!
+  Tina: WOOOOOO!
+  Rocker: Hellooooo, TOP SHELF! We are NEON THUNDER!
+  Rocker: On keyboards: my bro, ANTHONY! Take it away!
+  Crystal: I LOVE THE KEYBOARD GUY!
+  Dawn: NEON THUNDER!! NEON THUNDER!!
+  Tina: This is the best night of my LIFE!
+  Rocker: THANK YOU, TOP SHELF! GOODNIGHT!!!
+  Tina: ENCORE! ENCORE!
+  Crystal: ENCORE! ENCORE!
+  Rocker: Bro... that was the best gig of my LIFE. Any time you want to jam, I'm right here.
+  Anthony: That was... actually really fun.
+after: Anthony on stage=false lift=0 pose=null | rocker rocking=false | Mom dancing=false
+Crystal after: That keyboard player! Is he signing autographs? Tell him I said hi!
+encore: cutscene=gig | frames: 1169

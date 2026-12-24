@@ -1,0 +1,44 @@
+shelf: Way up on the top shelf, pushed right to the back: a big brown bottle. LAX-O-MAX, EXTRA STRENGTH.
+Dad picks it up: It's way up on the top shelf, pushed to the back. I can't reach it. Something would have to knock it down.
+Ava picks it up: Too high to reach. But not too high to HIT.
+Dad tries the volleyball: Me? Volleyball? I'd throw my back out. Ava's the volleyball star.
+Ava serves at it: *THWACK!* ...*CLONK!* Ha! Down it comes. | fell=true | spots: on the floor
+pick it up: Got the laxative. | pockets: volleyball, laxative
+read it: 'LAX-O-MAX. EXTRA STRENGTH. FOR THE TOUGHEST JOBS.' There's a picture of a man looking very relieved.
+give it before the order: A laxative? Honey, nobody's ordered one of those. You hang on to it. | still has it: true
+give it after the order: Oh, sugar, you're a lifesaver! The penthouse wants a laxative, and we were clean out. Now I just need Chef's pot roast, and up it goes. | laxGiven=true | still has it: false
+  chef: The pot roast is NOT READY. Do not rush the pot roast!
+  maid, asked: Laxative, check. Pot roast, any minute. Then I wheel this cart up to the penthouse.
+Adriana hides: Theory: nobody ever looks under a tablecloth. | underCart=true | visible:  | cutscene: delivery
+the ride: 3002 frames, Adriana in kitchen > penthouse
+  Maid: Ooh, the roast's done! One pot roast... one laxative... and off to the penthouse.
+  Chef: Go! GO! And tell them there is also SOUP.
+  Maid: Room service! One pot roast, and one laxative. Extra strength.
+  Man in black: Leave it.
+  Maid: I'll just... leave the cart, then. You gentlemen enjoy your evening!
+  Short man in black: Pot roast! Finally. I'm starving.
+  Man in black: The pot roast is for me. The laxative is for the dog.
+  Short man in black: I still can't believe it. That dog ate our hard drive. The WHOLE hard drive. Right off the coffee table, like a cracker.
+  Man in black: Do you understand what is ON that drive? Do you?
+  Short man in black: ...Your vacation photos?
+  Man in black: GOVERNMENT SECRETS. Classified. Top secret. The kind of secrets that come in a folder stamped TOP SECRET. In RED.
+  Man in black: Codes. Plans. Names. Everything we came here to sell. And right now, all of it is inside a big, white, fluffy dog.
+  Short man in black: Okay, but technically it's not LOST. We know exactly where it is.
+  Man in black: If we don't hand that drive over by morning, it's our heads. Do you hear me? Our HEADS. On a PLATTER.
+  Short man in black: He wouldn't really...
+  Man in black: He would. He has a platter. I have SEEN the platter.
+  Short man in black: So we give the dog the laxative... and then we wait?
+  Man in black: We wait. And we watch. And when it comes out, YOU pick it up.
+  Short man in black: Why me?!
+  Man in black: Because you left it on the coffee table. Next to a Pomeranian.
+  Adriana: (Norman ate their hard drive?! Full of GOVERNMENT SECRETS?! ...Good boy, Norman.)
+after: cart in penthouse, loaded=true, maid in kitchen (roaming=false), elevator at foyer open=null
+  Adriana: room=penthouse underCart=true | penthouse spots: Dog crate, Man in black, Short man in black, Room service cart, Bathroom door, Coffee table, Dog bowl, Couch, TV, Window, Elevator
+look at the bathroom door: The bathroom door, with scratch marks down low. Somebody was shut in there before the crate came.
+look at the coffee table: A glass coffee table: a laptop that says NO DRIVE, a box of WOOFIES dog biscuits, and a cable plugged into nothing.
+try to come out: Not with those two right there. I'm staying under this cart.
+talk to the man: Shh. Not a sound.
+dance: Under a room service cart? There's no room to dance under here.
+kitchen spots now: Quarter, Chef, Maid, Soup, Stove, Fridge, Ticket rail, Shelf, Knives, Sink, Counter, Dumbwaiter, Door, Light, Light
+maid: Delivered! I left the cart up there and got out quick. Those two give me the creeps.
+chef: Gone. Up to the penthouse. No thank you, no compliments to the chef. ...They didn't even want the soup.

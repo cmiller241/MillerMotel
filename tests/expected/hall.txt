@@ -1,0 +1,10 @@
+start: Dad@street, Mom@foyer, Anthony@upstairs, Ava@back, Adriana@side
+Mom upstairs after 153: p3={"x":0,"z":630} screen=480,336 camZ=-70
+front-right: at 300,-150 frames=210 camZ=-824 screen y=345 entered hole? false
+front-left: at -300,-150 frames=138 camZ=-850 screen y=336 entered hole? false
+back middle: at 0,700 frames=218 camZ=-16 screen y=330 entered hole? false
+left front door: null at -340,-130
+click-walk to (700,360): p3=233,-195
+door poly ok: true
+back down: room=foyer at 838,350
+Anthony screen 240,336 camZ=-400

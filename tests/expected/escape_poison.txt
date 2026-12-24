@@ -1,0 +1,9 @@
+the shelf: A yellow box of RAT-B-GONE. There's a skull on it. A cartoon rat is lying on his back with X's for eyes.
+take it: Got the rat poison. | pockets: ratpoison
+read it: 'RAT-B-GONE. KEEP AWAY FROM CHILDREN, PETS, AND POT ROASTS.' ...Huh. That last one's oddly specific.
+on the roast, chef watching: Hands OFF my pot roast! NOBODY seasons it but ME! | spiked=null
+sprinkle it on: (A big sprinkle of RAT-B-GONE all over the pot roast. ...Enjoy your dinner, gentlemen.) | spiked=poison | pockets: 
+they eat: thugsDead=true | Man in black: Enough talking. Pot roast. | Short man in black: *munch munch munch* | Man in black: Hm. Tastes a little... ratty. | Man in black: ...I don't feel so good. | Short man in black: Me neither... | Mom: Whoa. ...They're not getting up. Okay. Now, where's that key?
+much later: men in penthouse, still down: true | snoring: no | cutscene=null
+come out: Okay. Coming out. | underCart=false
+the man: The big man in black, flat on the floor. He's not moving. At all.

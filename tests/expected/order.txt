@@ -1,0 +1,9 @@
+Dad>Adriana
+Dad>Ava>Adriana
+Dad>Anthony>Ava>Adriana
+Dad>Mom>Anthony>Ava>Adriana
+pick up Anthony again: Whoever's on top has to get down first. -> Dad>Mom>Anthony>Ava>Adriana
+adr hops: Dad>Mom>Anthony>Ava
+Anthony lifts Mom: Anthony>Mom
+Lift Dad? My back hurts just thinking about it.
+dad lifts loaded Anthony: Anthony needs to put everyone down first.

@@ -1,0 +1,11 @@
+start: Dad@street>Mom Mom@street>Anthony Anthony@street>Ava Ava@street>Adriana Adriana@street active=Dad
+Dad Go: Adriana's the lightest. She should be the one on top.
+Adriana Go (all stacked): I'm in! room=motel dad.x=1005
+ava top now? true viewY=0 camX=0
+Adriana out: Coming down! room=street carriedBy=Ava
+Mom missing: Almost! We need everybody. Mom too!
+stack moved away: It's way too far to jump! Everybody has to be stacked up under the window.
+talk: Um, hi. Have you seen a dog?
+talk: We're looking for our dog. A big white Pomeranian.
+drums: Ba-dum... clonk? at 560,350
+draw ok

@@ -1,0 +1,42 @@
+the bag: A plastic bag, tied off and puffed up with greenish gas. The label says 'KNOCKOUT GAS'.
+take it with Harold there: Ah, I'll hang on to that one, friend. That's for the, uh... the mice. Remember the mice?  Ava has: nothing
+Harold gone: spot there=false
+take it now: Got the bag of knockout gas.  Ava has: kogas
+read it: 'KNOCKOUT GAS. ONE DOSE. CLEARS IN 2 MINUTES. DO NOT SNIFF. SERIOUSLY. - H.'
+open it: If I open it here, I'm the one taking a nap.
+the vent: A big air vent down by the floor. It pulls the air in from down here and sends it all over the motel.
+use the vent: It's a vent. It pulls the air in from down here and sends it all over the motel.
+use the towel on it: I'm not stuffing a beach towel in the vent.
+use the gas on it: Into the vent you go... *fsssssssss*. Huh. That smells like... lavender... and...  Ava has: towel
+asleep: Dad, Anthony, Ava, Clerk, Security guard, Rocker, Painter, Harold, Skye, Chef, Maid, Lou, Man in black, Short man in black, Tina, Crystal, Dawn
+Ava (active) clicks: Zzz...  target=null
+Ava uses the towel: Zzz...
+what is the clerk: The clerk's out cold behind the desk. Snoring. Daintily.
+talk to the clerk: Zzzz...
+pick up the guard: Even asleep, he weighs more than the car.
+talk to Dad (asleep): Out cold. Snoring, too.
+walks past the desk: guard return, mom in foyer
+the key rack: Over the desk, quiet as a mouse... got them!
+  then: Got the ring of room keys.  Mom has: roomkeys
+  key rack now: Empty hooks. Somebody's taken every key.
+Harold: Harold's asleep in his robe, hands folded on his chest like he's practising for something. Something jingles in his pocket when he snores.
+the suitcase: A big old suitcase, shut tight with a little brass padlock.
+open it: It's locked. A little brass padlock. The key must be somewhere.
+Harold's pocket: Sorry, Harold... *rummage*... a little brass key!
+  then: Got the little brass key.
+again: Nothing else in his pockets. Well, a peppermint. I'll leave him the peppermint.
+unlock with the key: *Click.* The padlock pops open. Let's see what a preacher packs...  open=true
+  inside: Harold's suitcase, open. Folded shirts... and a pair of real handcuffs, two passports, photos tucked in the lid.
+take the Cellphone: Got Harold's cellphone.
+take the Passports: Got the passports.
+take the Photos: Got the surveillance photos.
+take the Handcuffs: Got the handcuffs.
+Mom has: roomkeys,casekey,haroldphone,passports,photos,handcuffs
+suitcase now: Harold's suitcase, open. Folded shirts. Very ordinary shirts.
+read the phone: The message says: "Once you find the targets, dispose of them." It's from a contact saved as 'BISHOP'.
+push the bed: Boing. His side is tucked in so tight it boinged back.
+room 4 spots left: Quarter, Harold, Bible, Suitcase, Crosses, Vanity, Ceiling fan, Bed, Picture, Door
+woke after ~304s; asleep: nobody
+  Harold: Mm? Goodness. I must have dozed off in the middle of Leviticus. Happens to the best of us.
+  Ava: ...Five more minutes. Wait. Where am I?  Dad: Wha...? How long was I out?
+  guard return, clerk desk

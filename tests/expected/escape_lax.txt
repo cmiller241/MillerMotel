@@ -1,0 +1,16 @@
+try to come out: Not with those two right there. I'm staying under this cart.
+the cart: The room service cart. I'm under it. On top: the pot roast under its dome, and the laxative.
+pour it in: (I reach up and pour the WHOLE bottle of LAX-O-MAX into the pot roast. *glug glug glug*) | spiked=laxative
+they eat: 616 frames | men in phbath, phbath | eaten=true | countdown: 1:00
+  Man in black: Enough talking. Pot roast.
+  Short man in black: *munch munch munch*
+  Man in black: Mmf. A little... chalky.
+  Short man in black: ...Uh oh.
+  Man in black: UH OH.
+  Short man in black: MOVE! ME FIRST!
+  Adriana: They're in the bathroom! I've only got about a minute to find the key and get Norman out of here!
+come out: Okay. Coming out. | underCart=false
+the couch: Under the cushions: white fur, a TV remote, half a dog biscuit, and... a little brass key!
+open the crate: *Click!* NORMAN! Come on, buddy. Let's get you out of here! | normanFree=true
+caught: Norman: WOOF! WOOF! WOOF! | Man in black: ...We will never speak of this. | Man in black: Wrong floor. | Adriana: Uh... room service? | Man in black: Back in the elevator. NOW. | Adriana: So close! ...Okay. Think. There's got to be another way to get those two out of the way.
+after: Adriana in foyer | key: false (under the cushion again: true) | normanFree=false | men in penthouse

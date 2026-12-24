@@ -1,0 +1,15 @@
+maid, awake: The night maid. She does room service, too. She's got a big ring of keys on her belt, and a black keycard with a gold P on it.
+pick her up: She'd probably carry ME, honestly. She's tough.
+P, no card: The Penthouse button won't light up. There's a little card slot beside it: PENTHOUSE KEYCARD REQUIRED. | room=kitchen
+maid, asleep: The maid's nodded off against the cart, with a little smile on her face. Her penthouse keycard is dangling off her belt.
+take it: Sorry, ma'am. Just borrowing it... *unclip*
+  then: Got the penthouse keycard. | pockets: phcard
+again: I've already got her keycard. The rest of those keys are her business.
+read it: PENTHOUSE - ROOM SERVICE. On the back, in pen: 'Knock FIRST. Trust me. - M.'
+the ride: 290 frames, Dad in penthouse > foyer | now in foyer, elevator at foyer open=foyer
+  Short man in black: Hey! Who let YOU up here?!
+  Man in black: Wrong floor.
+  Dad: Uh... room service?
+  Man in black: Back in the elevator. NOW.
+  Dad: Okay. Those two are DEFINITELY hiding something up there. And I'm pretty sure I heard whining behind that door...
+still has the card: true

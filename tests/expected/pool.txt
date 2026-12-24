@@ -1,0 +1,10 @@
+Ava in back; pool people: Lifeguard@back, Old woman@back, Kid@back
+kid started at 370, turned at frames 285:1030 571:370 857:1030 1143:370
+lane 370..1030, kid always in it: true
+kid: Marco!  lifeguard: null
+lifeguard answers after 43 frames: ...Polo.
+from the foyer: kid null, lifeguard null
+Lifeguard: spot true, Ava says: Hi! Have you seen a dog?
+Old woman: spot true, Ava says: Excuse me?
+Kid: spot true, Ava says: Hey, kid! Have you seen a dog?
+push the old woman: I'm not pushing a nice old lady into a pool!

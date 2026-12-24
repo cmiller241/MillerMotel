@@ -1,0 +1,17 @@
+before anyone goes upstairs: cutscene=false, man in penthouse
+3: Third floor. Ooh, it's a lounge! And are those ARCADE GAMES? (now in floor3)
+P: The Penthouse button won't light up. There's a little card slot beside it: PENTHOUSE KEYCARD REQUIRED. (still in foyer)
+buttons: P 3 2 1 B
+Ava upstairs: reachedUpstairs=true, cutscene=false (playing Ava, upstairs)
+switch to Mom in the lobby: cutscene doors, man in foyer at 1206, elevator open=foyer
+click to walk during the scene: mom walking=false, moved=false
+scene over after 1391 more frames
+  Man in black: You. Room service. Send up a laxative. The strongest you have. And a pot roast. To the penthouse suite.
+  Clerk: Right away, sir! At once! A laxative and a pot roast for the penthouse, the very finest, delivered personally! Thank you, sir! Merci!
+  Man in black: Uggh. Children.
+  Clerk: *Ahem.* Room service? Front desk. The penthouse suite requires a pot roast. And a laxative. Yes, a LAXATIVE. The strongest we have. Chop chop!
+  Clerk: *Click.*
+after: man in penthouse, elevator at penthouse, open=null, clerk on phone=false
+Mom thrown out 176 frames later | clerk said: And YOU! How long have you been lurking there? Eavesdropping on my guests! You're not even a guest! Security!
+banned=true
+Dad (a guest) in the lobby later: cutscene=false, guard post

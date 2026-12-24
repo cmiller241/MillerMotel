@@ -1,0 +1,43 @@
+the dryer: A dryer stuffed full of lint. It's more lint than dryer at this point.  uniform spot there=false
+open it: A solid wall of lint... and under it, somebody's repairman uniform!  uniform spot there=true
+pick it up: Got the repairman uniform.  Ava has: uniform
+Ava tries it on: I'd be swimming in it! Dad could wear it, though.
+she gives it to Dad: Dad has uniform
+Dad puts it on: Hm. Fits like a glove. Call me Gus.  outfit=uniform shirt=#6a7466 hat=cap
+what is Dad: It's Dad, in a repairman's uniform. The patch says GUS. He's really committing to it.
+try to hand it back while wearing it: I'm wearing it! I'd have to take it off first.
+the clerk sees him: FINALLY, the repairman! Do you know how long I've been waiting? Room 3. The guest painted his window shut, and now he says his room smells like something died in it. Here, catch!  guard help
+Dad: Got it! ...I mean, yes. Gus. Repairman. Room 3. On it.  has uniform,room3card, guard post
+walks past the desk: guard post, clerk says FINALLY, the repairman! Do you know how long I've been waiting? Room 3. The guest painted his window shut, and now he says his room smells like something died in it. Here, catch!
+talks to the clerk: "Hi. Have you seen a dog?" / "Dogs are not in your job description, Gus. Windows are. Room 3. Shoo."
+Room 3 door: A door with a brass 3 on it, and a keycard slot. There's paint on the handle.
+Mom tries her Room 9 keycard: *Bzzt.* Red light. Wrong room.
+Mom opens it: It's locked. There's a little keycard slot under the handle.
+Dad opens it: *Beep.* Green light. Room 3.  open=true
+goes in: room3 110,356, painter: Ah. The repairman. You have come to fix things. But tell me, Gus... who repairs the repairman?
+room 3 spots: Quarter, Painter, Canvas, Canvases, Self-portrait, Paint table, Bed, Window, Fruit bowl, Paw prints, Door
+  Painter: A man in a black turtleneck and a beret, staring into a black canvas. He hasn't blinked in a while.
+  Canvas: A big canvas on an easel, painted completely black. A little card on it says 'UNTITLED (EVERYTHING)'.
+  Canvases: Canvases leaning on the wall. An all-white one called 'SNOW, AT NIGHT, WITH NO SNOW'. One with a single dot. One of a chair, called 'NOT A CHAIR'.
+  Self-portrait: A self-portrait of the painter. He's left the face blank. The title is 'ME?'
+  Paint table: A palette, squashed tubes of paint and brushes in a jar of murky water. Nearly every tube is black. One says 'TITANIUM DESPAIR'.
+  talk: "...I'm actually here about a dog." / "Of course you are, Gus. We are all here about a dog. The dog is the thing we chase so we need not ask why we run."
+  talk: "The clerk said something needs fixing." / "The window. I painted it shut, to keep the world out. But now something in here smells, Gus. Like death. Like the end of all things. Open it. Let the smell go free."
+  talk: "" / "Repair what you can, Gus. The rest is art."
+  talk: "Hi. Have you seen a dog?" / "A dog. Have I seen a dog. Have any of us truly SEEN a dog? Or only the idea of a dog, wagging at us out of the void?"
+  talk: "He's a big white Pomeranian. Like a cloud with legs." / "White. Fluffy. Cloud. Dog. Labels. We paint labels on the canvas of the world so we never have to look at the canvas."
+give him the duck: A duck that does not swim, in a world with no water. It is me. Take it away, it hurts to look at.
+  Paw prints: Paw prints, in paint. Blue, then red, then yellow, all the way round the room and out the door. They're the right size. Our dog was here.
+  Fruit bowl: A bowl of fruit, grey and furry with mold. Some of it is moving. Oh, THAT'S the smell.
+  Window: The window. It's been painted shut, in black. Somebody's drawn a frame around the moon on the glass, with a marker.
+fruit, push: Careful! That is my still life. 'FRUIT, BECOMING'. I put it out in spring. It is nearly finished.
+window suggests Fix; open it: It won't budge. Somebody painted right over the gap. In black.
+Ava fixes it: It's stuck. Dad can fix it. He LOVES fixing stuff.  fixed=false
+Dad fixes it: Painted shut, huh? A little scraping... a little elbow grease... *hnngh*... THERE. Gus, you've still got it.  fixed=true
+  painter: Air. AIR! Gus... you have given me the night. The smell... it is leaving. Or I am leaving it. Either way.
+  painter: Please, take this. A pickle. It is the only thing I have ever painted that was not black. It frightens me. It should be with someone who fixes things.
+Dad: A painting of a pickle. ...Thanks! It's very... green.  has uniform,room3card,duck,picklepainting
+the painting: A little painting of a pickle, from the painter in Room 3. It's very green. It's the happiest thing in the building.
+window now: The window's open now. Cool night air is coming in. Somebody's drawn a frame around the moon on the glass. / fix again: It's fixed. It opens and everything.
+takes the uniform off: Back to being Dad.  outfit=null shirt=#3a6ea5
+back out: upstairs 340,650

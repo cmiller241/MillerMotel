@@ -1,0 +1,11 @@
+after Open: doorOpen=true dadX=740
+after Walk to door: room=foyer x=270
+after Walk to foyer front door: room=street x=740
+portrait click, modal=false
+after choosing card 3: active=Ava modal=false camX=1790
+Ava: room=foyer x=270
+at front door: y=334 scale=0.82
+front of room: y=390 scale=1.07
+door closed: open=false, Ava still in foyer, says: The door is closed.
+suggest: front door=Open bell=Push portrait=Read clerk=Talk to Mom=Talk to self=What is
+right-click portrait: The little brass plate just says 'FOUNDER'.

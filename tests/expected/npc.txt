@@ -1,0 +1,9 @@
+Mom: Hi! We're looking for our dog. Have you seen-
+Mom: He's a big white Pomeranian. Super fluffy, really friendly...
+Mom: Could we just take a quick look around?
+Mom: Hi there!
+Mom: Have you seen a dog around here?
+clerk spot 415,179  guard spot 635,173 69x153
+fern: Hi, fern. Seen a dog?
+clock: It's not much of a talker.
+verbs: ["Pull","Close","Pick up","Turn off","Use"]

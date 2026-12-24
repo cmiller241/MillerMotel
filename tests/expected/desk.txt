@@ -1,0 +1,4 @@
+bell: *Ding!* at 520,340 intrusion=0.0
+later: null
+try to walk behind desk -> 300,340
+walk past stairs: 1500,300 stair intrusion=0.0

@@ -1,0 +1,27 @@
+by the desk: guard post, clerk says null
+past the stairs after 85 frames: mom at foyer 747,360 | clerk: Excuse me! You need a reservation to go past the desk. Security!
+guard sets off after 61 more frames, roaming=true
+grabbed after 27 frames: mom at foyer 880,360 | guard: I caught you!
+trying to walk away while held: walking=false
+thrown out 61 frames later: mom at street 670,352, guard at street 750,346 | guard: And don't come back inside!
+banned=true, camera follows mom: true
+guard back inside after 242 frames: foyer, roaming=false
+front door open=false, locked=true
+mom tries the door: It's locked. There's a keycard reader next to it.
+with the keycard: Beep! The light went green, and the door swung open. open=true
+back inside after 1 frames | clerk: Security! They're back!
+thrown out again after 180 frames: mom at street 670,352
+upstairs: ava upstairs, adriana motel, guard post in foyer
+ava down the stairs: thrown out after 321 frames, at street 670,352 | clerk said: Security! They're back!
+anthony runs up the stairs: grabbed=false, ends in upstairs 480,336 after 161 frames, guard now: return
+guard back at his spot after 43 frames, roaming=false
+stack thrown out after 181 frames: Dad@street Mom@street Ava@street, view: Outside
+Anthony by the pool door, out of sight: guard post, clerk says null
+walks into view: clerk after 144 frames: Security! They're back!
+runs back out of sight: guard caught after 91 frames (he keeps after him), Anthony at foyer 1222,350
+chased past the stairs, takes the elevator up: guard return, Anthony upstairs
+Dad walks in with the keycard: after 1 frames, guard huff | clerk: YOU again! I distinctly told you-- wait. Is that...
+...67 frames later: guard post, Dad welcome=true | clerk: A KEYCARD! A thousand pardons, most honored guest! Welcome, welcome! Anything at all, you just ring that little bell!
+Dad strolls past the desk: guard post, Dad at foyer 860,350
+talking to the clerk: Hi! Have you seen a dog?
+without the keycard he is just a trespasser again: Security! They're back! (guard alert)

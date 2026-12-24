@@ -1,0 +1,38 @@
+turn starts after 35 frames at x=1437 y=336
+  u=0.26 facing=1
+  u=0.51 facing=1
+  u=0.77 facing=1
+turn took 79 frames
+turning=false room=side
+after turn: room=side x=555 y=366 camX=75
+back turn starts after 4 at x=540
+took 77
+back: turning=false room=street
+after turn back: room=street x=1437 y=338 camX=957
+to side starts after 1 at x=1437 camX=957
+  -> room=side x=555 y=366 camX=75 frames=79
+to back starts after 322 at x=1963 camX=1203
+  -> room=back x=381 y=357 camX=0 frames=127
+pool spot x=531 y=262 w=436 h=67 walkX=749
+poolLit=false
+poolLit=true me at 749,338
+  spot Quarter x=769 y=337 w=25 h=20
+  spot Keycard reader x=735 y=145 w=28 h=40
+  spot Beach towel x=560 y=304 w=75 h=61
+  spot Pool noodle x=914 y=261 w=129 h=105
+  spot Sunscreen x=458 y=286 w=42 h=34
+  spot Keycard x=364 y=299 w=21 h=17
+  spot Rubber duck x=1077 y=313 w=32 h=26
+  spot Lifeguard x=1128 y=117 w=62 h=172
+  spot Old woman x=368 y=222 w=137 h=81
+  spot Kid x=686 y=276 w=44 h=32
+  spot Side yard x=0 y=100 w=180 h=300
+  spot Pool x=531 y=262 w=436 h=67
+  spot Lounge chair x=394 y=224 w=110 h=54
+  spot Lounge chair x=394 y=254 w=110 h=54
+  spot Back door x=591 y=100 w=135 h=135
+  spot Mansion x=239 y=0 w=892 h=250
+back to side starts after 133 at x=230 camX=9
+  -> room=side x=1785 y=366 camX=1305 frames=120
+to street starts after 285 at x=540 camX=339
+  -> room=street x=1437 y=338 camX=957 frames=89

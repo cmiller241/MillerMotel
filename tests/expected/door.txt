@@ -1,0 +1,11 @@
+in: motel
+walk to closed door: The door is closed. at 850,352
+open: room9DoorOpen=true rocker: Careful out there, little dudette. That clerk prowls the halls for noise complaints.
+go through: room=upstairs p3={"x":-340,"z":-130} screen=189,336
+hall door desc: Room 9's door is open. Loud guitar is pouring out. suggest=Go
+walked in hall: 184,200
+back in: room=motel at 850,356
+closed: false
+hall, closed door: The door is closed.
+open from hall and go: room=motel
+draw ok

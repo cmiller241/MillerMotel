@@ -1,0 +1,41 @@
+Room 4 door: A door with a brass 4 on it, and an old faded sticker. There's a keycard slot under the handle.
+open it: It's locked. There's a keycard slot under the handle.
+with the Room 9 keycard: *Bzzt.* Red light. Wrong room.
+with the pool keycard: *Beep.* Green light. The palm tree sticker worked.  open=true
+read it: Room 4. There's an old faded sticker on it: 'HONK IF YOU LOVE JESUS'.
+goes in: room4 850,356, Harold: Oh! Hello there. Did Gloria give you her key? She loses that thing more often than her sunglasses. Come in, come in.
+spots: Quarter, Harold, Bible, Passports, Handcuffs, Suitcase, Photos, Cellphone, Bag of knockout gas, Crosses, Vanity, Ceiling fan, Bed, Picture, Door
+  Quarter: A quarter on the floor by the nightstand. It must have rolled off.
+  Harold: A kindly older man in a long black preacher's robe and a white collar. He has the face of someone who's done a lot of funerals and a lot of weddings. Something jingles in his pocket.
+  Bible: A well-worn Bible, open on the dresser, with a red ribbon. The pages are soft from turning.
+  Passports: Two passports. One has Harold's picture in it, the other his wife's... but the names say WALTER and BERNICE HUXLEY.
+  Handcuffs: Handcuffs, in the suitcase. Real ones, not the fuzzy kind.
+  Suitcase: A big old suitcase, shut tight with a little brass padlock.
+  Photos: Photos tucked in the suitcase lid: two men, taken from a long way off. One with a big mustache, one in a bowling shirt. Somebody's circled their faces in red marker.
+  Cellphone: Harold's cellphone, face up on the nightstand. There's a new message on the screen.
+  Bag of knockout gas: A plastic bag, tied off and puffed up with greenish gas. The label says 'KNOCKOUT GAS'.
+  Crosses: Three wooden crosses on the wall over the dresser. He must have brought them. The motel doesn't seem the type.
+  Vanity: Gloria's vanity. A mirror ringed with bulbs, three hand mirrors, a magnifying mirror, and more tanning oils and bronzers than a department store.
+  Ceiling fan: A ceiling fan, turning slowly. It wobbles a little on every turn.
+  Bed: A motel bed with a quilt on it. One side is tucked in tight as a drum. The other side has a sun hat and a silk robe on it.
+  Picture: A little painting of a white country church, in a field.
+  Door: The door's open. The upstairs hall is right outside.
+  talk: "Hi. Have you seen a dog?" / "A dog? No, friend, I'm sorry. But I'll keep an eye out, and I'll pray you find him. Lost things have a way of being found."
+  talk: "Are you a preacher?" / "Thirty-one years. A little church with a big potluck. The coffee is terrible and the people are wonderful."
+  talk: "Your wife's down at the pool." / "Moonbathing, I expect. Gloria's been chasing a tan since Eisenhower. I love that woman. I just wish she'd give her heart half the attention she gives her complexion. ...Don't tell her I said so."
+  talk: "That's a lot of lotion." / "Forty-one bottles. I counted. Now, I'm not judging. Lord knows I've got my own vices. Mine just don't come in coconut."
+  talk: "What brings you to the motel?" / "Oh, a... conference. Ministry business. Very boring. You wouldn't be interested. Truly."
+  talk: "Does she ever get the tan she wants?" / "Never. Every year she says this is the year. I tell her she's beautiful just as God made her. She says God made her pale, and she'd like a second opinion."
+  talk: "" / "God bless you, friend. And mind the stairs on your way out."
+open the suitcase: Oh, that stays shut, friend. Just old sermon notes in there. Very dull. Terribly dull.  open=false
+...even with the key: Oh, that stays shut, friend. Just old sermon notes in there. Very dull. Terribly dull.  open=false
+open: Harold's suitcase, open. Folded shirts... and a pair of real handcuffs, two passports, photos tucked in the lid.
+Read Bible: It's open to John 3:16: "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life." / Harold: That's the whole of it, right there. Good news for everybody. Even me. ...Especially me, some days.
+Read Passports: Walter Huxley. Bernice Huxley. Same faces. Different names. Huh. / Harold: Ah. Those are... for mission trips. Sometimes missionaries take new names. It's a... spiritual thing.
+Read Cellphone: The message says: "Once you find the targets, dispose of them." / Harold: That's, uh... pest control! For the church basement. We've got mice. Big ones. ...Two of them.
+Pick up Photos:  / Harold: Oh, those? Just a couple of fellas from my congregation. I like to keep an eye on my flock.
+Use Suitcase: It's already open. / Harold: null
+Pick up Bible:  / Harold: I'd like to keep that one close, friend. It's been with me a long time. There's another in the nightstand, though. There always is.
+Read Vanity: 'DEEP BRONZE'. 'DEEPER BRONZE'. 'TROPICAL MAHOGANY'. 'BASICALLY A SADDLE'. / Harold: null
+give the spray tan: Oh, don't let Gloria see that. She'd have us both orange by breakfast.
+back out: upstairs -340,260

@@ -1,0 +1,5 @@
+from 640,352: end 236,305 camX=16 deskLeft=274 frames-in-desk=0 says: The little brass plate just says 'FOUNDER'.
+from 900,380: end 236,305 camX=16 deskLeft=274 frames-in-desk=0 says: The little brass plate just says 'FOUNDER'.
+from 560,360: end 236,305 camX=16 deskLeft=274 frames-in-desk=0 says: The little brass plate just says 'FOUNDER'.
+from 400,390: end 236,305 camX=0 deskLeft=274 frames-in-desk=0 says: The little brass plate just says 'FOUNDER'.
+fern: 236,312 It's heavier than it looks. And I don't think we can afford it.

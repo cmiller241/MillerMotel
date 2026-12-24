@@ -1,0 +1,27 @@
+in the slick window: Wheeeee- OOF. ...Ew. Everything down here is damp.  -> basement 300,324
+basement spots: Quarter, Slick basement window, Crate, Repairman uniform, Washer, Dryer, Pile of laundry, Water heater, Vent, Elevator, Laxative, Rat poison, Paint cans, Toolbox, Tuba, Hammer, Birthday cake, Goldfish bowl, Roller skate, Rope, Jar of pickled eggs, Bowling trophy, Mannequin head, Rubber chicken, Saw, Stack of waffles, Framed photo, Box, Lava lamp, Shelves, Light bulb, Drain, Puddle, Pipes
+  Washer: A washing machine. There's a load in it. It's been in there a while. It smells like a swamp.
+  Dryer: A dryer stuffed full of lint. It's more lint than dryer at this point.
+  Water heater: A rusty water heater with a DANGER sign. It's sweating. Water heaters shouldn't sweat.
+  Tuba: A tuba. On a tool shelf. In a basement. Why.
+  Goldfish bowl: A goldfish bowl. There's a goldfish in it. It's alive. It's doing great, honestly.
+  Framed photo: A framed photo of the night clerk... in a tiara. He looks VERY happy.
+open the dryer: A solid wall of lint... and under it, somebody's repairman uniform!
+pick up the tuba: It's a TUBA.  at basement 1618,309
+elevator: An elevator, with an old-timey floor dial over the doors. The needle's on 1.  suggest=Push
+go in, doors shut: The doors are closed. I should push the button.
+push the button: *Click.* ...I can hear it coming.  calledTo=basement open=null
+it arrives after 73 frames: at=basement open=basement, Ava says *Ding!*, suggest=Go
+Go: the floor panel is up for Ava (from basement)
+ride to 1: Back in the lobby.  -> foyer 1206,306, at=foyer open=foyer
+foyer elevator: The elevator's here, doors open. Wood panels and a brass handrail. Fancy.
+ride to 2: Second floor. Guest rooms.  -> upstairs 260,710, at=upstairs
+upstairs elevator: The elevator's here, doors open. Wood panels and a brass handrail. Fancy.  doors left on the hall: 7
+close it: open=null
+call it again (it is here): *Ding!* open=upstairs
+pick the floor you are on: We're already on this floor.
+ride to B: basement 1206,306
+Mom calls it from the lobby: *Click.* ...I can hear it coming., basement doors open=false
+...it goes up: at=foyer open=foyer
+Mom with Anthony on her shoulders: We won't all fit in there stacked up like this.
+out the window: Up on the crate, and... squeeeeze. Fresh air!  -> street 1005,345

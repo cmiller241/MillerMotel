@@ -1,0 +1,18 @@
+dad lifts mom: Hup!
+stack: Dad>Mom Mom Ava Adriana momLift=85 momAt=1561
+stack: Dad>Mom Mom>Ava Ava Adriana avaLift=180 level=2
+stack: Dad>Mom Mom>Ava Ava>Adriana Adriana riders=3
+dad lifts ant: Hup! Everybody shuffle up!
+dad walked: dad 1300,360 adr 1300,360 room street
+bounds dad y=191 adr y=18 charAt adr head -> Adriana
+mom told to walk: I can't get down with someone on my shoulders! stack: Dad>Mom Mom>Ava Ava>Adriana Adriana
+adr hops down & walks: 1200 stack: Dad>Mom Mom>Ava Ava Adriana
+pick up own top rider: null stack: Dad>Mom Mom Ava Adriana
+mom lifts ava (mom on dad): Hup! Everybody shuffle up! stack: Dad>Mom Mom>Ava Ava Adriana
+mom dance: Not while I'm carrying someone!
+ava (on mom on dad) lifts adr: Hup! Everybody shuffle up! stack: Dad>Mom Mom>Ava Ava>Adriana Adriana
+Hup! Everybody shuffle up!
+after front door: dad foyer mom foyer ava foyer adr foyer
+upstairs: dad upstairs adr upstairs adr.p3 {"x":0,"z":630}
+adr hops down upstairs: upstairs carriedBy=null p3={"x":21,"z":565}
+draw ok

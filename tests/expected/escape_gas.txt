@@ -1,0 +1,14 @@
+asleep in the penthouse: Man in black, Short man in black | for 300s | countdown: 5:00
+up with the keycard: They're out cold! Snoring like two chainsaws. Okay: find the key, get Norman, get OUT. | room=penthouse | cutscene=null
+the men: The big man in black, out cold on the floor, snoring like a chainsaw.
+the crate: A dog crate, with a padlock on the door. And inside... NORMAN! He's wagging so hard his whole back end is going.
+open it, no key: It's padlocked. The key's got to be around here somewhere.
+the couch: Under the cushions: white fur, a TV remote, half a dog biscuit, and... a little brass key!
+  then: Got a little brass key. | pockets: phcard, cagekey
+open it: *Click!* NORMAN! Come on, buddy. Let's get you out of here! | normanFree=true | following: Dad
+Norman: room=penthouse, 49px from Dad | drawn: true
+called the elevator: open=penthouse
+in: panel from penthouse
+lobby: Dad in foyer, Norman in foyer
+out the door: Dad in street, Norman in street | cutscene=ending
+the end: gameWon=true | Dad: WE DID IT! Norman's out! | Norman: WOOF! WOOF! WOOF! | Dad: Come on, everybody. Let's go home.

@@ -1,0 +1,19 @@
+suggested verb for Anthony: Use
+Anthony sits down after 170 frames: playing=true | clerk: Is that... REAL music? In MY lobby?! (clerk going)
+the clerk reaches the piano after 249 frames, at foyer 1881,338; still playing=true
+the tune ends 25 frames later: Anthony: Thank you, thank you. I'll be here all week.
+56 frames later, clerk: Bravo! BRAVO! Such refinement! Such sophistication! At last, a guest of true CLASS!
+116 frames later, clerk: Please, maestro, accept this keycard. The piano is yours, whenever you wish. And the lobby, of course.
+Anthony now has: vipcard, welcome=true, praised=true
+clerk back behind his desk after 372 frames, roaming=false at foyer 266,311
+Anthony strolls past the desk: guard post
+playing again: clerk desk
+told to walk away mid-tune: playing=false, walking=true
+suggested verb for Mom: What is
+Mom plinks: I took lessons when I was six. *plink plonk* ...This is all that's left. | held=true, clerk going
+she tries to slip away: walking=false
+clerk arrives after 249 frames
+clerk: Plinking! PLONKING! On a genuine 1890s upright! Such lowbrow, working-class tastes! Security! Remove this... this PERSON!
+thrown out 110 frames later: mom at street 670,352 | guard: And don't come back inside! | banned=true
+both back at their posts after 241 frames; front door locked=true
+with a keycard: clerk desk says null | mom held=false

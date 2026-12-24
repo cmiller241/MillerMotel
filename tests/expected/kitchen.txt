@@ -1,0 +1,25 @@
+lobby width 2280, kitchen door at 1352-1468 (elevator ends 1272, piano starts 1860)
+door: A swinging door with little round windows, and a brass sign: STAFF ONLY. It smells like soup.
+lobby spots by the door: Kitchen door
+unlock it: It isn't locked. It just says STAFF ONLY. Very sternly.
+Mom goes straight in, no card: room=kitchen | chef: Who is THAT? Shut the door, you're letting the soup out!
+Dad pushes the door: room=kitchen at 820,364 | chef: null
+spots: Quarter, Chef, Maid, Room service cart, Soup, Stove, Fridge, Ticket rail, Shelf, Knives, Sink, Counter, Dumbwaiter, Door, Light, Light
+Dad: Hi! We're looking for our dog. | maid: A dog? Oh, honey. Well... I'm not supposed to gossip about the guests.
+chef: A dog? If a dog comes in my kitchen, he gets the best sausage of his life. And then he LEAVES.
+cart: The room service cart: a silver dome, and a white tablecloth that hangs all the way to the floor.
+lift the cloth: I lift the tablecloth. Under there: a bottom shelf, and just enough room to hide a person.
+give the maid the duck: Aw, that's sweet. But you hang on to it, sugar.
+cart after the order: The room service cart. Nothing on it yet: the penthouse's order is waiting on a pot roast and a laxative.
+rail: Room 6: club sandwich. Room 12: warm milk. Penthouse: POT ROAST. LAXATIVE, STRONGEST. RUSH. ...Gross.
+stove: A big black range. There's a pot roast in the oven, the size of a footstool. For the penthouse.
+chef: POT ROAST. For the penthouse. With a side of LAXATIVE. Twenty years I cook, and tonight I am a PHARMACY.
+chef: Those two upstairs. Black suits, black glasses. Every night: coffee, and DOG BISCUITS. And tonight, suddenly, pot roast.
+chef: I don't ask. A chef does not ask. A chef cooks. ...They don't even want the soup.
+chef: Do I look like a pharmacy? I have salt. I have paprika. I have 'DO NOT'. I do not have laxative.
+maid: A pot roast and a laxative. For the penthouse. At midnight. I've seen a lot in this job, but I have NOT seen that.
+maid: Soon as Chef's roast is done. But we're clean out of laxative, and I can't send it up without one.
+maid: Somebody keeps all kinds of junk on that tool shelf in the basement. I swear I saw a bottle way up top once. Nobody can reach it, though.
+maid: Something's up there making a racket. They tell me it's 'the television'. Televisions don't whimper, honey.
+out: room=foyer x=1410 camX=930
+close it from the lobby: It swings shut by itself.

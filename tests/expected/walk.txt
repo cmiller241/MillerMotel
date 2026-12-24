@@ -1,0 +1,3 @@
+draw ok
+foyer walk depthDir=away
+hall walk toward depthDir=toward

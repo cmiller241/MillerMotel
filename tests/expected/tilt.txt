@@ -1,0 +1,7 @@
+Dad alone: viewY=0
+Mom on Dad, Dad active: viewY=0
+Mom active: viewY=0
+Adriana on top: viewY=285
+hover at open window: Open window / char=null
+hover at Adriana head: Adriana
+switch to Dad (bottom): viewY=0
