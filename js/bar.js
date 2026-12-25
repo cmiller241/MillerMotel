@@ -29,7 +29,7 @@ const LOU = {
 };
 NPCS.push(LOU);
 const LOU_TALK = [
-  ["Hi! Have you seen a dog?", "A dog? Up here? Only if he can work an elevator. ...Mind you, I've heard the elevator going up past this floor at all hours lately."],
+  ["Hi! Have you seen a dog?", "Big white fluffball? Yeah, he was in here earlier, giving me the eyes. I gave him a bowl of water, on the house. ...Then the elevator went up past this floor. It's been doing that at all hours lately."],
   ["What is this place?", "The Top Shelf. Third floor lounge. Snacks, sodas, and the three finest arcade machines in the county."],
   ["Can we play the games?", "Quarter a game. I don't make change, so don't ask. Guests drop quarters all over this motel, though. Check the rooms. Check the basement. Just don't beat my high scores. ...You're going to beat my high scores, aren't you."],
   ["Anything to eat?", "Pretzels, peanuts, and a cherry that's been in that jar since before I was born."],

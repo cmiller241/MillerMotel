@@ -9,6 +9,7 @@ const DEFAULT_LINES = {
   'Open': "I can't open that.", 'Close': "I can't close that.",
   'Read': "There's nothing to read.", 'Pick up': "I can't pick that up.",
   'Unlock': "There's nothing to unlock.",
+  'Loot': "There's nothing to loot.",
   'Turn on': "It doesn't turn on.", 'Turn off': "It doesn't turn off.",
   'Fix': "It isn't broken.",
   'Talk to': "It's not much of a talker.",
@@ -107,11 +108,12 @@ function useSpot(me, spot, verb, clickX, item) {
     if (verb === 'What is') { say(me, spot.koDesc || n.name + " is out cold, snoring."); return; }
     const k = spot.koVerbs && spot.koVerbs[verb];
     walkTo(me, spot.walkX != null ? spot.walkX : clickX, spot.walkY != null ? spot.walkY : me.y,
-           () => k ? k(me, item) : verb === 'Talk to' ? say(n, 'Zzzz...') : say(me, "I'll let " + (n.name === 'Rocker' || n.name === 'Painter' ? 'him' : n.name) + " sleep."));
+           () => k ? k(me, item) : verb === 'Loot' ? say(me, "*pat pat*... Lint. A gum wrapper. Nothing I need. Sorry for the frisking.") : verb === 'Talk to' ? say(n, 'Zzzz...') : say(me, "I'll let " + (n.name === 'Rocker' || n.name === 'Painter' ? 'him' : n.name) + " sleep."));
     return;
   }
   let h = spot.verbs && spot.verbs[verb];
   if (!h && verb === 'Use') h = useFallback(spot, item);
+  if (!h && verb === 'Loot' && n) h = me => say(me, "Go through their pockets? While they're WATCHING? ...Maybe if they were asleep.");
   const act = () => {
     if (h) h(me, item);
     else if (item) say(me, "I don't think it needs a " + ITEMS[item].name.toLowerCase() + ".");
@@ -122,7 +124,10 @@ function useSpot(me, spot, verb, clickX, item) {
     return;
   }
   if (verb === 'What is' && !h) { say(me, spot.desc || "It's a " + spot.name.toLowerCase() + "."); return; }
-  if (rooms[me.room].plan && spot.walk3) { walkTo3(me, spot.walk3.x, spot.walk3.z, act); return; }
+  if (rooms[me.room].plan && spot.walk3) {                // (lookAt: someone to turn and face, once there)
+    walkTo3(me, spot.walk3.x, spot.walk3.z, spot.lookAt ? () => { me.facing = spot.lookAt.x > me.x ? 1 : -1; me.depthDir = null; act(); } : act);
+    return;
+  }
   let wx = spot.walkX != null ? spot.walkX : clickX;
   const wy = spot.walkY != null ? spot.walkY : me.y;
   if (n && !n.roaming) {                                  // someone to deal with: stand beside them, not in front
@@ -131,6 +136,7 @@ function useSpot(me, spot, verb, clickX, item) {
     return;
   }
   walkTo(me, wx, wy, act);
+  if (spot.walkAim && me.targetX != null) me.aim = spot.walkAim;   // (keeps walkX up to date as the view pans)
 }
 // Where to stand to talk to someone: off to one side, so neither hides the other's face (the
 // side you came from, unless that's off the room's floor).
@@ -147,15 +153,15 @@ function besideX(me, n, x, y) {
 
 // people in the active room, back to front (not anyone hidden under the room service cart: penthouse.js)
 function peopleInRoom() {
-  const room = activeChar().room;
-  return characters.filter(c => c.room === room && !c.inCar && !c.underCart).sort((a, b) => (a.y - b.y) || (stackLevel(a) - stackLevel(b)));
+  const room = viewRoomId();
+  return characters.filter(c => c.room === room && !c.inCar && !c.underCart && !c.inVent).sort((a, b) => (a.y - b.y) || (stackLevel(a) - stackLevel(b)));
 }
 // everyone to draw in the active room, back to front: the family, plus anyone on the move
 // who's normally part of a room's picture (the guard, chasing someone)
 function peopleToDraw() {
-  const list = peopleInRoom(), room = activeChar().room;
+  const list = peopleInRoom(), room = viewRoomId();
   for (const n of NPCS) {
-    if (!n.roaming || n.behindDesk || n.room !== room) continue;
+    if (!n.roaming || n.behindDesk || n.behindCart || n.room !== room) continue;
     const i = list.findIndex(c => c.y > n.y);
     list.splice(i < 0 ? list.length : i, 0, n);
   }

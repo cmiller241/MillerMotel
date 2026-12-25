@@ -19,7 +19,12 @@ const capture = (f, cond, max) => { const lines = [], sayWas = say; say = functi
 
 // in the lab, with the scientist there
 setState({ labDoorOpen: true });
-Object.assign(mom, { room: 'upstairs', p3: { x: 300, z: 260 } }); chooseCharacter(1); snapCamera(); run(2);
+Object.assign(mom, { room: 'upstairs', p3: { x: -260, z: 700 } }); chooseCharacter(1); snapCamera(); run(2);
+// Room 12 is locked until the kid runs home from the pool
+const locked = capture(() => { mom.speech = null; useSpot(mom, rooms.upstairs.spots.find(s => s.door && s.door.room12), 'Open', 0); }, () => !mom.targetX && mom.speech && CELEB.speech, 600);
+out.push('Room 12, before: ' + locked.join(' / ') + ' | open ' + state.room12DoorOpen);
+CELEB.speech = mom.speech = null;
+Object.assign(mom, { room: 'upstairs', p3: { x: 300, z: 260 } }); run(2);
 hallToLab(mom); run(60);
 out.push('the bowl: ' + act(mom, 'lab', 'Piranhas', 'What is'));
 out.push('take it: ' + heard(SCIENTIST, () => useSpot(mom, spot('lab', 'Piranhas'), 'Pick up', 0)) + ' | have it: ' + hasItem(mom, 'piranhas'));
@@ -72,10 +77,11 @@ out.push('push her in, with the piranhas:'); for (const l of swim2) out.push('  
 
 // Room 12
 Object.assign(mom, { room: 'upstairs', p3: { x: -260, z: 700 } }); chooseCharacter(1); snapCamera(); run(2);
-out.push('the door: ' + act(mom, 'upstairs', 'Door', 'What is'));
-const opened = capture(() => { mom.speech = null; useSpot(mom, rooms.upstairs.spots.find(s => s.door && s.door.room12), 'Open', 0); }, () => state.room12DoorOpen && !mom.targetX && CELEB.speech, 600);
+out.push('the door (the kid left it open, running home): ' + act(mom, 'upstairs', 'Door', 'What is'));
+const opened = capture(() => { mom.speech = null; useSpot(mom, rooms.upstairs.spots.find(s => s.door && s.door.room12), 'Open', 0); }, () => !mom.targetX && mom.speech, 600);
 out.push('open it: ' + opened.join(' / '));
-const home = capture(() => hallToRoom12(mom), () => !SWIMMER.speech && !CELEB.speech && state.kidHomeSeen, 1500);
+let homeLines = 0;
+const home = capture(() => hallToRoom12(mom), () => (SWIMMER.speech || CELEB.speech ? ++homeLines : homeLines) > 0 && !SWIMMER.speech && !CELEB.speech && state.kidHomeSeen, 1500);
 out.push('in Room 12:'); for (const l of home) out.push('  ' + l);
 out.push('spots: ' + rooms.room12.spots.filter(s => !(s.gone && s.gone())).map(s => s.name).join(', '));
 out.push('Desiree: ' + heard(CELEB, () => useSpot(mom, spot('room12', 'Desiree Dazzle'), 'Talk to', 0)));

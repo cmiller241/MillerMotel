@@ -1,0 +1,10 @@
+verbs: Push, Open, Go, Turn on, Loot | Pull, Close, Pick up, Turn off, Use | Give, Read, What is, Talk to, Fix
+the guard, awake: Dad: Go through their pockets? While they're WATCHING? ...Maybe if they were asleep. | Dad has: nothing
+suggested for the guard, out cold: Loot
+the guard: Dad: Sorry, big guy... *jingle*... *jingle*... Got it! The green key. | Dad has: greenkey
+  again: Dad: Nothing else worth taking. A lot of keys to broom closets, and half a granola bar. | Dad has: nothing | suggested now: Talk to
+the maid: Dad: Sorry, ma'am. Just borrowing it... *unclip* / Dad: Got the penthouse keycard. | Dad has: phcard
+Harold: Dad: Sorry, Harold... *rummage*... a little brass key! / Dad: Got the little brass key. | Dad has: casekey
+the painter: Dad: What's this in his back pocket... *unroll*... A painting of a PICKLE. The only thing in here that isn't black. ...Sorry, buddy. | Dad has: picklepainting
+Skye: Dad: *pat pat*... Lint. A gum wrapper. Nothing I need. Sorry for the frisking. | Dad has: nothing
+fixing the window afterwards: Painter: Air. AIR! Gus... you have given me the night. The smell... it is leaving. Or I am leaving it. Either way. / Painter: I would give you my pickle. But my pickle is gone. Taken while I slept. The pickle has left me, as all green things do. | Dad has: nothing

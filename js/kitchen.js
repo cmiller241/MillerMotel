@@ -44,7 +44,7 @@ NPCS.push(CHEF, MAID);
 
 // ---------- what they say ----------
 const CHEF_TALK = [
-  ["Hi! Have you seen a dog?", "A dog? If a dog comes in my kitchen, he gets the best sausage of his life. And then he LEAVES."],
+  ["Hi! Have you seen a dog?", "A DOG? A big white fluffy THIEF came through my kitchen and stole a whole string of my sausages! He got the best sausage of his life. And then he LEFT."],
   ["Something smells amazing.", "Midnight soup. Nobody ordered it. I make it anyway. That is called PASSION."],
   ["Are we allowed in here?", "You have a card? Then you are staff. Congratulations. Don't touch the soup."],
   ["Can I taste it?", "When it is ready. It will be ready in four hours. Or never. Soup decides."],
@@ -339,8 +339,7 @@ function drawRoomServiceCart(x0, d0, loaded) {
 function kitchenLights(t) {
   const L = K_TUBES.map((x, k) => {
     const [lx, ly] = hallPt(x, KR.H, 100);
-    const buzz = k === 1 && Math.sin(t * 23) + Math.sin(t * 7.1) > 1.7;      // one tube's on the blink
-    return { x: lx, y: ly, r: 520, i: buzz ? 0.35 : 0.85, c: [0.9, 0.97, 1.0] };
+    return { x: lx, y: ly, r: 520, i: 0.85, c: [0.9, 0.97, 1.0] };           // (steady: no blinking)
   });
   { const [ox, oy] = hallPt((K_RANGE.x0 + K_RANGE.x1) / 2, 26, K_RANGE.d); L.push({ x: ox, y: oy, r: 120, i: 0.35, c: [1.0, 0.55, 0.2] }); }   // the oven
   return L;
@@ -367,7 +366,8 @@ rooms.kitchen = {
                'Pick up': me => say(me, "He's very attached to the floor. And the soup.") } }),
     npcSpot(MAID, { walkX: 660, walkY: K_WALK_Y, gone: () => MAID.room !== 'kitchen',
       get koDesc() { return "The maid's nodded off against the cart, with a little smile on her face." + (state.taken.phcard ? "" : " Her penthouse keycard is dangling off her belt."); },
-      koVerbs: { 'Pick up': me => takeMaidCard(me), 'Open': me => takeMaidCard(me), 'Use': me => takeMaidCard(me) },   // (penthouse.js)
+      koVerbs: { 'Pick up': me => takeMaidCard(me), 'Open': me => takeMaidCard(me), 'Use': me => takeMaidCard(me), 'Loot': me => takeMaidCard(me) },   // (penthouse.js)
+      lootLeft: () => !state.taken.phcard,
       get desc() { return "The night maid. She does room service, too. She's got a big ring of keys on her belt" + (state.taken.phcard ? "." : ", and a black keycard with a gold P on it."); },
       verbs: { 'Talk to': me => staffTalk(me, MAID, maidTalk()),
                'Give': giveToMaid,

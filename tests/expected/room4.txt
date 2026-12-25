@@ -22,7 +22,7 @@ spots: Microchip, Poop, Quarter, Harold, Bible, Passports, Handcuffs, Suitcase, 
   Bed: A motel bed with a quilt on it. One side is tucked in tight as a drum. The other side has a sun hat and a silk robe on it.
   Picture: A little painting of a white country church, in a field.
   Door: The door's open. The upstairs hall is right outside.
-  talk: "Hi. Have you seen a dog?" / "A dog? No, friend, I'm sorry. But I'll keep an eye out, and I'll pray you find him. Lost things have a way of being found."
+  talk: "Hi. Have you seen a dog?" / "A dog? Why, yes! A little white fella came trotting in here earlier. I blessed him, and off he went, back out the door. I'll pray you find him. Lost things have a way of being found."
   talk: "Are you a preacher?" / "Thirty-one years. A little church with a big potluck. The coffee is terrible and the people are wonderful."
   talk: "Your wife's down at the pool." / "Moonbathing, I expect. Gloria's been chasing a tan since Eisenhower. I love that woman. I just wish she'd give her heart half the attention she gives her complexion. ...Don't tell her I said so."
   talk: "That's a lot of lotion." / "Forty-one bottles. I counted. Now, I'm not judging. Lord knows I've got my own vices. Mine just don't come in coconut."

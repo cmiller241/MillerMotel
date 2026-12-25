@@ -12,7 +12,7 @@ spots: Quarter, Skye, Volleyball, Jersey, Medals, Poster, Window, Bed, Door
   Window: A window with the blinds half shut. Out there: the parking lot, and the blue glow of the ice machine.
   Bed: A motel bed with a big blue duffel bag on it. Kneepads, ankle tape, and about forty protein bars.
   Door: The door to the hall, propped open a crack.
-  talk: "Hi! Have you seen a dog?" / "A dog? Nope. But I've been in here doing wall sets for two hours, so I'm not the best lookout. Sorry!"
+  talk: "Hi! Have you seen a dog?" / "Big, white, super fluffy? Yeah! He came in barking, wanted in on my wall sets. I gave him ONE bump. Then he was off down the hall."
   talk: "Who are you?" / "Skye Malone. Two gold medals, one bad knee, and a team bus with a busted axle. So: this motel. Glamorous, right?"
   talk: "Why's your door open?" / "Fresh air. And so I can hear the ice machine. It's the most exciting thing on this floor."
   talk: "What's the other volleyball for?" / "That's my spare. It goes to anybody who can keep a rally going with me. Most people can't. Want to try? Just grab it."

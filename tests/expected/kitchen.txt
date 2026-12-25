@@ -6,7 +6,7 @@ Mom goes straight in, no card: room=kitchen | chef: Who is THAT? Shut the door, 
 Dad pushes the door: room=kitchen at 820,364 | chef: null
 spots: Quarter, Chef, Maid, Room service cart, Soup, Stove, Fridge, Ticket rail, Shelf, Knives, Sink, Counter, Dumbwaiter, Door, Light, Light
 Dad: Hi! We're looking for our dog. | maid: A dog? Oh, honey. Well... I'm not supposed to gossip about the guests.
-chef: A dog? If a dog comes in my kitchen, he gets the best sausage of his life. And then he LEAVES.
+chef: A DOG? A big white fluffy THIEF came through my kitchen and stole a whole string of my sausages! He got the best sausage of his life. And then he LEFT.
 cart: The room service cart: a silver dome, and a white tablecloth that hangs all the way to the floor.
 lift the cloth: I lift the tablecloth. Under there: a bottom shelf, and just enough room to hide a person.
 give the maid the duck: Aw, that's sweet. But you hang on to it, sugar.

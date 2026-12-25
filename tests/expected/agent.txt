@@ -8,7 +8,7 @@ Room 4: Norman in room4 | cutscene seen: 8 lines
   Dad: I am SO sorry, Harold!
   Harold: Oh, think nothing of it, friend. It's only carpet. It's seen worse. ...Not much worse.
   Dad: ...Wait. What's that shiny thing in there?
-after: poop at 871,363 | Norman following again: true
+after: poop at 935,363 | Norman following again: true
 spots: Microchip, Poop, Quarter
 the shiny thing: Something small and shiny, poking out of Norman's... gift. It's a microchip!
 the poop: Norman's... gift. Something in there is shining.

@@ -1,5 +1,5 @@
 suggested verb for Anthony: Use
-Anthony sits down after 131 frames: playing=true | clerk: Is that... REAL music? In MY lobby?! (clerk going)
+Anthony sits down after 134 frames: playing=true | clerk: Is that... REAL music? In MY lobby?! (clerk going)
 the clerk reaches the piano after 191 frames, at foyer 1881,338; still playing=true
 the tune ends 83 frames later: Anthony: Thank you, thank you. I'll be here all week.
 56 frames later, clerk: Bravo! BRAVO! Such refinement! Such sophistication! At last, a guest of true CLASS!
@@ -10,7 +10,7 @@ Anthony strolls past the desk: guard post
 playing again: clerk desk
 told to walk away mid-tune: playing=false, walking=true
 suggested verb for Mom: What is
-Mom plinks: I took lessons when I was six. *plink plonk* ...This is all that's left. | held=true, clerk going
+Mom plinks: *plink plonk* ...Yeah, that's Anthony's department. | held=true, clerk going
 she tries to slip away: walking=false
 clerk arrives after 191 frames
 clerk: Plinking! PLONKING! On a genuine 1890s upright! Such lowbrow, working-class tastes! Security! Remove this... this PERSON!

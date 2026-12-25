@@ -1,6 +1,9 @@
 try to come out: Not with those two right there. I'm staying under this cart.
 the cart: The room service cart. I'm under it. On top: the pot roast under its dome, and the laxative.
-pour it in: (I reach up and pour the WHOLE bottle of LAX-O-MAX into the pot roast. *glug glug glug*) | spiked=laxative
+use the cart itself: Up on top: the pot roast, and the laxative. I could reach up... | spiked=null
+take the bottle: (I reach up, feel around... and grab the LAX-O-MAX off the cart.) | has it true
+the roast: A pot roast the size of a footstool, under a silver dome.
+pour it in: (I reach up and pour the WHOLE bottle of LAX-O-MAX into the pot roast. *glug glug glug*) | spiked=laxative | still has it false
 they eat: 551 frames | men in phbath, phbath | eaten=true | countdown: 1:00
   Man in black: Enough talking. Pot roast.
   Short man in black: *munch munch munch*
@@ -10,7 +13,7 @@ they eat: 551 frames | men in phbath, phbath | eaten=true | countdown: 1:00
   Short man in black: MOVE! ME FIRST!
   Adriana: They're in the bathroom! I've only got about a minute to find the key and get Norman out of here!
 come out: Okay. Coming out. | underCart=false
-the couch: Under the cushions: white fur, a TV remote, half a dog biscuit, and... a little brass key!
+the key, on the counter: Got a little brass key.
 open the crate: *Click!* NORMAN! Come on, buddy. Let's get you out of here! | normanFree=true
 caught: Norman: WOOF! WOOF! WOOF! | Man in black: ...We will never speak of this. | Short man in black: YOU! How did YOU get in here?! | Adriana: Uh... room service? | Man in black: Nice try. Grab them. Use the curtain cord. | Short man in black: Hold STILL... *knot*... *knot*... and one nice clean sock, for your mouth. ...Mostly clean. | Adriana: Help! HELP! Somebody get me out of here! | Man in black: Get comfortable. The second that dog gives us back our drive, we take care of loose ends. And you, my friend, are a loose end. | Short man in black: Lots of people check into this motel. Not all of them check out.
 after: Adriana in penthouse | key: false (under the cushion again: true) | normanFree=false | men in penthouse

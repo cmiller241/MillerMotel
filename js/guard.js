@@ -75,6 +75,7 @@ function updateGuard(dt) {
   const g = GUARD;
   updateClerk(dt);
   if (isKO(g)) return;                                  // out cold (knockout.js)
+  if (g.mode.startsWith('h_')) { updateGuardHeater(dt); return; }   // down to the basement, to fix the water heater (heater.js)
   switch (g.mode) {
     case 'post': {
       if (cutscene) return;                              // (everyone's busy with the man from the penthouse: cutscene.js)
@@ -127,7 +128,7 @@ function updateGuard(dt) {
     case 'chase': {
       let c = g.target;
       if (c.carriedBy) c = g.target = stackBase(c);              // someone picked them up: go for the bottom one
-      if (c.room !== 'foyer') { g.mode = 'return'; return; }     // they got away: upstairs, out a door, into the elevator
+      if (c.room !== g.room) { g.mode = g.room === 'basement' ? 'h_back' : 'return'; g.step = 0; return; }   // they got away: upstairs, out a door, into the elevator (in the basement: he goes back up, heater.js)
       // (once he's after someone, ducking out of the desk's sight past the stairs doesn't shake him)
       const cl = c.climb;
       const tx = cl ? STAIR.cx : c.x, ty = cl ? STAIR_FOOT_Y : c.y;   // on the stairs: he waits at the bottom
@@ -197,12 +198,12 @@ function throwOut(c) {
 }
 // The first time anyone's thrown out, they notice the open window upstairs (the way in: room9.js), and
 // the view pans over to it while they say so.
-const WINDOW_HINT = "Well, THAT didn't work. ...Hey, look. There's a window open, up on the second floor. If only there was a way to get up to it...";
+const WINDOW_HINT = "Well, THAT didn't work. ...Hey, look. There's a window open, up on the second floor. I'd have to get up on something to reach it. ...Or someBODY.";
 function windowHint(c) {
   if (state.windowHinted || c.room !== 'street') return;
   setState({ windowHinted: true });
   say(c, WINDOW_HINT);
-  if (stackBase(activeChar()) === stackBase(c)) camLook = { x: UPPER_WINDOWS[UPPER_OPEN] + UPPER_W / 2, until: tNow + c.speechTimer };
+  if (stackBase(activeChar()) === stackBase(c)) camLook = { x: UPPER_WINDOWS[UPPER_OPEN] + UPPER_W / 2, viewY: 200, until: tNow + c.speechTimer };   // (over, and up: it's high on the wall)
 }
 
 // ---------- the clerk at the piano ----------

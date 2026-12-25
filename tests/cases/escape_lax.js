@@ -21,7 +21,10 @@ Object.assign(CART, { room: 'penthouse', x: PH_PARK.x, d: PH_PARK.d });
 Object.assign(adr, { room: 'penthouse', underCart: true }); placeCartRider(adr); chooseCharacter(4); run(3);
 out.push('try to come out: ' + click('Go', 'Window'));
 out.push('the cart: ' + click('What is', 'Room service cart'));
-out.push('pour it in: ' + click('Use', 'Room service cart') + ' | spiked=' + state.roastSpiked);
+out.push('use the cart itself: ' + click('Use', 'Room service cart') + ' | spiked=' + state.roastSpiked);
+out.push('take the bottle: ' + click('Pick up', 'Laxative') + ' | has it ' + hasItem(adr, 'laxative'));
+out.push('the roast: ' + click('What is', 'Pot roast'));
+out.push('pour it in: ' + click('Use', 'Pot roast', 'laxative') + ' | spiked=' + state.roastSpiked + ' | still has it ' + hasItem(adr, 'laxative'));
 const lines = [];
 const sayWas = say; say = function (c, text) { lines.push(c.name + ': ' + text); return sayWas(c, text); };
 const f = until(() => THUG.room === 'phbath' && !cutscene, 2000);
@@ -30,7 +33,7 @@ out.push('they eat: ' + f + ' frames | men in ' + THUG.room + ', ' + THUG2.room 
 for (const l of lines) out.push('  ' + l);
 out.push('come out: ' + click('Go', 'Window') + ' | underCart=' + !!adr.underCart);
 run(30);
-out.push('the couch: ' + act(adr, 'penthouse', 'Couch', 'Pick up'));
+out.push('the key, on the counter: ' + act(adr, 'penthouse', 'Little brass key', 'Pick up'));
 until(() => hasItem(adr, 'cagekey'), 200);
 out.push('open the crate: ' + act(adr, 'penthouse', 'Dog crate', 'Open') + ' | normanFree=' + state.normanFree);
 // ...and dawdle until they're back

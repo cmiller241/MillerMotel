@@ -26,29 +26,29 @@ function makeFan(name, fan, at, colors, hair) {
 }
 const FANS = [
   makeFan('Tina', 1, { x: 764, d: 126 }, { shirt: '#ff4aa8', pants: '#2a2a6a', skin: '#f0c8a8' }, { color: '#f0d070', kind: 'big' }),
-  makeFan('Crystal', 2, { x: 928, d: 140 }, { shirt: '#3ad8c8', pants: '#1a1a1e', skin: '#8a5a3a' }, { color: '#1a1210', kind: 'big' }),
+  makeFan('Tynnifer', 2, { x: 928, d: 140 }, { shirt: '#3ad8c8', pants: '#1a1a1e', skin: '#8a5a3a' }, { color: '#1a1210', kind: 'big' }),
   makeFan('Dawn', 3, { x: 1074, d: 124 }, { shirt: '#a050e0', pants: '#3a3a44', skin: '#e0a888' }, { color: '#a03a1a', kind: 'ponytail', band: '#7dff4a' }),
 ];
 NPCS.push(...FANS);
-const [TINA, CRYSTAL, DAWN] = FANS;
+const [TINA, TYNNIFER, DAWN] = FANS;
 
 const FAN_TALK = {                                            // before the rocker comes up / while he waits / after the gig
   wait: {
     Tina: [["Hi! Have you seen a dog?", "A dog? No, hon. We're waiting for a BAND. Lou says nobody's played that stage since 1986."],
            ["Who are you waiting for?", "Anybody! A band. A guy with a guitar. A guy with a kazoo. I just want to DANCE."]],
-    Crystal: [["Hi! Have you seen a dog?", "Sorry, no. But I heard Neon Thunder is staying in this motel. THE Neon Thunder."],
+    Tynnifer: [["Hi! Have you seen a dog?", "Sorry, no. But I heard Neon Thunder is staying in this motel. THE Neon Thunder."],
               ["Who's Neon Thunder?", "Who's NEON THUNDER? Only the most righteous band ever. Big hair. Bigger solos."]],
     Dawn: [["Hi! Have you seen a dog?", "I've been staring at this empty stage for an hour. I haven't seen anything."],
            ["Why stare at an empty stage?", "Because if anything happens on it, I want to be FRONT ROW."]],
   },
   ready: {
     Tina: [[null, "It's HIM! It's really him! ...But he says he won't play without his keyboard player."]],
-    Crystal: [[null, "He keeps saying 'my bro on keys is coming'. Who's his bro? WHERE is his bro?"]],
+    Tynnifer: [[null, "He keeps saying 'my bro on keys is coming'. Who's his bro? WHERE is his bro?"]],
     Dawn: [[null, "Front row. I've got the front row. Nobody take my spot."]],
   },
   done: {
     Tina: [[null, "Best. Night. EVER. My ears are still ringing!"]],
-    Crystal: [[null, "That keyboard player! Is he signing autographs? Tell him I said hi!"]],
+    Tynnifer: [[null, "That keyboard player! Is he signing autographs? Tell him I said hi!"]],
     Dawn: [[null, "I was FRONT ROW. I'm never washing this shirt again."]],
   },
 };
@@ -124,7 +124,7 @@ const GIG_CUES = [                                            // [seconds in, wh
   [1.5, () => TINA, "WOOOOOO!"],
   [4.5, () => ROCKER, "Hellooooo, TOP SHELF! We are NEON THUNDER!"],
   [8.5, () => ROCKER, "On keyboards: my {dude}, ANTHONY! Take it away!"],
-  [10.5, () => CRYSTAL, "I LOVE THE KEYBOARD GUY!"],
+  [10.5, () => TYNNIFER, "I LOVE THE KEYBOARD GUY!"],
   [13.5, () => DAWN, "NEON THUNDER!! NEON THUNDER!!"],
   [16.5, () => TINA, "This is the best night of my LIFE!"],
 ];
@@ -195,7 +195,7 @@ function updateGigScene(dt) {
       return;
     }
     case 'bye':
-      say(TINA, GIG_LINES.more); say(CRYSTAL, GIG_LINES.more);
+      say(TINA, GIG_LINES.more); say(TYNNIFER, GIG_LINES.more);
       cs.step = 'more'; cs.timer = lineTime(GIG_LINES.more) + 0.4;
       return;
     case 'more':
@@ -341,7 +341,7 @@ rooms.floor3.spots.unshift(
   ...FANS.map(f => npcSpot(f, {
     walkX: f.at.x + 30, get walkY() { return barFloorY(f.at.d + 22); },
     koDesc: f.name + "'s asleep on the floor in front of the stage, still smiling.",
-    get desc() { return { Tina: "Tina: big blonde hair, a hot pink top, and a LOT of hairspray.", Crystal: "Crystal: big dark curls, a teal top, and a Neon Thunder button.", Dawn: "Dawn: a high ponytail with a neon scrunchie. She's guarding her spot at the front." }[f.name]; },
+    get desc() { return { Tina: "Tina: big blonde hair, a hot pink top, and a LOT of hairspray.", Tynnifer: "Tynnifer: big dark curls, a teal top, and a Neon Thunder button.", Dawn: "Dawn: a high ponytail with a neon scrunchie. She's guarding her spot at the front." }[f.name]; },
     verbs: { 'Talk to': me => staffTalk(me, f, fanTalk(f)),
              'Give': me => say(f, "Aw, keep it, hon. Unless it's a backstage pass."),
              'Push': me => say(f, "Hey! I was here first!"), 'Pick up': me => say(me, "I'm not picking up a stranger.") } })),

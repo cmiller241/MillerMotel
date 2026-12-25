@@ -3,7 +3,7 @@ after 116 frames: windowHinted=true
   a moment later: camera centre 1005 (on the window)
   when Dad has finished: camera centre 930
   Security guard: And don't come back inside!
-  Dad: Well, THAT didn't work. ...Hey, look. There's a window open, up on the second floor. If only there was a way to get up to it...
+  Dad: Well, THAT didn't work. ...Hey, look. There's a window open, up on the second floor. I'd have to get up on something to reach it. ...Or someBODY.
   --- again ---
   Clerk: Security! They're back!
   Security guard: And don't come back inside!

@@ -48,6 +48,9 @@ function frame(now) {
   updateVolleyballs();
   updatePulls();                                                   // things flying to the metal attractor (lab.js)
   updateRoof(dt);                                                  // the scientist's trips up to look at the stars (roof.js)
+  updateHarold(dt);                                                // Harold, down to the pool when Gloria's phone rings him (harold.js)
+  updateVents(dt);                                                 // Adriana, crawling through the air ducts (vents.js)
+  updateHeater(dt);                                                // the water heater, and the call about it (heater.js)
   updatePiranhas(dt);                                              // the pool, the kid and the old woman (piranha.js)
   if (arcade) updateArcade(dt);                                    // (arcade.js)
   if (turning) updateTurn(dt);
@@ -76,19 +79,21 @@ function frame(now) {
   }
 
   // tilt up to follow someone high on a stack (front of the motel only)
-  if (turning || me.room !== 'street') viewY = 0;
+  const vr = viewRoomId();                                         // (the room on the screen: usually where you are)
+  if (turning || vr !== 'street') viewY = 0;
   else {
     const head = me.y - (rideLift(me) + me.dims.height) * charScale(me);
-    const wantY = clamp((VIEW_FREE_Y - head) * VIEW_TILT, 0, VIEW_Y_MAX);
+    let wantY = clamp((VIEW_FREE_Y - head) * VIEW_TILT, 0, VIEW_Y_MAX);
+    if (camLook && tNow < camLook.until && camLook.viewY) wantY = Math.max(wantY, camLook.viewY);   // looking up at something (the open window: guard.js)
     viewY += (wantY - viewY) * Math.min(1, dt * 3);
     if (Math.abs(wantY - viewY) < 0.5) viewY = wantY;
   }
 
   // fade in whenever the view changes rooms
-  if (!turning && me.room !== shownRoom) {
+  if (!turning && vr !== shownRoom) {
     if (shownRoom === null) fadeStart = now;
     else { const tc = transCanvas.getContext('2d'); tc.clearRect(0, 0, W, SCENE_H); tc.drawImage(glCanvas, 0, 0, W, SCENE_H); transStart = now; }
-    shownRoom = me.room;
+    shownRoom = vr;
   }
   const fade = clamp((now - fadeStart) / 450, 0, 1);
 
@@ -108,8 +113,8 @@ function frame(now) {
     drawRoom(room);
     if (!room.drawsPeople) for (const c of peopleToDraw()) solid(() => drawCharacter(c));
     if (room.drawFront) room.drawFront();     // foreground pieces (e.g. the near gate pillar)
-    if (VB.flights.length) solid(() => drawVolleyballs(me.room));   // (room6.js)
-    if (PULLS.length) solid(() => drawPulls(me.room));              // (lab.js)
+    if (VB.flights.length) solid(() => drawVolleyballs(viewRoomId()));   // (room6.js)
+    if (PULLS.length) solid(() => drawPulls(viewRoomId()));              // (lab.js)
   }
   sceneCtx.setTransform(1, 0, 0, 1, 0, 0);
 
@@ -129,10 +134,14 @@ function frame(now) {
   { const u = (now - transStart) / TRANSITION_MS;                 // the old room, melting away
     if (u < 1) { uiCtx.globalAlpha = 1 - u * u * (3 - 2 * u); uiCtx.drawImage(transCanvas, 0, 0); uiCtx.globalAlpha = 1; } }
   if (!turning) {
-    if (me.underCart) drawCartPeek();                              // (the view from under the tablecloth: penthouse.js)
-    else if (!switchOpen && !me.inCar) drawMarker(me);
-    drawSnores(me.room);
-    drawSpeeches([...peopleInRoom(), ...characters.filter(c => c.underCart && c.room === me.room), ...NPCS.filter(n => n.room === me.room), ...(NORMAN.speech && NORMAN.room === me.room ? [NORMAN] : [])]);   // (Norman barks in the opening, intro.js, and once he's out, escape.js)
+    if (cutaway) {}                                                // (the view has cut away to another room for a moment: heater.js)
+    else if (me.underCart) drawCartPeek();                              // (the view from under the tablecloth: penthouse.js)
+    else if (me.inVent) drawVentPeek(me);                          // (the view from a vent: vents.js)
+    else if (!switchOpen && !me.inCar && !cutaway) drawMarker(me);
+    const vr = viewRoomId();
+    drawGasHaze(vr);                                               // (the knockout gas, along the floors: knockout.js)
+    drawSnores(vr);
+    drawSpeeches([...peopleInRoom(), ...characters.filter(c => (c.underCart || c.inVent) && c.room === vr), ...NPCS.filter(n => n.room === vr), ...(NORMAN.speech && NORMAN.room === vr ? [NORMAN] : [])]);   // (Norman barks in the opening, intro.js, and once he's out, escape.js)
   }
   drawUI();
   drawCountdowns();                                                // the knockout gas, the bathroom (escape.js)

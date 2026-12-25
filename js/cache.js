@@ -110,7 +110,7 @@ function replayRoom() {
 // Draw the current room: from the cache when the view and the game state haven't changed.
 // The frame where the camera comes to rest is drawn directly; the cache is made on the next one.
 function drawRoom(room) {
-  const key = activeChar().room + '|' + Math.round(camX) + '|' + Math.round(viewY) + '|' + sceneVersion +
+  const key = viewRoomId() + '|' + Math.round(camX) + '|' + Math.round(viewY) + '|' + sceneVersion +
     (room.cacheKey ? '|' + room.cacheKey() : '');
   const rc = roomCache;
   cacheVolatile = false;

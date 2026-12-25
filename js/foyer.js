@@ -277,6 +277,13 @@ function updateClimb(c, dt) {
     walkTo(c, STAIR.cx, 350);
   }
 }
+// out cold (knockout.js): the green key off his belt
+function lootGuard(me) {
+  if (state.greenKeyTaken) { say(me, "Nothing else worth taking. A lot of keys to broom closets, and half a granola bar."); return; }
+  if (me.items.length >= POCKETS) { say(me, "My pockets are full."); return; }
+  say(me, "Sorry, big guy... *jingle*... *jingle*... Got it! The green key.");
+  setTimeout(() => { if (state.greenKeyTaken || me.items.length >= POCKETS) return; me.items.push('greenkey'); setState({ greenKeyTaken: true }); playCoin(); }, 1400);
+}
 function goUpstairs(me) {
   me.targetX = me.targetY = null;
   me.onArrive = null;
@@ -654,8 +661,9 @@ rooms.foyer = {
                'Push': me => say(CLERK, "Hands. Off. The uniform."), 'Pull': me => say(CLERK, "Hands. Off. The uniform."),
                'Pick up': me => say(me, "He'd probably sue.") } }),
     npcSpot(GUARD, { walkX: GUARD.at.x - 70, walkY: DESK_FRONT_Y + 6,
-      koDesc: "The guard's flat on his back, snoring like a leaf blower.",
-      koVerbs: { 'Pick up': me => say(me, "Even asleep, he weighs more than the car.") },
+      get koDesc() { return "The guard's flat on his back, snoring like a leaf blower." + (state.greenKeyTaken ? "" : " His key ring's right there on his belt. The green one's catching the light."); },
+      koVerbs: { 'Pick up': me => say(me, "Even asleep, he weighs more than the car."), 'Loot': lootGuard },
+      lootLeft: () => !state.greenKeyTaken,
       get desc() { return "Motel security. Arms like tree trunks. He hasn't blinked once." + (state.greenKeyTaken ? "" : " A big ring of keys hangs off his belt. One of them is bright green."); },
       verbs: { 'Talk to': talkToGuard, 'Give': me => say(GUARD, "No."),
                'Push': me => say(GUARD, "Try that again. I dare you."), 'Pull': me => say(GUARD, "Try that again. I dare you."),
@@ -726,9 +734,9 @@ function drawPiano() {
 // Anthony at the piano: he sits on the bench (seen from behind) and plays a tune through.
 // Anyone else just plinks.
 const PLINKS = {
-  Dad: "*Plink.* ...That's the only note I know.",
-  Mom: "I took lessons when I was six. *plink plonk* ...This is all that's left.",
-  Ava: "*CHOPSTICKS!* ...it's the only one I know.",
+  Dad: "*Plink.* ...I'll leave this one to Anthony.",
+  Mom: "*plink plonk* ...Yeah, that's Anthony's department.",
+  Ava: "*plink plink PLONK* ...Is that a song? It's a song now.",
   Adriana: "*plonk plonk plonk* I'm composing. It's called 'Search for the Dog, in Plonk Minor'.",
 };
 function playPiano(me) {
@@ -785,7 +793,7 @@ function drawPianist(c) {
   ctx.save();
   ctx.translate(c.x, seatY);
   ctx.scale(s, s);
-  const TR = torsoRadii(d), hipY = 4, shoulderY = hipY - TR.ry * 0.72, shoulderX = TR.rx * 0.69 + d.armW / 2 - 3;
+  const TR = torsoRadii(d), hipY = 4, shoulderY = hipY - TR.ry * 0.72, shoulderX = TR.rx * TR.sh + d.armW / 2 - 3;
   const headY = hipY - d.body - 2 - d.head, sway = Math.sin(tNow * 3) * 2;
   for (const side of [-1, 1]) {                   // arms reaching forward to the keys: foreshortened, hands out of sight
     const bounce = Math.sin(tNow * 11 + side * 1.7) * 0.1;
@@ -797,8 +805,10 @@ function drawPianist(c) {
   }
   ctx.translate(sway, 0);
   drawPieces([hipsPiece(d, col, hipY, true)], false);
-  drawTorso(d, col, hipY);
-  headBall(Math.sin(tNow * 6) * 1.5, headY, d.head, col.skin);
+  drawTorso(d, col, hipY, 'away');                   // (seen from behind: his back, the back of his head, his hair and ears)
+  const hx = Math.sin(tNow * 6) * 1.5;
+  headBall(hx, headY, d.head, col.skin, c, 'away');
+  drawFaceOn(c, hx, headY, d.head, 'away');
   ctx.restore();
   glow(() => {
     ctx.font = 'bold ' + Math.round(20 * s) + 'px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

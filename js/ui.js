@@ -18,6 +18,7 @@ function portraitAt(mx, my) {
 const SUGGEST_ORDER = ['Talk to', 'Open', 'Go', 'Read', 'Push', 'Turn on'];
 function suggestVerb(t) {
   if (characters.includes(t)) return t === activeChar() ? 'What is' : 'Talk to';
+  if (t.npc && isKO(t.npc) && t.koVerbs && t.koVerbs.Loot && (!t.lootLeft || t.lootLeft())) return 'Loot';   // (out cold, with something on them: knockout.js)
   if (t.suggest) return typeof t.suggest === 'function' ? t.suggest() : t.suggest;
   const v = t.verbs || {};
   for (const k of SUGGEST_ORDER) if (v[k]) return k;
@@ -272,6 +273,7 @@ function wrapText(text, maxChars) {
 const BUBBLE = { lineH: 22, padX: 12, padY: 8, tail: 16, charW: 12, r: 10 };   // bold 20px Courier New: 12px a letter
 function faceRect(c) {                          // the head, on screen: [x0, y0, x1, y1]
   if (c.underCart) return cartRiderFace(c);     // (hidden: it comes from the cart, penthouse.js)
+  if (c.inVent) return ventFace(c);             // (or from a vent: vents.js)
   if (isDown(c)) { const b = charBounds(c); return [b.x - camX, b.y + viewY, b.x + b.w - camX, b.y + b.h + viewY]; }
   const s = charScale(c), hd = c.dims.head, x = c.x - camX;
   const top = c.y + viewY - (rideLift(c) + (c.lift || 0) + c.dims.height) * s;

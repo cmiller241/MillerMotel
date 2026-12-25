@@ -93,6 +93,10 @@ const FEAST_LINES = {
   gone: "(They got their drive back... and now they're taking it to their boss!)",
 };
 function startFeast() {
+  if (state.laxFromCart) {                                   // a bottle somebody reached up and took, but didn't use: it's back on the cart
+    for (const c of characters) { const i = c.items.indexOf('laxative'); if (i >= 0) { c.items.splice(i, 1); break; } }
+    setState({ laxTaken: false, laxFromCart: false });
+  }
   for (const n of THUGS()) { placeNPC(n); n.roaming = true; }
   sceneChanged();
   if (activeChar().room !== 'penthouse') { finishFeast(true); return; }   // (nobody's watching: it just happens)

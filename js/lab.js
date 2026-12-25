@@ -27,6 +27,25 @@ const SCIENTIST = {
 NPCS.push(SCIENTIST);
 
 // ---------- his invention, and the key it gets you ----------
+// On the bench it's under a force field: a shimmering blue dome. Only he can switch it off (he does, when he's fed).
+function drawForceField(x, y, k) {
+  const rx = 30 * k, ry = 34 * k, t = tNow;
+  glow(() => {
+    ctx.fillStyle = 'rgba(120,210,255,' + (0.16 + 0.05 * Math.sin(t * 3)).toFixed(3) + ')';
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, Math.PI, 0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(170,235,255,0.75)'; ctx.lineWidth = 1.5 * k;
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, Math.PI, 0); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x, y, rx, 5 * k, 0, 0, Math.PI * 2); ctx.stroke();                 // its base, a ring on the bench
+    ctx.strokeStyle = 'rgba(200,245,255,0.5)'; ctx.lineWidth = 1 * k;                             // a band of light, sweeping up and over
+    const u = (t * 0.6) % 1, by = y - ry * u;
+    const half = rx * Math.sqrt(Math.max(0, 1 - u * u));
+    ctx.beginPath(); ctx.ellipse(x, by, half, 3 * k * (1 - u), 0, 0, Math.PI * 2); ctx.stroke();
+    for (let i = 0; i < 5; i++) {                                                                   // a few sparks
+      const a = Math.PI + ((t * 0.7 + i / 5) % 1) * Math.PI;
+      ctx.fillStyle = 'rgba(220,250,255,0.8)'; ctx.fillRect(x + Math.cos(a) * rx - k, y + Math.sin(a) * ry - k, 2 * k, 2 * k);
+    }
+  });
+}
 ITEMS.attractor = {
   name: 'Metal attractor', wscale: 0.6, the: 'the Magnus-Matic 3000',
   desc: "The Magnus-Matic 3000: a metal attractor. PATENT PENDING. Point it, press the button, and every loose bit of metal in the room comes flying.",
@@ -116,6 +135,23 @@ function useAttractor(me) {
     if (free < 1) full.push("something in that man's pocket");
     else { free--; pulls.push(() => pullTo(me, () => { const s = charScale(THUG2); return { x: THUG2.x, y: THUG2.y - THUG2.dims.height * 0.4 * s, k: s }; }, 'harddrive', 0.7, () => stealDrive(me))); }
   }
+  const haroldKey = HAROLD.room === room && !state.taken.casekey;    // the little brass key in Harold's pocket (his suitcase: room4.js)
+  if (haroldKey) {
+    if (free < 1) full.push("something in Harold's pocket");
+    else { free--; pulls.push(() => pullTo(me, () => { if (!HAROLD.roaming) placeNPC(HAROLD); const s = charScale(HAROLD); return { x: HAROLD.x, y: HAROLD.y - HAROLD.dims.height * 0.45 * s, k: s }; },
+      'casekey', 0.3, () => {
+        if (state.taken.casekey) return;
+        if (me.items.length >= POCKETS) { say(me, "My pockets are full!"); return; }
+        me.items.push('casekey');
+        setState({ taken: Object.assign({}, state.taken, { casekey: true }) });
+        playCoin();
+        say(me, "*THWACK!* Whoa! A little brass key just shot right out of Harold's pocket!");
+        if (!isKO(HAROLD)) {
+          setTimeout(() => say(HAROLD, "Goodness! What on earth-- ...Was that my KEY? Did my key just jump into your HAND?"), 2600);
+          setTimeout(() => say(HAROLD, "...The Lord works in mysterious ways. Just... don't go opening anything, friend."), 6400);
+        }
+      })); }
+  }
   if (full.length) {
     say(me, "*WHIRRRR*... " + full.join(' and ').replace(/^./, ch => ch.toUpperCase()) + (full.length > 1 ? " are" : full[0] === 'the quarters' ? " are" : " is") + " tugging toward me... but my pockets are full.");
     if (!pulls.length) return;
@@ -127,7 +163,7 @@ function useAttractor(me) {
   }
   for (const go of pulls) go();
   if (driveHere && !full.length) say(me, "*WHIRRRR*...");
-  else if (!full.length && !guardHere) say(me, coins.length > 1 ? "*WHIRRRR*... *clink! clink!* Ha! Quarters!" : "*WHIRRRR*... *CLINK!* Ha! A quarter! It works!");
+  else if (!full.length && !guardHere && !haroldKey) say(me, coins.length > 1 ? "*WHIRRRR*... *clink! clink!* Ha! Quarters!" : "*WHIRRRR*... *CLINK!* Ha! A quarter! It works!");
   else if (!full.length) say(me, "*WHIRRRR*...");
 }
 // a rising electric hum
@@ -144,14 +180,14 @@ function playWhirr() {
 // ---------- the scientist ----------
 const SCI_TALK = [
   ["Hi! Have you seen a dog? Big, white, fluffy?", "A dog? I haven't seen anything but this workbench in three days. And I haven't eaten in two."],
-  ["What are you working on?", "The Magnus-Matic 3000! A metal attractor. PATENT PENDING. Press the button and every loose bit of metal in the room comes flying to you. Coins! Keys! Spoons!"],
+  ["What are you working on?", "The Magnus-Matic 3000! A metal attractor. PATENT PENDING. Press the button and every loose bit of metal in the room comes flying to you. Coins! Keys! Spoons! Even drives and microchips!"],
   ["Are you okay? You look a little pale.", "I'm STARVING. I'd trade anything for a bite of food. Anything! ...Even the Magnus-Matic."],
   ["Why don't you just go get something to eat?", "And leave my work? The only time I leave this room is to go up on the roof and look at the stars. Besides, the vending machine ate my last dollar. Out of spite, I think."],
   ["What's in the fish bowl?", "Pygocentrus nattereri! The red-bellied piranha. Forty-one teeth apiece, interlocking, like a zipper. They replace them a quarter at a time, all their lives. MAGNIFICENT."],
 ];
 const SCI_TALK_FED = [
   ["How's the cake sitting?", "Like a brick. A fuzzy, delicious brick. Thank you again!"],
-  ["Any tips for the Magnus-Matic?", "Just press the button. It pulls in every loose bit of metal in the room. Keys come right off a key ring! Mind your fillings."],
+  ["Any tips for the Magnus-Matic?", "Just press the button. It pulls in every loose bit of metal in the room. Keys come right off a key ring! Drives and microchips, too: anything with metal in it. Mind your fillings."],
   ["Have you seen a dog?", "Still no. But if he's wearing a metal tag, you'll know about it. Ha!"],
   ["Tell me about the piranhas.", "Contrary to popular belief, Pygocentrus doesn't strip a cow to the bone in seconds. It takes MINUTES. ...They're mostly scavengers. Mostly."],
   ["Do they bite?", "Their bite force, for their size, is among the strongest of any bony fish. So: yes. Enthusiastically."],
@@ -162,6 +198,7 @@ const SCI_NOT_FOOD = {
   volleyball: "Is it edible? No? Then I'm not interested.",
   ratpoison: "I'm hungry, not DESPERATE. ...Well. Not THAT desperate.",
   laxative: "I'm hungry, not DESPERATE.",
+  fruit: "Fruit! ...No. That fruit is ALIVE. It's more alive than I am. Even I have standards. I need CAKE.",
   attractor: "That's yours now! A deal's a deal.",
 };
 function giveToScientist(me, item) {
@@ -170,7 +207,7 @@ function giveToScientist(me, item) {
   setState({ sciFed: true });
   SCIENTIST.busy = true;                                // (he won't wander off to the roof mid-handover: roof.js)
   say(SCIENTIST, "CAKE?! For ME?! ...It's a little fuzzy. ...FUZZY IS JUST EXTRA FLAVOR! *nom nom nom*");
-  setTimeout(() => say(SCIENTIST, "Mmmf. Best cake I ever had. Here! Take the Magnus-Matic 3000! Press the button, and every loose bit of metal in the room comes flying straight to you!"), 4200);
+  setTimeout(() => say(SCIENTIST, "Mmmf. Best cake I ever had. *click* There: force field's off. Take the Magnus-Matic 3000! Press the button, and every loose bit of metal in the room comes flying straight to you! Coins, keys, even drives and microchips!"), 4200);
   setTimeout(() => {
     me.items.push('attractor');
     SCIENTIST.busy = false;
@@ -222,7 +259,8 @@ function drawLab() {
     { const [px, py] = hallPt(B.x0 + 168, B.h, 20), k = 1 / hallZ(20);            // a soldering iron in its stand, and a coil of wire
       ctx.fillStyle = '#2a2a30'; ctx.fillRect(px - 8 * k, py - 4 * k, 16 * k, 4 * k);
       ctx.strokeStyle = '#c87a3a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px + 18 * k, py - 4 * k, 7 * k, 3 * k, 0, 0, Math.PI * 2); ctx.stroke(); }
-    if (!state.taken.attractor) { const [gx, gy] = hallPt(R2_GADGET.x, B.h, R2_GADGET.d), k = 1 / hallZ(R2_GADGET.d); drawItemArt('attractor', gx, gy, k * 0.7); }
+    if (!state.taken.attractor) { const [gx, gy] = hallPt(R2_GADGET.x, B.h, R2_GADGET.d), k = 1 / hallZ(R2_GADGET.d); drawItemArt('attractor', gx, gy, k * 0.7);
+      if (!state.sciFed) live(() => drawForceField(gx, gy, k)); }                     // (under a force field, till he hands it over)
     // a sign taped to the front of the bench
     { const r = mrRect(B.x0 + 60, B.x0 + 150, 46, 66, B.d1); ctx.fillStyle = '#f2efe6'; ctx.fillRect(r[0], r[1], r[2], r[3]);
       ctx.fillStyle = '#c82a2a'; ctx.font = 'bold ' + Math.round(r[3] * 0.36) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -385,10 +423,10 @@ rooms.lab = {
     { name: 'Magnus-Matic 3000', gone: () => !!state.taken.attractor,
       get x() { return hallPt(R2_GADGET.x, 0, R2_GADGET.d)[0] - 18; }, get y() { return hallPt(0, R2_BENCH.h + 40, R2_GADGET.d)[1]; }, w: 36, get h() { return hallPt(0, R2_BENCH.h, R2_GADGET.d)[1] - hallPt(0, R2_BENCH.h + 40, R2_GADGET.d)[1]; },
       walkX: R2_GADGET.x, walkY: 352,
-      desc: "A horseshoe magnet on a handle, with a big green button. A label: 'MAGNUS-MATIC 3000. PATENT PENDING.'",
-      verbs: { 'Pick up': me => watching(SCIENTIST, 'lab') ? say(SCIENTIST, "Hands OFF! That's patent pending! ...Although. For a bite of food, I might be persuaded to part with it.")
-                                                          : say(me, "It's his life's work. I can't just take it. ...He did say he'd trade it for food, though."),
-               'Use': me => say(SCIENTIST, "DON'T touch the button! Not in here!"), 'Push': me => say(SCIENTIST, "DON'T touch the button! Not in here!"),
+      desc: "A horseshoe magnet on a handle, with a big green button, under a shimmering blue force field. A label: 'MAGNUS-MATIC 3000. PATENT PENDING.'",
+      verbs: { 'Pick up': me => { say(me, "*BZZT!* OW! ...It's under a force field."); if (watching(SCIENTIST, 'lab')) setTimeout(() => say(SCIENTIST, "Ah-ah-ah! Force field. Also patent pending. Nobody touches the Magnus-Matic without my say-so."), 2200); },
+               'Use': me => say(me, "I can't get at the button. There's a force field in the way."), 'Push': me => say(me, "*BZZT!* My hand bounces right off. Force field."),
+               'Fix': me => say(me, "The force field's working fine. That's the problem."), 'Turn off': me => say(me, "There's no switch. I bet he's got the off button."),
                'Read': me => say(me, "'MAGNUS-MATIC 3000. PATENT PENDING. DO NOT POINT AT FILLINGS.'") } },
     { name: 'Workbench', get poly() { const B = R2_BENCH; return [hallPt(B.x0, B.h, B.d0), hallPt(B.x1, B.h, B.d0), hallPt(B.x1, 0, B.d1), hallPt(B.x0, 0, B.d1)]; },
       walkX: 300, walkY: 352,

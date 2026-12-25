@@ -2,13 +2,14 @@ car closed: kit spot there=false
 open the car: Hey, Mom's spray tan kit is on the back seat!  carOpen=true, kit spot there=true
 pick up the kit: Got the spray tan kit.  Mom has: airbuds,spraytan
 Mom tries it out: *Pssht!* Works fine. Now I just need someone who wants a tan.
-the woman: An old woman sitting up on a lounge chair in sunglasses and a housecoat. She's trying to tan. By moonlight.
-her keycard: The old woman's keycard, on the ground by her chair. She keeps glancing at it.
-Ava tries to take it: woman says "Hands off, dear! That's MY room key.", taken=false
+the woman: An old woman sitting up on a lounge chair in sunglasses and a housecoat. She's trying to tan. By moonlight. Her room keycard's poking out of her housecoat pocket.
+suggested verb: Talk to
+Ava tries to take it: woman says "Hands off, dear! That's MY room key. It stays right here in my pocket, where I can see it.", taken=false
 Ava tries the spray tan on her: I don't know how to work this thing. Mom's the spray tan expert.
 Mom: Hold still, ma'am! Close your eyes... *pssssssht*  skin=#ecc8ac
 tanned 55 frames later: skin=#c08458 | woman: Ooh! Look at me! Positively BRONZED! Just like Acapulco in '62. Thank you, dear!
 asleep 173 frames later | woman: All this glamour is exhausting... I'll just lie back and rest my eyes... Zzz...
-now: Fast asleep, and very, very bronze. Snoring a little.
-take the keycard: Got the keycard.  taken=true, Mom has airbuds,spraytan,poolcard
+now: Fast asleep, and very, very bronze. Snoring a little. Her room keycard's poking out of her housecoat pocket.
+suggested verb: Loot
+loot her keycard: Got the keycard.  taken=true, Mom has airbuds,spraytan,poolcard
 it opens doors: hasKeycard=true

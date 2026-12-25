@@ -36,6 +36,9 @@
 //    security.js  the security room, through the green door at the side: the tapes, and what happened to Norman
 //    agent.js     the other ending: Norman's "gift" in Room 4, the microchip, and who Harold really is
 //    feast.js     if nobody does anything: the men in black give Norman the laxative, take their drive and leave
+//    heater.js    the water heater: turn it off, the clerk sends the guard down to the basement to fix it
+//    vents.js     the air ducts: Adriana crawls in from the basement and spies on the rooms through their vents
+//    harold.js    Gloria's phone at the pool: ring Harold and he walks all the way down to her, and back
 //    roof.js      the roof, and its telescope: every so often the scientist goes up to look at the stars
 //    piranha.js   the scientist's piranhas, in the pool: the kid gets out; and pushing the old woman in
 //    room12.js    Room 12, upstairs: a movie star, and (once he's out of the pool) her son
@@ -104,7 +107,7 @@ const VIEW_TILT = 1.85;        // ...this many px of tilt per px higher (so some
 
 // Verbs laid out in columns, Maniac Mansion style
 const VERBS = [
-  ['Push',  'Open',  'Go',      'Turn on',  'Unlock'],
+  ['Push',  'Open',  'Go',      'Turn on',  'Loot'],
   ['Pull',  'Close', 'Pick up', 'Turn off', 'Use'],
   ['Give',  'Read',  'What is', 'Talk to',  'Fix'],
 ];
@@ -146,6 +149,11 @@ const state = {
   greenKeyTaken: false,       // the green key's off the guard's belt
   greenDoorOpen: false,       // the green door at the side of the motel (security.js)
   tapeSeen: false,            // watched the security tape
+  heaterOff: false,
+  pickleLooted: false,        // the pickle painting, taken off the painter while he was out cold (room3.js)           // the basement water heater's switched off (heater.js)
+  ventOpen: false,            // the basement vent's grille is off: Adriana can crawl into the ducts (vents.js)
+  ventSeen: {},               // rooms she's watched someone being weird in, from a vent
+  ventHeardThugs: false,      // she's overheard the men in black: Norman's in a crate in the penthouse
   room6DoorOpen: false,       // Room 6's door: Skye Malone's, upstairs. Never locked: open a crack (false) or wide (true)
   vbGiven: false,             // Skye gave Ava her spare volleyball, after a rally
   r3WindowFixed: false,       // Dad (as Gus) unstuck Room 3's painted-shut window; the painter gave him the pickle painting
@@ -177,6 +185,7 @@ const state = {
   deliveredAt: null,          // game time the men in black finished talking it over, with the cart up there (penthouse.js)
   feastDone: false,           // nobody spiked the roast in time: they gave Norman the laxative themselves, and got their drive back (feast.js)...
   laxTaken: false,            // ...(the bottle's off the cart)
+  laxFromCart: false,         // ...taken off it by one of us, from under the cart (penthouse.js)
   bowlCarried: false,         // ...(Norman's bowl, on its way out into the middle of the room)
   bowlMoved: false,           // ...(and put down there)
   phPoop: null,               // ...where Norman did his business, in the penthouse
@@ -281,7 +290,10 @@ function shade(hex, k) {                     // darken a '#rrggbb' colour (k = h
 let tNow = 0;   // seconds, updated every frame (used for twinkling)
 
 function activeChar() { return characters[activeIdx]; }
-function currentRoom() { return rooms[activeChar().room]; }
+function currentRoom() { return rooms[viewRoomId()]; }
+// the room on the screen: where the player is, unless the view has cut away somewhere else for a moment (heater.js)
+let cutaway = null;          // { room }
+function viewRoomId() { return cutaway ? cutaway.room : activeChar().room; }
 // how fast everyone walks (the family, everyone else in the motel, and Norman keeping up): 1 = the original pace
 const WALK_SPEED = 1.3;
 let camLook = null;          // { x, until }: the view pans over to look at something for a moment (guard.js)

@@ -275,7 +275,7 @@ function drawRocker() {
   const arm = (side, handOnly) => solid(() => {
     ctx.save();
     ctx.translate(n.x, n.y); ctx.scale(s, s);
-    const TR = torsoRadii(d), hy0 = -(d.footH + d.shin + d.thigh), shY = hy0 - TR.ry * 0.72 - br, shX = TR.rx * 0.69 + d.armW / 2 - 3;
+    const TR = torsoRadii(d), hy0 = -(d.footH + d.shin + d.thigh), shY = hy0 - TR.ry * 0.72 - br, shX = TR.rx * TR.sh + d.armW / 2 - 3;
     const [tx, ty] = side === 1 ? [-4 + Math.cos(-0.55) * 66, hy0 - 10 + Math.sin(-0.55) * 66] : [4, hy0 - 6 + Math.sin(tNow * 14) * 3];
     const [a, e] = armReach(d, side * shX, shY, tx, ty, side);
     if (handOnly) { ctx.beginPath(); ctx.arc(tx, ty, d.hand * 0.95, 0, Math.PI * 2); ctx.clip(); }
@@ -359,7 +359,7 @@ function motelLights(t) {
 }
 const ROCKER_TALK = [
   ["Um, hi. Have you seen a dog?", "Whoa, company! Pull up a speaker, {dude}."],
-  ["We're looking for our dog. A big white Pomeranian.", "Dog... dog... Oh! Something's been howling along to my power ballads all night. Somewhere down the hall."],
+  ["We're looking for our dog. A big white Pomeranian.", "Dog... dog... OH! Little white dude? He came in here and HOWLED along to my power ballad! Perfect harmony, {dude}. Then he split."],
   ["Can you help us look?", "No can do, {dude}. Big gig tomorrow night. I gotta nail this solo."],
   ["Do you know the clerk downstairs?", "That guy? Total buzzkill. Told me to turn it DOWN. Turn it DOWN! Can you believe it?"],
   [null, "Rock on, {dude}."],

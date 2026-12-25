@@ -16,12 +16,12 @@ to back starts after 248 at x=1963 camX=1198
 pool spot x=531 y=279 w=436 h=60 walkX=749
 poolLit=false
 poolLit=true me at 754,351
+  spot iPhone x=449 y=268 w=32 h=30
   spot Quarter x=779 y=348 w=26 h=21
   spot Keycard reader x=735 y=145 w=28 h=40
   spot Beach towel x=560 y=314 w=79 h=64
   spot Pool noodle x=930 y=269 w=136 h=110
-  spot Sunscreen x=455 y=286 w=42 h=34
-  spot Keycard x=361 y=299 w=21 h=17
+  spot Sunscreen x=1292 y=291 w=44 h=35
   spot Rubber duck x=1100 y=323 w=33 h=27
   spot Lifeguard x=1178 y=119 w=67 h=186
   spot Old woman x=367 y=222 w=137 h=81

@@ -64,7 +64,20 @@ function r3PawsBox() {      // where the back stretch of prints is on screen (th
 // a bowl of fruit gone furry, on the end of the bed: the smell
 const R3_FRUIT = { x: 700, d: 92, h: 40 };
 function drawFruitBowl() {
+  if (state.taken.fruit) return;                                                 // (taken: the painter let it go)
   const [px, py] = hallPt(R3_FRUIT.x, R3_FRUIT.h, R3_FRUIT.d), k = 1 / hallZ(R3_FRUIT.d);
+  fruitBowlArt(px, py, k);
+}
+// it can be taken, once you ask: he says it's finished. Nobody will eat it (not even the scientist, lab.js).
+ITEMS.fruit = {
+  name: 'Moldy fruit', wscale: 0.8, the: 'the bowl of moldy fruit',
+  desc: "The painter's still life: 'FRUIT, BECOMING'. It's become. It's become a LOT.",
+  read: "The card says 'STILL LIFE (FRUIT, BECOMING)'. Someone's crossed out BECOMING and written BECAME.",
+  verbs: { 'Use': me => say(me, "Eat it? I'd rather eat the bowl."),
+           'Talk to': me => say(me, "...Something in there is humming." ) },
+  art() { fruitBowlArt(0, 0, 1.2); },
+};
+function fruitBowlArt(px, py, k) {
   for (const [ox, oy, r, c] of [[-9, -8, 7, '#6a7a3a'], [0, -11, 8, '#8a6a3a'], [9, -8, 7, '#5a6a4a'], [-3, -15, 6, '#7a5a5a'], [5, -16, 5, '#6a6a2a']]) {
     circle(px + ox * k, py + oy * k, r * k, c);
   }
@@ -309,6 +322,14 @@ function talkToPainter(me) {
   if (mine) say(me, mine);
   setTimeout(() => say(PAINTER, theirs), mine ? 1500 : 0);
 }
+// the pickle painting: in his back pocket, till he gives it away (or it's taken off him while he's out cold: knockout.js)
+function pickleWithPainter() { return !state.pickleLooted && !state.r3WindowFixed; }
+function lootPainter(me) {
+  if (!pickleWithPainter()) { say(me, "Nothing in his pockets but paint tubes. All of them black."); return; }
+  if (me.items.length >= POCKETS) { say(me, "My pockets are full."); return; }
+  say(me, "What's this in his back pocket... *unroll*... A painting of a PICKLE. The only thing in here that isn't black. ...Sorry, buddy.");
+  setTimeout(() => { if (state.pickleLooted || me.items.length >= POCKETS) return; me.items.push('picklepainting'); setState({ pickleLooted: true }); }, 1800);
+}
 // Gus fixes the window (it's his job), and the painter gives him a painting of a pickle
 function fixRoom3Window(me) {
   if (state.r3WindowFixed) { say(me, "It's fixed. It opens and everything."); return; }
@@ -320,6 +341,10 @@ function fixRoom3Window(me) {
   setState({ r3WindowFixed: true });
   say(me, "Painted shut, huh? A little scraping... a little elbow grease... *hnngh*... THERE. Gus, you've still got it.");
   setTimeout(() => say(PAINTER, "Air. AIR! Gus... you have given me the night. The smell... it is leaving. Or I am leaving it. Either way."), 3200);
+  if (state.pickleLooted) {                                    // (it's already been taken off him)
+    setTimeout(() => say(PAINTER, "I would give you my pickle. But my pickle is gone. Taken while I slept. The pickle has left me, as all green things do."), 7600);
+    return;
+  }
   setTimeout(() => {
     say(PAINTER, "Please, take this. A pickle. It is the only thing I have ever painted that was not black. It frightens me. It should be with someone who fixes things.");
     if (me.items.length < POCKETS) me.items.push('picklepainting');
@@ -344,7 +369,9 @@ rooms.room3 = {
   floor: { top: 345, bottom: 396, vpY: FOYER_VPY, minX: motelMinX, maxX: motelMaxX, minY: x => 345 },
   spots: [
     npcSpot(PAINTER, { walkX: 280, walkY: 360,
-      koDesc: "The painter's asleep on the drop cloth, beret over one eye. He looks peaceful. It's unsettling.",
+      get koDesc() { return "The painter's asleep on the drop cloth, beret over one eye. He looks peaceful. It's unsettling." + (pickleWithPainter() ? " There's a little rolled-up canvas sticking out of his back pocket. It's GREEN." : ""); },
+      koVerbs: { 'Loot': lootPainter },
+      lootLeft: pickleWithPainter,
       desc: "A man in a black turtleneck and a beret, staring into a black canvas. He hasn't blinked in a while.",
       verbs: { 'Talk to': talkToPainter, 'Give': giveToPainter,
                'Push': me => say(PAINTER, "Push me if you must. I am already falling."), 'Pull': me => say(PAINTER, "Pull. Push. In the end, it is all the same direction."),
@@ -384,10 +411,15 @@ rooms.room3 = {
                'Fix': fixRoom3Window, 'Use': (me, item) => item ? say(me, "That won't get the paint off.") : fixRoom3Window(me),
                'Push': me => state.r3WindowFixed ? say(me, "It's already up.") : say(me, "Nnngh. Nope. It's painted solid."),
                'Read': me => say(me, "Under the frame it says 'MOON, BORROWED'.") } },
-    { name: 'Fruit bowl', get x() { return hallPt(R3_FRUIT.x, R3_FRUIT.h, R3_FRUIT.d)[0] - 22; }, get y() { return hallPt(R3_FRUIT.x, R3_FRUIT.h, R3_FRUIT.d)[1] - 32; },
+    { name: 'Fruit bowl', gone: () => !!state.taken.fruit, get x() { return hallPt(R3_FRUIT.x, R3_FRUIT.h, R3_FRUIT.d)[0] - 22; }, get y() { return hallPt(R3_FRUIT.x, R3_FRUIT.h, R3_FRUIT.d)[1] - 32; },
       w: 44, h: 38, walkX: 700, walkY: 356,
       desc: "A bowl of fruit, grey and furry with mold. Some of it is moving. Oh, THAT'S the smell.",
-      verbs: { 'Pick up': me => say(me, "I'm not touching that. It might touch back."),
+      verbs: { 'Pick up': me => {
+                 if (isKO(PAINTER) || PAINTER.room !== me.room) { say(me, "Ugh. ...OK. Holding my breath."); setTimeout(() => pickUpItem(me, 'fruit'), 1400); return; }
+                 say(me, "Can I... take this?");
+                 setTimeout(() => say(PAINTER, "Take it? ...Yes. YES. It is finished. 'FRUIT, BECAME.' Go, show the world."), 1300);
+                 setTimeout(() => pickUpItem(me, 'fruit'), 5200);
+               },
                'Read': me => say(me, "There's a card: 'STILL LIFE (FRUIT, BECOMING)'. It's definitely still becoming."),
                'Talk to': me => say(PAINTER, "Do not disturb it. It is becoming."),
                'Use': me => say(me, "Use it how? As a warning?"),

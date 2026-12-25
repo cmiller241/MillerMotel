@@ -1,5 +1,5 @@
 // Getting Norman out. He's in a dog crate in the penthouse, by the couch, padlocked; the little key
-// is under one of the couch cushions. Open the crate and he follows whoever let him out, from room
+// is on the counter under the TV (penthouse.js). Open the crate and he follows whoever let him out, from room
 // to room (up and down in the elevator too). Get him out of the hotel, and that's the game.
 //
 // But the two men in black are always in the penthouse. Three ways to get them out of the way:
@@ -78,7 +78,7 @@ function startMeal() {
 function mealSeat(n) { const [x, y] = hallPt(n === THUG ? CART.x - 22 : CART.x + CART_W + 22, 0, CART.d + CART_D * 0.6); return [x, y]; }
 function bathDoorPt() { const [x, y] = hallPt(MR.X0 + 34, 0, (PH_BEDROOM.d0 + PH_BEDROOM.d1) / 2 + 14); return [x, y]; }
 function stepBoth(pt, speed, dt) { let done = true; for (const n of THUGS()) { const [x, y] = pt(n); if (!npcStep(n, x, y, speed, dt)) done = false; } return done; }
-function whoSees() { return cartRider() && cartRider().room === 'penthouse' ? cartRider() : characters.find(c => c.room === 'penthouse' && !isDown(c)); }
+function whoSees() { return cartRider() && cartRider().room === 'penthouse' ? cartRider() : characters.find(c => c.room === 'penthouse' && !isDown(c) && !c.inVent); }
 function finishMeal(quietly) {                     // eaten: off to the bathroom, or down for good
   setState({ roastEaten: true, cartLoaded: false });
   if (state.roastSpiked === 'laxative') {
@@ -171,7 +171,7 @@ function untie(me, other) {
 function tiedClick(me, other, verb) {
   if (verb === 'What is') { say(me, "Tied up with curtain cord, with a sock stuffed in their mouth, lying on the floor."); return; }
   if (verb === 'Talk to') { say(me, "Are you okay?"); setTimeout(() => say(other, "Get me out of these ropes!"), 1300); return; }
-  if (['Open', 'Pull', 'Use', 'Pick up', 'Fix', 'Unlock', 'Push'].includes(verb)) { untie(me, other); return; }
+  if (['Open', 'Pull', 'Use', 'Pick up', 'Fix', 'Unlock', 'Loot', 'Push'].includes(verb)) { untie(me, other); return; }
   if (verb === 'Go') { walkTo(me, other.x + (me.x < other.x ? -70 : 70) * charScale(other), other.y + 6); return; }
   say(me, "They need untying, not that.");
 }
@@ -198,11 +198,19 @@ function drawGameOver() {
   ctx.restore();
 }
 
+// the key's spot, on the counter under the TV (in front of the counter's own spot)
+rooms.penthouse.spots.splice(rooms.penthouse.spots.findIndex(s => s.name === 'Counter'), 0,
+  itemSpot('cagekey', () => { const [x, y] = hallPt(PH_KEY.x, PH_CONSOLE.h, PH_KEY.d); return { x, y, k: 1 / hallZ(PH_KEY.d) }; },
+    () => { const [x, y] = hallPt(PH_CONSOLE.x0 - 40, 0, PH_KEY.d + 30); return { x, y }; }, { verbs: { 'Pick up': me => takeCageKey(me) } }));
+
 // ---------- the crate, the key and Norman ----------
 function searchCouch(me) {
-  if (state.taken.cagekey) { say(me, "Nothing else under the cushions. Just fur. SO much fur."); return; }
-  say(me, "Under the cushions: white fur, a TV remote, half a dog biscuit, and... a little brass key!");
-  setTimeout(() => pickUpItem(me, 'cagekey'), 1800);
+  say(me, "Under the cushions: white fur, a TV remote, and half a dog biscuit. SO much fur.");
+}
+// the key, on the counter under the TV
+function takeCageKey(me) {
+  if (state.taken.cagekey) { say(me, "There's nothing else on the counter."); return; }
+  pickUpItem(me, 'cagekey');
 }
 function openCage(me, item) {
   if (state.normanFree) { say(me, "It's open. Norman's out!"); return; }
@@ -228,20 +236,41 @@ function updateNorman(dt) {
   if (n.hold) { n.moving = false; return; }       // (staying put: agent.js)
   const c = n.follow;
   const behind = () => { const s = charScale(c), f = c.facing || 1; return [c.x - f * 58 * s, c.y + 5]; };
+  if (c.inVent) { n.moving = false; return; }    // (Adriana's up in the air ducts: he waits for her: vents.js)
   if (n.room !== c.room) {                        // they've gone through a door, or up or down in the elevator: so has he
     n.room = c.room;
     n.since = tNow;                               // (when he came in: agent.js)
     [n.x, n.y] = behind();
+    if (c.room === 'upstairs') { const p = c.p3 || { x: 0, z: HALL.HZ1 + 110 }, { x, z } = hallClamp(p.x - 50, p.z - 40); n.p3 = { x, z }; n.moving = false; syncHallPerson(n); }
     return;
   }
-  if (c.room === 'upstairs') return;              // (in the hall upstairs he just keeps up)
+  if (c.room === 'upstairs') { followInHall(n, c, dt); return; }   // (the hall's 3D: he walks its floor plan)
   const [tx, ty] = behind(), dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy);
-  const step = (240 + 80 * Math.min(1, d / 200)) * WALK_SPEED * charScale(c) * dt;
-  n.moving = d > 6;
-  if (!n.moving) { n.phase = 0; return; }
-  if (Math.abs(dx) > 2) n.f = dx > 0 ? 1 : -1;
+  const step = Math.min((240 + 80 * Math.min(1, d / 200)) * WALK_SPEED * charScale(c), d * 5) * dt;   // (easing in as he closes up: he keeps pace, not dashing and stopping)
+  // (steady, not jittery: he sets off once he's dropped a little way behind, and keeps going till he's caught up;
+  // his legs go round with the ground he covers; and he only turns round for a real change of direction)
+  if (!n.moving && d > 16) n.moving = true;
+  if (n.moving && d < 2) { n.moving = false; n.phase = 0; }
+  if (!n.moving) { if (Math.abs(c.x - n.x) > 12) n.f = c.x > n.x ? 1 : -1; return; }   // (stood still: looking at them)
+  const moved = Math.min(d, step);
+  if (Math.abs(dx) > 10 && Math.abs(dx) > moved * 0.5) n.f = dx > 0 ? 1 : -1;
   if (d <= step) { n.x = tx; n.y = ty; } else { n.x += dx / d * step; n.y += dy / d * step; }
-  n.phase += dt * 16;
+  n.phase += moved / (5 * scaleAt(n.room, n.y) * 1.15);
+}
+// in the hall upstairs: he trots after them on its floor plan (n.p3), staying a little way behind
+function followInHall(n, c, dt) {
+  if (!c.p3 || !n.p3) return;
+  const dx = c.p3.x - n.p3.x, dz = c.p3.z - n.p3.z, d = Math.hypot(dx, dz), gap = 60;
+  if (!n.moving && d > gap + 20) n.moving = true;
+  if (n.moving && d <= gap) { n.moving = false; n.phase = 0; }
+  if (n.moving) {
+    const moved = Math.min(d - gap, (260 + 80 * Math.min(1, d / 200)) * WALK_SPEED * dt);
+    const { x, z } = hallClamp(n.p3.x + dx / d * moved, n.p3.z + dz / d * moved);    // (round the stairwell, not across it)
+    n.p3 = { x, z };
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dz) * 0.3) n.f = dx > 0 ? 1 : -1;
+    n.phase += moved / (5 * 1.15);
+  } else if (Math.abs(dx) > 12) n.f = dx > 0 ? 1 : -1;
+  syncHallPerson(n);                              // (his screen spot, for his barks)
 }
 function drawFollowNorman() {
   const n = NORMAN, k = scaleAt(n.room, n.y) * 1.15;
@@ -256,7 +285,7 @@ function drawFollowNorman() {
 // ---------- the crate, drawn in the penthouse (drawPenthouse calls this) ----------
 function drawCage() {
   const C = CAGE;
-  if (!state.normanFree && !NORMAN.loose) {        // Norman, inside, looking out at us
+  if (typeof TAPE_VIEW !== 'undefined' && TAPE_VIEW.on ? TAPE_VIEW.normanIn : !state.normanFree && !NORMAN.loose) {   // Norman, inside, looking out at us (on the security tape: once he's caught)
     const [nx, ny] = hallPt((C.x0 + C.x1) / 2 - 4, 0, (C.d0 + C.d1) / 2 + 6), k = scaleAt('penthouse', ny) * 1.05;
     ctx.save(); ctx.translate(nx - 24 * k, ny); ctx.scale(k, k); drawPomSide(0, false); ctx.restore();
   }
@@ -267,7 +296,7 @@ function drawCage() {
   for (let d = C.d0; d <= C.d1 + 0.1; d += (C.d1 - C.d0) / 5) bar(hallPt(C.x1, 0, d), hallPt(C.x1, C.h, d));                                                    // the side we can see
   for (const h of [0, C.h * 0.5, C.h]) { bar(hallPt(C.x0, h, C.d1), hallPt(C.x1, h, C.d1)); bar(hallPt(C.x1, h, C.d0), hallPt(C.x1, h, C.d1)); }
   const dx0 = C.x0 + 22, dx1 = C.x1 - 22;                                                                                                            // the door
-  if (state.normanFree) {                                                                                                                            // ...swung open
+  if (state.normanFree && !(typeof TAPE_VIEW !== 'undefined' && TAPE_VIEW.on)) {                                                                     // ...swung open
     ctx.strokeStyle = '#3a3a44'; ctx.lineWidth = 2.5;
     const a = hallPt(dx1, 0, C.d1), b = hallPt(dx1, C.h - 6, C.d1), c2 = hallPt(dx1 + 18, C.h - 6, C.d1 + 26), d2 = hallPt(dx1 + 18, 0, C.d1 + 26);
     ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c2[0], c2[1]); ctx.lineTo(d2[0], d2[1]); ctx.closePath(); ctx.stroke();
@@ -346,7 +375,7 @@ function updateEscape(dt) {
   if (feastReady()) { startFeast(); return; }                         // nobody did anything about that roast (feast.js)
   updateLeaving(dt);                                                  // ...and off they go, with their drive
   if (thugsWatching()) {                                              // anyone out in the open up there gets caught
-    const me = characters.find(c => c.room === 'penthouse' && !c.underCart && !isDown(c));
+    const me = characters.find(c => c.room === 'penthouse' && !c.underCart && !c.inVent && !isDown(c));
     if (me) { startCaught(me); return; }
   }
   if (state.normanFree && NORMAN.follow && !HOTEL_ROOMS.includes(NORMAN.room) && rooms[NORMAN.room]) startEnding(NORMAN.follow);

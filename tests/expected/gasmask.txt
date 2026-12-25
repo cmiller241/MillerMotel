@@ -1,0 +1,16 @@
+on the desk: true
+what is it: A rubber gas mask with big round goggles and a filter on the front. 'EMERGENCY USE ONLY'.
+pick it up: Got the gas mask.
+  Dad has: gasmask | still on the desk? false
+read it: Stenciled on the strap: 'PROPERTY OF MOTEL SECURITY. EMERGENCY USE ONLY. NOT A TOY. THIS MEANS YOU, GARY.'
+put it on: *snap* *hhhhh... hhhhh...* How do I look? Don't answer that. | masked=true
+take it off: *pop* Ahh. Fresh air. And my face back. | masked=false
+turn it on: *snap* *hhhhh... hhhhh...* How do I look? Don't answer that. | masked=true
+the gas: Dad asleep? false | Mom asleep? false | guard asleep? true | haze on? true
+Dad walks the foyer in it: asleep? false
+Mom walks in without one: asleep? true | until the gas clears? true
+Dad takes it off: *pop* Ahh, fresh-- ...wait, the gas--
+  asleep? true
+cleared: Dad asleep? false | Mom asleep? false
+walk in after: asleep? false
+put it on after: *snap* *hhhhh... hhhhh...* How do I look? Don't answer that.

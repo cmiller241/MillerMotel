@@ -47,6 +47,7 @@ out.push('Ava uses the towel: ' + (ava.speech = null, useItem(ava, 'towel', 'Wha
 
 // Mom comes in while they're out
 activeIdx = 1;
+mom.items.push('gasmask'); mom.masked = true;   // (the gas is still about: she's in the mask from security)
 Object.assign(mom, { room: 'foyer', x: 400, y: 340 }); snapCamera();
 const f = n => rooms.foyer.spots.find(s => s.name === n);
 out.push('what is the clerk: ' + act(mom, f('Clerk'), 'What is'));

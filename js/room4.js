@@ -143,11 +143,8 @@ function drawRoom4() {
       ctx.beginPath(); ctx.moveTo(px - 2 * k, py); ctx.lineTo(px + 2 * k, py); ctx.stroke();
     } }
 
-  // the bed, neatly made (his side), with a quilt
+  // the bed, neatly made (his side), with a quilt: its headboard, then the nightstand beside it, then the rest of the bed (in front of the nightstand)
   mrBox(R4_BED.x0, R4_BED.x1, 0, 6, 92, '#5a3a24', '#6a4630', '#4a3020');
-  mrBox(R4_BED.x0 - 2, R4_BED.x1 + 2, 6, R4_BED.d, 40, '#d8c8a8', '#a86a5a', '#985a4a');
-  mrBox(R4_BED.x0 + 10, R4_BED.x0 + 80, 10, 30, 52, '#f2efe6', '#e8e2d4', '#d8d2c4', 40);   // pillows
-  mrBox(R4_BED.x0 + 100, R4_BED.x1 - 10, 10, 30, 52, '#f2efe6', '#e8e2d4', '#d8d2c4', 40);
 
   // the nightstand: a lamp, and Harold's phone, face up, lit with a new message
   mrBox(R4_STAND.x0, R4_STAND.x1, R4_STAND.d0, R4_STAND.d1, R4_STAND.h, '#6a4630', '#5a3a24', '#4a3020');
@@ -158,6 +155,10 @@ function drawRoom4() {
     const [px, py] = hallPt(R4_PHONE_X, R4_STAND.h, 26), k = 1 / hallZ(26);
     if (!state.taken.haroldphone) { ctx.fillStyle = '#18181c'; ctx.fillRect(px - 5 * k, py - 3 * k, 10 * k, 4 * k);
       glow(() => { ctx.fillStyle = '#8ac8f0'; ctx.fillRect(px - 4 * k, py - 2.5 * k, 8 * k, 2.5 * k); }); } }
+
+  mrBox(R4_BED.x0 - 2, R4_BED.x1 + 2, 6, R4_BED.d, 40, '#d8c8a8', '#a86a5a', '#985a4a');
+  mrBox(R4_BED.x0 + 10, R4_BED.x0 + 80, 10, 30, 52, '#f2efe6', '#e8e2d4', '#d8d2c4', 40);   // pillows
+  mrBox(R4_BED.x0 + 100, R4_BED.x1 - 10, 10, 30, 52, '#f2efe6', '#e8e2d4', '#d8d2c4', 40);
 
   // three wooden crosses on the wall over the dresser (his; the motel isn't the type)
   for (const c of R4_CROSSES) {
@@ -176,7 +177,7 @@ function drawRoom4() {
 
   drawWorldItem('kogas', r4GasAt);
   drawBible();
-  if (HAROLD.room === 'room4') drawNPC(HAROLD);
+  if (HAROLD.room === 'room4' && !HAROLD.roaming) drawNPC(HAROLD);   // (on his way out or in, he's drawn with the people: harold.js)
 }
 
 // Harold's Bible, open on a little wooden book rest on the dresser (tilted toward the room, or
@@ -301,7 +302,7 @@ function drawRoom4Plate(u, G) {
 
 // ---- Harold ----
 const HAROLD_TALK = [
-  ["Hi. Have you seen a dog?", "A dog? No, friend, I'm sorry. But I'll keep an eye out, and I'll pray you find him. Lost things have a way of being found."],
+  ["Hi. Have you seen a dog?", "A dog? Why, yes! A little white fella came trotting in here earlier. I blessed him, and off he went, back out the door. I'll pray you find him. Lost things have a way of being found."],
   ["Are you a preacher?", "Thirty-one years. A little church with a big potluck. The coffee is terrible and the people are wonderful."],
   ["Your wife's down at the pool.", "Moonbathing, I expect. Gloria's been chasing a tan since Eisenhower. I love that woman. I just wish she'd give her heart half the attention she gives her complexion. ...Don't tell her I said so."],
   ["That's a lot of lotion.", "Forty-one bottles. I counted. Now, I'm not judging. Lord knows I've got my own vices. Mine just don't come in coconut."],
@@ -310,7 +311,8 @@ const HAROLD_TALK = [
   [null, "God bless you, friend. And mind the stairs on your way out."],
 ];
 function giveToHarold(me, item) {
-  if (item === 'microchip' || item === 'harddrive') { startAgent(me, item); return; }          // who he really is (agent.js)
+  if (item === 'microchip' || item === 'harddrive') { startAgent(me, item); return; }
+  if (item === 'attractor') { useAttractor(me); return; }                                       // (his key: lab.js)          // who he really is (agent.js)
   const lines = {
     spraytan: "Oh, don't let Gloria see that. She'd have us both orange by breakfast.",
     sunscreen: "Bless you, but Gloria would sooner set it on fire. She wants MORE sun, not less.",
@@ -353,7 +355,8 @@ rooms.room4 = {
   spots: [
     npcSpot(HAROLD, { walkX: 400, walkY: 366, gone: () => HAROLD.room !== 'room4',
       get koDesc() { return "Harold's asleep in his robe, hands folded on his chest like he's practising for something." + (state.taken.casekey ? "" : " Something jingles in his pocket when he snores."); },
-      koVerbs: { 'Pick up': pickHaroldsPocket, 'Open': pickHaroldsPocket, 'Use': pickHaroldsPocket },
+      koVerbs: { 'Pick up': pickHaroldsPocket, 'Open': pickHaroldsPocket, 'Use': pickHaroldsPocket, 'Loot': pickHaroldsPocket },
+      lootLeft: () => !state.taken.casekey,
       desc: "A kindly older man in a long black preacher's robe and a white collar. He has the face of someone who's done a lot of funerals and a lot of weddings. Something jingles in his pocket.",
       verbs: { 'Talk to': me => converse(me, HAROLD, HAROLD_TALK), 'Give': giveToHarold,
                'Open': me => say(HAROLD, "My robe stays on, friend. Thank you."),

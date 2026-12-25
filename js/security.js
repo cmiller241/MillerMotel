@@ -226,137 +226,159 @@ function tapeRoom(wall, floor, trim) {
 }
 const tLerp = (a, b, u) => a + (b - a) * clamp(u, 0, 1);
 const tSpan = (t, t0, t1) => clamp((t - t0) / (t1 - t0), 0, 1);
+// The tape shows the real rooms: each clip draws its room as the game does (the camera at cam), with
+// the people in it put back the way they were at the start of the night (on their spots, awake),
+// then Norman and anyone moving on top, at the room's own floor positions (P(x, d, h): a point in
+// the room, and the size someone standing there is drawn). show: who the room draws on their spot,
+// and how (facing, pose).
+const TAPE_VIEW = { on: false, normanIn: false };          // (drawCage: is Norman in his crate yet, on the tape)
+function tapeIn(roomId, cam, show, fn, st = {}) {         // st: how things were on the tape (doors open): put back after
+  const keep = { camX, drawNPC, drawRocker, isKO }, stWas = {};
+  for (const k of Object.keys(st)) stWas[k] = state[k];
+  Object.assign(state, st);
+  const was = new Map([...show.keys()].map(n => [n, { room: n.room, roaming: n.roaming, behindDesk: n.behindDesk }]));
+  for (const n of show.keys()) Object.assign(n, { room: roomId, roaming: false });
+  camX = cam; isKO = () => false; drawRocker = () => {}; TAPE_VIEW.on = true;
+  drawNPC = n => { if (!show.has(n)) return; placeNPC(n); tapePerson(n, n.x, n.y, Object.assign({ s: scaleAt(roomId, n.y) }, show.get(n))); };
+  ctx.save(); ctx.translate(-cam, 0);
+  try {
+    rooms[roomId].draw();
+    const P = (x, d, h = 0) => { const [px, py] = hallPt(x, h, d); return { x: px, y: py, k: scaleAt(roomId, hallPt(x, 0, d)[1]) }; };
+    fn(P, keep);
+  } finally {
+    ctx.restore();
+    camX = keep.camX; drawNPC = keep.drawNPC; drawRocker = keep.drawRocker; isKO = keep.isKO; TAPE_VIEW.on = false; TAPE_VIEW.normanIn = false;
+    for (const [n, v] of was) Object.assign(n, v);
+    Object.assign(state, stWas);
+  }
+}
+// a path through a room: [[t, x, d], ...] (and h, up the stairs): where he is at time t, which way he's facing, and whether he's moving
+function tapePath(pts, t) {
+  if (t <= pts[0][0]) return { x: pts[0][1], d: pts[0][2], h: pts[0][3] || 0, f: Math.sign(pts[1][1] - pts[0][1]) || 1, run: false };
+  for (let i = 1; i < pts.length; i++) {
+    const [t0, x0, d0, h0 = 0] = pts[i - 1], [t1, x1, d1, h1 = 0] = pts[i];
+    if (t <= t1) { const u = tSpan(t, t0, t1); return { x: tLerp(x0, x1, u), d: tLerp(d0, d1, u), h: tLerp(h0, h1, u), f: Math.sign(x1 - x0) || (pts[i + 1] ? Math.sign(pts[i + 1][1] - x1) : 1) || 1, run: x1 !== x0 || d1 !== d0 }; }
+  }
+  const l = pts[pts.length - 1];
+  return { x: l[1], d: l[2], h: l[3] || 0, f: Math.sign(l[1] - pts[pts.length - 2][1]) || 1, run: false };
+}
+const tapeDogOn = (P, path, t, ph, tilt = 0, lift = 0) => { const q = tapePath(path, t), p = P(q.x, q.d, q.h); tapeDogAt(p, q.f, q.run ? ph : 0, q.run, tilt, lift); return q; };
+const DOOR_IN = d => (d.d0 + d.d1) / 2;                     // the middle of a door in a side wall
+const tapeDogAt = (p, f, ph, run, tilt = 0, lift = 0) => tapeDog(p.x, p.y - lift * p.k, f, ph, run, p.k * 1.1, tilt);
 const TAPE_CLIPS = [
   { cam: 'CAM 7  BASEMENT', min: 2, dur: 5.5,
     lines: [[1.3, NORMAN, "Woof!"], [3.0, NORMAN, "*sniff sniff*... *sniff*"]],
     draw(t) {
-      tapeRoom('#4e4e48', '#3a3a36');
-      ctx.strokeStyle = 'rgba(0,0,0,0.2)'; ctx.lineWidth = 1;
-      for (let y = 20; y < 240; y += 28) for (let x = (y / 28 % 2) * 40; x < W; x += 80) ctx.strokeRect(x, y, 80, 28);   // cinder blocks
-      ctx.fillStyle = '#1e2a4a'; ctx.fillRect(120, 40, 140, 56); ctx.strokeStyle = '#2a2a26'; ctx.lineWidth = 5; ctx.strokeRect(120, 40, 140, 56);   // the little window
-      ctx.fillStyle = '#d8d8d0'; ctx.fillRect(620, 170, 90, 100); ctx.fillRect(720, 170, 90, 100);                                          // washer, dryer
-      ctx.fillStyle = '#5a5a60'; ctx.beginPath(); ctx.arc(665, 220, 26, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(765, 220, 26, 0, Math.PI * 2); ctx.fill();
-      if (t < 0.9) {                                                     // squeezing in through the window, and dropping
-        const u = tSpan(t, 0.35, 0.9);
-        tapeDog(190, tLerp(96, 350, u * u), 1, 0, false, 1.2, u * 2);
-        if (t < 0.35) { ctx.fillStyle = '#fbfaf6'; ctx.beginPath(); ctx.ellipse(190, 84, 30, 14, 0, 0, Math.PI * 2); ctx.fill(); }
-      } else if (t < 2.2) tapeDog(190, 350, 1, 0, false, 1.2, Math.sin(t * 30) * 0.08 * (t < 1.6));   // a good shake
-      else tapeDog(tLerp(190, 1040, tSpan(t, 2.2, 5.3)), 350, 1, t * 14, true);
+      tapeIn('basement', 0, new Map(), P => {
+        const zc = (BSMT_WIN.z0 + BSMT_WIN.z1) / 2, dw = (1 - zc) / FOYER_UNIT_Z;        // the window, high in the left wall
+        const [wx, wy] = sideWallPt(zc, BSMT_WIN.h0 + 6, -1), land = P(FOYER_BL + 50, dw + 30);
+        if (t < 0.9) {                                                     // squeezing in through the window, and dropping
+          const u = tSpan(t, 0.35, 0.9);
+          tapeDog(tLerp(wx + 10, land.x, u), tLerp(wy, land.y, u * u), 1, 0, false, land.k * 1.1, u * 2);
+        } else if (t < 2.2) tapeDogAt(land, 1, 0, false, Math.sin(t * 30) * 0.08 * (t < 1.6));   // a good shake
+        else { const u = tSpan(t, 2.2, 5.3), q = P(tLerp(FOYER_BL + 50, 1300, u), tLerp(dw + 30, 160, u)); tapeDogAt(q, 1, t * 14, true); }   // and off, nose down
+      });
     } },
   { cam: 'CAM 1  LOBBY', min: 9, dur: 6.5,
     lines: [[1.0, CLERK, "Is that... a DOG? In MY lobby?!"], [2.7, CLERK, "Security! SECURITY!"], [3.8, GUARD, "Hey! HEY! Get back here!"]],
     draw(t) {
-      tapeRoom('#5a2a34', '#2a2228', '#2a1418');
-      ctx.fillStyle = '#7a1a2a'; for (let x = 10; x < W; x += 36) ctx.fillRect(x, 0, 8, 240);           // wallpaper stripes
-      ctx.fillStyle = '#c9a646'; ctx.fillRect(470, 20, 20, 60); circle(480, 90, 16, '#ffd36a');         // a chandelier
-      tapePerson(CLERK, 430, 300, { f: 1, s: 0.85 });
-      ctx.fillStyle = '#4a2c1a'; ctx.fillRect(300, 250, 300, 70); ctx.fillStyle = '#5e3a22'; ctx.fillRect(292, 244, 316, 12);   // the desk, in front of him
-      const gx = t < 3.6 ? 760 : tLerp(760, 1180, tSpan(t, 3.6, 6.3));
-      tapePerson(GUARD, gx, 342, { f: 1, s: 0.95, walk: t < 3.6 ? null : t * 16 });
-      tapeDog(tLerp(-80, 1080, tSpan(t, 0.3, 4.2)), 372, 1, t * 16, true);
+      const lift = ELEV.x + ELEV.w / 2;
+      tapeIn('foyer', 360, new Map([[CLERK, { f: 1 }]]), P => {           // (up from the basement in the elevator, out across the lobby, and up the stairs)
+        const chase = tSpan(t, 3.6, 5.2), g = P(tLerp(GUARD.at.x, STAIR.cx - 60, chase), tLerp(GUARD.at.d, 100, chase));
+        tapePerson(GUARD, g.x, g.y, { f: 1, s: g.k, walk: t < 3.6 || t > 5.2 ? null : t * 16 });
+        if (t < 4.9) tapeDogOn(P, [[0.3, lift, 6], [1.0, lift, 40], [2.6, STAIR.cx, 96], [3.2, STAIR.cx, 92], [4.9, STAIR.cx, 10, 230]], t, t * 16);
+      }, { elevatorOpen: t < 1.6 ? 'foyer' : null, elevatorAt: 'foyer' });
     } },
   { cam: 'CAM 8  ROOM 4', min: 15, dur: 6.5,
     lines: [[2.2, HAROLD, "Well, bless you, little fella. Are you lost?"], [4.3, HAROLD, "...Go in peace, little lamb. Er. Little dog."]],
     draw(t) {
-      tapeRoom('#8a7a5a', '#5a4a3a');
-      ctx.fillStyle = '#e8e4dc'; ctx.fillRect(660, 200, 240, 80); ctx.fillStyle = '#7a3a3a'; ctx.fillRect(660, 230, 240, 60);   // the bed
-      ctx.fillStyle = '#3a2a1a'; ctx.fillRect(420, 70, 70, 90); ctx.fillStyle = '#d8c8a0'; ctx.fillRect(452, 82, 6, 66); ctx.fillRect(432, 104, 46, 6);   // a picture: a cross
-      tapePerson(HAROLD, 560, 345, { f: -1 });
-      const dx = t < 4.9 ? tLerp(-80, 440, tSpan(t, 0.2, 2.0)) : tLerp(440, -100, tSpan(t, 4.9, 6.4));
-      tapeDog(dx, 365, t < 4.9 ? 1 : -1, t * 15, t < 2.0 || t > 4.9);
+      tapeIn('room4', 0, new Map([[HAROLD, { f: 1 }]]), P => {                 // (in through the door in the right wall, and back out)
+        tapeDogOn(P, [[0.2, MR.X1 - 4, DOOR_IN(R4_DOOR)], [2.0, 590, 150], [4.9, 590, 150], [6.4, MR.X1 - 4, DOOR_IN(R4_DOOR)]], t, t * 15);
+      }, { room4DoorOpen: true });
     } },
   { cam: 'CAM 9  ROOM 6', min: 21, dur: 6,
     lines: [[1.2, NORMAN, "Woof! Woof!"], [2.6, SKYE, "Ha! You want in on this? Sorry, pup. No paws on the ball."], [4.8, SKYE, "...Okay. ONE bump."]],
     draw(t) {
-      tapeRoom('#8a9eb6', '#4a5a52');
-      ctx.fillStyle = '#1a2a4a'; ctx.fillRect(140, 60, 80, 110); ctx.fillStyle = '#f2c83a'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('SKY HIGH', 180, 80);   // her poster
-      tapePerson(SKYE, 560, 345, { f: -1, pose: 'set' });
-      const u = (t * 0.85) % 1, by = 345 - 175 - Math.sin(u * Math.PI) * 70;
-      if (t < 5.2) drawVolleyball(552, by, 14, t * 6);
-      else { const v = tSpan(t, 5.2, 6); drawVolleyball(tLerp(552, 420, v), tLerp(170, 300, v) - Math.sin(v * Math.PI) * 80, 14, t * 8); }
-      tapeDog(420, 362 - Math.abs(Math.sin(t * 5)) * 18 * (t > 1 && t < 5), 1, 0, false);
+      tapeIn('room6', 0, new Map([[SKYE, { f: -1, pose: 'set' }]]), P => {
+        const sk = P(SKYE.at.x, SKYE.at.d), dog = P(400, 150);
+        const u = (t * 0.85) % 1, top = sk.y - (SKYE.dims.height + 30) * sk.k;
+        if (t < 5.2) drawVolleyball(sk.x - 6 * sk.k, top - Math.sin(u * Math.PI) * 70 * sk.k, 14 * sk.k, t * 6);
+        else { const v = tSpan(t, 5.2, 6); drawVolleyball(tLerp(sk.x, dog.x, v), tLerp(top, dog.y - 60 * dog.k, v) - Math.sin(v * Math.PI) * 80 * sk.k, 14 * sk.k, t * 8); }
+        if (t < 1.0) tapeDogOn(P, [[0, MR.X0 + 4, DOOR_IN(R6_DOOR)], [1.0, 400, 150]], t, t * 16);   // (in through the door)
+        else tapeDogAt(dog, 1, 0, false, 0, Math.abs(Math.sin(t * 5)) * 18 * (t > 1 && t < 5));
+      }, { room6DoorOpen: true });
     } },
   { cam: 'CAM 10  ROOM 3', min: 26, dur: 6.5,
     lines: [[2.0, PAINTER, "My PAINT! You... you..."], [3.8, PAINTER, "...You've made the floor a MASTERPIECE. Come back! I'll call it 'Dog'!"]],
     draw(t) {
-      tapeRoom('#d8d0c0', '#7a6a5a');
-      ctx.fillStyle = '#5a3a22'; ctx.fillRect(640, 120, 8, 200); ctx.fillRect(700, 120, 8, 200); ctx.fillStyle = '#f2efe6'; ctx.fillRect(610, 110, 130, 110);   // easel and canvas
-      ctx.fillStyle = '#16161a'; ctx.fillRect(630, 130, 90, 70);                                                                    // (it's all black)
-      tapePerson(PAINTER, 780, 345, { f: -1 });
-      ctx.fillStyle = '#8a8a7a'; ctx.save(); ctx.translate(300, 368); ctx.rotate(1.4); ctx.fillRect(-16, -20, 32, 40); ctx.restore();   // a tipped-over can...
-      ctx.fillStyle = '#40c050'; ctx.beginPath(); ctx.ellipse(330, 372, 46, 12, 0, 0, Math.PI * 2); ctx.fill();                      // ...of green
-      const dx = tLerp(-80, 1060, tSpan(t, 0.4, 5.6));
-      ctx.fillStyle = '#40c050';
-      for (let px = 380; px < dx - 30; px += 34) { ctx.beginPath(); ctx.ellipse(px, 372 + ((px / 34) % 2 ? 5 : -5), 6, 4, 0, 0, Math.PI * 2); ctx.fill(); }   // green paw prints
-      tapeDog(dx, 372, 1, t * 16, true);
+      tapeIn('room3', 0, new Map([[PAINTER, { f: 1 }]]), P => {
+        const can = P(300, 150);
+        ctx.fillStyle = '#8a8a7a'; ctx.save(); ctx.translate(can.x - 24 * can.k, can.y - 4 * can.k); ctx.rotate(1.4); ctx.fillRect(-12 * can.k, -15 * can.k, 24 * can.k, 30 * can.k); ctx.restore();   // a tipped-over can...
+        ctx.fillStyle = '#40c050'; ctx.beginPath(); ctx.ellipse(can.x, can.y, 36 * can.k, 9 * can.k, 0, 0, Math.PI * 2); ctx.fill();                                      // ...of green
+        const path = [[0.3, MR.X0 + 4, DOOR_IN(R3_DOOR)], [1.3, 300, 150], [3.0, 640, 165], [4.0, 700, 120], [5.0, 420, 110], [6.0, MR.X0 + 4, DOOR_IN(R3_DOOR)]];   // in the door, through the paint, round the room, and out
+        for (let u = 1.45; u < t - 0.12; u += 0.16) { const q = tapePath(path, u), pp = P(q.x, q.d + ((u * 6.25) % 2 < 1 ? 3 : -3)); ctx.beginPath(); ctx.ellipse(pp.x, pp.y, 5 * pp.k, 3 * pp.k, 0, 0, Math.PI * 2); ctx.fill(); }   // green paw prints
+        tapeDogOn(P, path, t, t * 16);
+      }, { room3DoorOpen: true });
     } },
   { cam: 'CAM 11  ROOM 9', min: 33, dur: 6,
     lines: [[0.6, ROCKER, "*WEEDLY-WEEDLY-WEEEEEEE*"], [2.2, NORMAN, "AROOOOOOOOO!"], [4.0, ROCKER, "WHOA! Harmony! Little dude, you're IN the band!"]],
     draw(t) {
-      tapeRoom('#5e4664', '#1f4f56');
-      ctx.fillStyle = '#7e6284'; for (let x = 20; x < W; x += 40) ctx.fillRect(x, 0, 14, 240);
-      ctx.fillStyle = '#16161a'; ctx.fillRect(700, 210, 110, 130); ctx.fillStyle = '#3a3a40'; ctx.beginPath(); ctx.arc(755, 270, 36, 0, Math.PI * 2); ctx.fill();   // the amp
-      const jump = Math.abs(Math.sin(t * Math.PI * 2.2)) * 10;
-      { const R = ROCKER.dims.head, hx = 560, hy = 345 - jump - (ROCKER.dims.height - R); for (const [ox, oy] of [[-1.2, 1.4], [1.2, 1.4], [-1.3, 0.6], [1.3, 0.6], [-1, -0.6], [1, -0.6], [0, -1]]) circle(hx + ox * R, hy + oy * R, 0.7 * R, '#e8c860'); }
-      tapePerson(ROCKER, 560, 345 - jump, { f: -1 });
-      ctx.save(); ctx.translate(556, 345 - jump - 110); ctx.rotate(-0.5); ctx.fillStyle = '#2aa0ff'; ctx.beginPath(); ctx.ellipse(0, 0, 26, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#5a3a22'; ctx.fillRect(-90, -3, 80, 6); ctx.restore();   // his guitar
-      tapeDog(400, 362, 1, 0, false, 1.2, t > 2.1 && t < 3.8 ? -0.45 : 0);                                                         // head back: howling
+      tapeIn('motel', 0, new Map(), (P, keep) => {
+        const was = { room: ROCKER.room, at: ROCKER.at, speech: ROCKER.speech };
+        ROCKER.room = 'motel'; ROCKER.speech = null;
+        ROCKER.at = Object.assign({}, was.at, { h: Math.abs(Math.sin(t * Math.PI * 2.2)) * 10 });   // jumping about (rocking out)
+        try { keep.drawRocker(); } finally { Object.assign(ROCKER, was); }
+        const q = tapeDogOn(P, [[0, MR.X1 - 4, DOOR_IN(MR_DOOR)], [1.3, 280, 165]], t, t * 16, t > 2.1 && t < 3.8 ? -0.45 : 0);   // in at the door; then head back: howling
+      }, { room9DoorOpen: true });
     } },
   { cam: 'CAM 5  KITCHEN', min: 40, dur: 6,
     lines: [[3.0, CHEF, "My SAUSAGES! Come back here, you fluffy little THIEF!"]],
     draw(t) {
-      tapeRoom('#d8d4c8', '#4a4a4e');
-      ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 1; for (let y = 10; y < 240; y += 24) for (let x = 0; x < W; x += 24) ctx.strokeRect(x, y, 24, 24);   // tiles
-      ctx.fillStyle = '#2a2a30'; ctx.fillRect(240, 230, 180, 90); ctx.fillStyle = '#8a8a92'; ctx.fillRect(280, 196, 70, 34);       // the stove, a pot
-      ctx.fillStyle = '#b8b0a0'; ctx.fillRect(600, 250, 240, 70);                                                                     // the counter
-      tapePerson(CHEF, 340, 345, { f: t < 2.9 ? -1 : 1 });
-      const grab = 2.3, dx = t < grab ? tLerp(1060, 700, tSpan(t, 0.4, 2.0)) : tLerp(700, -160, tSpan(t, 2.6, 5.0));
-      const links = (x0, y0, dirx) => { ctx.fillStyle = '#b8603a'; for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.ellipse(x0 + dirx * k * 20, y0 + Math.sin(k + t * 9) * 3, 11, 6, 0, 0, Math.PI * 2); ctx.fill(); } };
-      if (t < grab) links(640, 244, 1);                                                                                              // a string of sausages on the counter...
-      tapeDog(dx, 372, t < grab ? -1 : -1, t * 16, t < 2.0 || t > 2.6);
-      if (t >= grab) links(dx - 30, 352, 1);                                                                                         // ...and then in his mouth, trailing behind
+      tapeIn('kitchen', 0, new Map([[CHEF, { f: t < 2.9 ? -1 : 1 }]]), P => {
+        const grab = 2.3, path = [[0.4, KR.X1 - 4, DOOR_IN(K_DOOR)], [2.0, 640, 110], [2.6, 640, 110], [4.0, 500, 160], [5.4, KR.X1 - 4, DOOR_IN(K_DOOR)]], q = tapePath(path, t), dog = P(q.x, q.d);   // (in through the swinging door, and round the chef, and back out)
+        const links = (x0, y0, dirx, k) => { ctx.fillStyle = '#b8603a'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.ellipse(x0 + dirx * i * 18 * k, y0 + Math.sin(i + t * 9) * 3 * k, 10 * k, 5.5 * k, 0, 0, Math.PI * 2); ctx.fill(); } };
+        if (t < grab) { const c = P(600, K_COUNTER.d - 10, K_COUNTER.h); links(c.x, c.y, 1, c.k); }    // a string of sausages on the counter...
+        tapeDogAt(dog, q.f, q.run ? t * 16 : 0, q.run);
+        if (t >= grab) links(dog.x - q.f * 30 * dog.k, dog.y - 20 * dog.k, -q.f, dog.k);                         // ...and then in his mouth, trailing behind
+      });
     } },
   { cam: 'CAM 4  BAR', min: 47, dur: 6,
     lines: [[1.0, LOU, "Sorry, pal. We don't serve your kind."], [3.0, NORMAN, "...*whine*"], [4.3, LOU, "...Okay. ONE bowl of water. On the house."]],
     draw(t) {
-      tapeRoom('#2a1824', '#1a1418');
-      for (let k = 0; k < 12; k++) { ctx.fillStyle = ['#c83a3a', '#3ac86a', '#e8c040', '#3a8ae8'][k % 4]; ctx.fillRect(290 + k * 34, 110, 12, 40); }   // bottles on the shelf
-      ctx.fillStyle = '#4a2c1a'; ctx.fillRect(250, 130, 480, 8);
-      tapePerson(LOU, 480, 300, { f: 1, s: 0.9 });
-      ctx.fillStyle = '#5a3420'; ctx.fillRect(250, 255, 480, 80); ctx.fillStyle = '#7a4a2a'; ctx.fillRect(240, 248, 500, 12);       // the bar
-      tapeDog(560, 375, -1, 0, false, 1.2, t > 2.8 && t < 3.8 ? 0.1 : 0);
-      if (t > 4.6) { ctx.fillStyle = '#c8c8d0'; ctx.beginPath(); ctx.ellipse(500, 386, 18, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#6ab8e8'; ctx.beginPath(); ctx.ellipse(500, 384, 13, 3.5, 0, 0, Math.PI * 2); ctx.fill(); }
+      tapeIn('floor3', 360, new Map([[LOU, { f: 1 }]]), P => {
+        const lift = ELEV.x + ELEV.w / 2;
+        tapeDogOn(P, [[0, lift, 6], [0.5, lift, 40], [1.0, 540, 130]], t, t * 16, t > 2.8 && t < 3.8 ? 0.1 : 0);   // (out of the elevator, up to the bar)
+        if (t > 4.6) { const b = P(480, 136); ctx.fillStyle = '#c8c8d0'; ctx.beginPath(); ctx.ellipse(b.x, b.y, 16 * b.k, 5 * b.k, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#6ab8e8'; ctx.beginPath(); ctx.ellipse(b.x, b.y - 2 * b.k, 11 * b.k, 3 * b.k, 0, 0, Math.PI * 2); ctx.fill(); }
+      }, { elevatorOpen: t < 1.3 ? 'floor3' : null, elevatorAt: 'floor3' });
     } },
   { cam: 'CAM 6  PENTHOUSE', min: 58, dur: 13,
     lines: [[0.4, THUG, "The drive is safe. Nobody will ever find it here."], [2.4, THUG2, "Government secrets, hidden in a motel. Genius, boss."],
             [5.2, NORMAN, "*GULP*"], [6.0, THUG2, "...Boss? Did that dog just EAT the drive?"], [7.6, THUG, "GET HIM!"],
             [10.0, THUG, "Lock him in the crate. NOBODY leaves this room until that drive... comes back out."]],
     draw(t) {
-      tapeRoom('#2a2a3a', '#3a3030');
-      ctx.fillStyle = '#0e1430'; ctx.fillRect(300, 30, 360, 170);                                                                   // the big window, the city at night
-      ctx.fillStyle = '#1a1a2a'; for (const [x, w, h] of [[310, 40, 90], [360, 30, 120], [400, 50, 70], [470, 36, 130], [520, 44, 100], [580, 60, 80]]) ctx.fillRect(x, 200 - h, w, h);
-      ctx.fillStyle = '#ffd36a'; for (let k = 0; k < 20; k++) ctx.fillRect(316 + (k * 47) % 330, 120 + (k * 31) % 70, 3, 3);
-      ctx.fillStyle = '#2a2018'; ctx.fillRect(420, 300, 140, 12); ctx.fillRect(430, 312, 8, 28); ctx.fillRect(542, 312, 8, 28);   // the coffee table
-      if (t < 5.1) { ctx.fillStyle = '#16161a'; ctx.fillRect(476, 288, 30, 12); ctx.fillStyle = '#40a0ff'; ctx.fillRect(500, 291, 3, 3); }   // the hard drive
       const caught = t > 9.6;
-      const t1x = caught ? 380 : t < 8 ? 280 : tLerp(280, 430, tSpan(t, 8, 9.4)), t2x = caught ? 640 : t < 8 ? 700 : tLerp(700, 540, tSpan(t, 8, 9.4));
-      if (caught) {                                                                                                                 // the crate, Norman inside
-        tapeDog(500, 368, 1, 0, false, 1.1);
-        ctx.strokeStyle = '#2a2a32'; ctx.lineWidth = 3;
-        for (let x = 440; x <= 570; x += 13) { ctx.beginPath(); ctx.moveTo(x, 300); ctx.lineTo(x, 372); ctx.stroke(); }
-        ctx.strokeRect(440, 300, 130, 72);
-      }
-      tapePerson(THUG, t1x, 345, { f: 1, walk: !caught && t > 8 ? t * 16 : null });
-      tapePerson(THUG2, t2x, 350, { f: -1, walk: !caught && t > 8 ? t * 16 : null });
-      if (!caught) {
-        let dx, dy = 372, run = true, ph = t * 16;
-        if (t < 3.2) dx = -100;
-        else if (t < 4.6) dx = tLerp(-100, 470, tSpan(t, 3.2, 4.6));
-        else if (t < 5.6) { dx = 470; dy = 372 - Math.sin(tSpan(t, 4.6, 5.6) * Math.PI) * 70; run = false; ph = 0; }   // up onto the table... *GULP*... and down
-        else if (t < 7.8) { dx = 470; run = false; ph = 0; }
-        else dx = 470 + Math.sin(t * 14) * 40;                                                                       // dodging about
-        tapeDog(dx, dy, 1, ph, run);
-      }
+      TAPE_VIEW.normanIn = caught;
+      tapeIn('penthouse', 0, new Map(), P => {
+        const T = PH_TABLE;
+        if (t < 5.1) { const d = P(430, T.d0 + 14, T.h); ctx.fillStyle = '#16161a'; ctx.fillRect(d.x - 12 * d.k, d.y - 5 * d.k, 24 * d.k, 6 * d.k); ctx.fillStyle = '#40a0ff'; ctx.fillRect(d.x + 8 * d.k, d.y - 4 * d.k, 2 * d.k, 2 * d.k); }   // the hard drive, on the table
+        const chase = tSpan(t, 8, 9.4);
+        const a = caught ? P(300, 104) : t < 8 ? P(250, 150) : P(tLerp(250, 360, chase), 150);
+        const b = caught ? P(380, 140) : t < 8 ? P(660, 120) : P(tLerp(660, 470, chase), tLerp(120, 150, chase));
+        const walking = !caught && t > 8;
+        if (!caught) {
+          let x = 430, d = 150, lift = 0, run = true, ph = t * 16, f = 1;
+          const lx = (PH_ELEV.x0 + PH_ELEV.x1) / 2;
+          if (t < 2.4) x = null;                                                                                   // (not here yet...)
+          else if (t < 3.0) { x = lx; d = tLerp(6, 40, tSpan(t, 2.4, 3.0)); }                                      // ...out of the elevator
+          else if (t < 4.6) { const u = tSpan(t, 3.0, 4.6); x = tLerp(lx, 410, u); d = tLerp(40, 150, u); f = -1; }   // and over to the table
+          else if (t < 5.6) { x = 410; lift = Math.sin(tSpan(t, 4.6, 5.6) * Math.PI) * 60; run = false; ph = 0; }   // up onto the table... *GULP*... and down
+          else if (t < 7.8) { x = 410; run = false; ph = 0; }
+          else x = 410 + Math.sin(t * 14) * 40;                                                                   // dodging about
+          if (x != null) tapeDogAt(P(x, d), f, ph, run, 0, lift);
+        }
+        tapePerson(THUG, a.x, a.y, { f: 1, s: a.k, walk: walking ? t * 16 : null });
+        tapePerson(THUG2, b.x, b.y, { f: -1, s: b.k, walk: walking ? t * 16 : null });
+      }, { elevatorOpen: t > 1.9 && t < 3.8 ? 'penthouse' : null, elevatorAt: 'penthouse' });
     } },
 ];
 const TAPE_LEN = TAPE_REWIND + TAPE_CLIPS.reduce((a, c) => a + c.dur, 0) + TAPE_END;
@@ -393,7 +415,7 @@ function endTape() {
     say(me, "So THAT'S what happened! Norman ate their hard drive. ...Good boy?");
     return;
   }
-  say(me, "Norman ATE their hard drive?! THAT'S why those two men in black have got him locked up in the penthouse!");
+  say(me, "Norman ATE their hard drive?! And those two men in black locked him in a crate... up in the PENTHOUSE! That's where he is!");
   setTimeout(() => say(me, "...Oh, Norman. You'll eat anything. Hang on, buddy. We're coming."), 5200);
 }
 function tapeClock(min, sec) { const m = Math.floor(min), s = Math.floor(sec) % 60; return '8:' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + ' PM'; }
@@ -472,3 +494,10 @@ function playStatic() {
   src.buffer = buf; g.gain.value = 0.08;
   src.connect(g).connect(ac.destination); src.start(ac.currentTime + 0.02);
 }
+
+// the gas mask (knockout.js), on the desk
+const GASMASK_AT = { x: 300, d: 58 };
+function gasMaskAt() { const [x, y] = hallPt(GASMASK_AT.x, SEC_DESK.h, GASMASK_AT.d); return { x, y, k: 1 / hallZ(GASMASK_AT.d) }; }
+{ const draw = rooms.security.draw;
+  rooms.security.draw = function (...a) { const r = draw.apply(this, a); drawWorldItem('gasmask', gasMaskAt); return r; };
+  rooms.security.spots.unshift(itemSpot('gasmask', gasMaskAt, () => ({ x: GASMASK_AT.x, y: 356 }))); }

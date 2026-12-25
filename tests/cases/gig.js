@@ -20,7 +20,7 @@ Object.assign(mom, { room: 'floor3', x: 900, y: 380 }); chooseCharacter(1); run(
 out.push('floor3 spots: ' + rooms.floor3.spots.filter(s => !(s.gone && s.gone())).map(s => s.name).join(', '));
 out.push('stage: ' + spot('floor3', 'Stage').desc);
 out.push('Tina: ' + (useSpot(mom, spot('floor3', 'Tina'), 'Talk to', 0), heard(TINA)));
-out.push('Crystal: ' + (useSpot(mom, spot('floor3', 'Crystal'), 'Talk to', 0), heard(CRYSTAL)));
+out.push('Tynnifer: ' + (useSpot(mom, spot('floor3', 'Tynnifer'), 'Talk to', 0), heard(TYNNIFER)));
 
 // Room 9: Anthony on the keyboard, and the invitation
 Object.assign(ant, { room: 'motel', x: 640, y: 352 }); chooseCharacter(2); run(3);
@@ -54,7 +54,7 @@ say = sayWas;
 out.push('the gig: ' + f + ' frames | Anthony on stage=' + onStage + ', playing=' + keys + ' | rocker rocking=' + rocked + ' | dancing at once: ' + danced + ' | gigDone=' + state.gigDone);
 for (const l of gig) out.push('  ' + l);
 out.push('after: Anthony on stage=' + !!ant.onStage + ' lift=' + (ant.stageLift || 0) + ' pose=' + ant.pose + ' | rocker rocking=' + !!ROCKER.rocking + ' | Mom dancing=' + isDancing(mom));
-out.push('Crystal after: ' + (chooseCharacter(1), run(2), useSpot(mom, spot('floor3', 'Crystal'), 'Talk to', 0), heard(CRYSTAL)));
+out.push('Tynnifer after: ' + (chooseCharacter(1), run(2), useSpot(mom, spot('floor3', 'Tynnifer'), 'Talk to', 0), heard(TYNNIFER)));
 
 // an encore
 chooseCharacter(2); run(3);

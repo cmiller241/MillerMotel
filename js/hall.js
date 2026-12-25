@@ -227,10 +227,14 @@ function hallItems(cam) {
   planeItems(items, cam, hallWallPic('left'), [-XO, ZF], [-XO, ZB], [1, 0], 160);
   planeItems(items, cam, hallWallPic('right'), [XO, ZB], [XO, ZF], [-1, 0], 160);
   hallRailItems(items, cam);
-  for (const c of characters) {
+  for (const c of [...characters, ...NPCS]) {                    // (NPCS: Harold, passing through: harold.js)
     if (c.room !== 'upstairs' || !c.p3 || c.carriedBy) continue;
     const v = camSpace(cam, c.p3.x, 0, c.p3.z);
     if (v[2] >= NEAR) items.push({ d: v[2], person: c });
+  }
+  if ((state.normanFree || NORMAN.loose) && NORMAN.room === 'upstairs' && NORMAN.p3) {   // Norman, following someone (escape.js)
+    const v = camSpace(cam, NORMAN.p3.x, 0, NORMAN.p3.z);
+    if (v[2] >= NEAR) items.push({ d: v[2], person: NORMAN });
   }
   return items.sort((p, q) => q.d - p.d);
 }
@@ -239,6 +243,13 @@ function drawHallPerson(c) {
   const v = camSpace(hallCam(), c.p3.x, 0, c.p3.z);
   if (v[2] < NEAR) return;
   const [sx, sy] = toScreen(v), k = F / v[2];
+  if (c === NORMAN) {                              // (a dog: escape.js)
+    const n = NORMAN, s = k * 1.15;
+    solid(() => { ctx.save(); ctx.translate(sx, sy); ctx.scale(s * n.f, s);
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(2, 0, 26, 6, 0, 0, Math.PI * 2); ctx.fill();
+      drawPomSide(n.phase, n.moving); ctx.restore(); });
+    return;
+  }
   solid(() => drawCharacter(c, { x: sx, y: sy, scale: k }));
 }
 // The hall's cached picture is only good while each person stays between the same

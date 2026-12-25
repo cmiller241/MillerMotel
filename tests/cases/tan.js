@@ -2,7 +2,8 @@
 // is in the car; Mom tans her, she lies back down and falls asleep, and the keycard is free.
 function test() {
 classicStart();
-let T = 0; const run = n => { for (let k = 0; k < n; k++) { T += 33; frame(T); } };
+let T = 0; const timers = []; setTimeout = (f, ms) => timers.push([T + (ms || 0), f]);
+const run = n => { for (let k = 0; k < n; k++) { T += 33; frame(T); for (const t of timers.filter(t => t[0] <= T)) { timers.splice(timers.indexOf(t), 1); t[1](); } } };
 const until = (cond, max = 3000) => { let f = 0; while (!cond() && f < max) { run(1); f++; } return f; };
 const out = [];
 const [dad, mom, ant, ava] = characters;
@@ -20,10 +21,10 @@ out.push('Mom tries it out: ' + (useItem(mom, 'spraytan', 'Turn on'), mom.speech
 // at the pool, she's awake and guarding her keycard
 Object.assign(ava, { room: 'back', x: 500, y: 360 }); activeIdx = 3; snapCamera();
 const bk = n => rooms.back.spots.find(s => s.name === n);
-const woman = bk('Old woman'), card = rooms.back.spots.find(s => s.item === 'poolcard');
+const woman = bk('Old woman');
 out.push('the woman: ' + act(ava, woman, 'What is'));
-out.push('her keycard: ' + act(ava, card, 'What is'));
-NAPPER.speech = null; useSpot(ava, card, 'Pick up', 0); until(() => NAPPER.speech, 900);
+out.push('suggested verb: ' + suggestVerb(woman));
+NAPPER.speech = null; useSpot(ava, woman, 'Loot', 0); until(() => NAPPER.speech, 900);
 out.push('Ava tries to take it: woman says "' + NAPPER.speech + '", taken=' + !!state.taken.poolcard);
 ava.items.push('spraytan');
 out.push('Ava tries the spray tan on her: ' + act(ava, woman, 'Give', 'spraytan'));
@@ -35,7 +36,8 @@ out.push('Mom: ' + act(mom, woman, 'Give', 'spraytan') + '  skin=' + NAPPER.colo
 let f = until(() => state.napperTanned); out.push('tanned ' + f + ' frames later: skin=' + NAPPER.colors.skin + ' | woman: ' + NAPPER.speech);
 f = until(() => state.napperAsleep); out.push('asleep ' + f + ' frames later | woman: ' + NAPPER.speech);
 out.push('now: ' + act(mom, woman, 'What is'));
-out.push('take the keycard: ' + act(mom, card, 'Pick up') + '  taken=' + !!state.taken.poolcard + ', Mom has ' + mom.items.join(','));
+out.push('suggested verb: ' + suggestVerb(woman));
+out.push('loot her keycard: ' + (act(mom, woman, 'Loot'), until(() => state.taken.poolcard, 900), mom.speech) + '  taken=' + !!state.taken.poolcard + ', Mom has ' + mom.items.join(','));
 out.push('it opens doors: hasKeycard=' + hasKeycard(mom));
 return out;
 }

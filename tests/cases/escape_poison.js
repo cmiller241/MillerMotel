@@ -26,7 +26,7 @@ out.push('on the roast, chef watching: ' + CHEF.speech + ' | spiked=' + state.ro
 setState({ laxGiven: true, cartLoaded: true, deliveryDone: true });
 Object.assign(CART, { room: 'penthouse', x: PH_PARK.x, d: PH_PARK.d });
 Object.assign(mom, { room: 'penthouse', underCart: true }); placeCartRider(mom); run(3);
-mom.speech = null; currentVerb = 'Use'; giveItemId = 'ratpoison'; { const [cx, cy] = spotCenter(spot('penthouse', 'Room service cart')); sceneClick({ x: cx - camX, y: cy }, 'Use'); }
+mom.speech = null; currentVerb = 'Use'; giveItemId = 'ratpoison'; { const [cx, cy] = spotCenter(spot('penthouse', 'Pot roast')); sceneClick({ x: cx - camX, y: cy }, 'Use'); }
 out.push('sprinkle it on: ' + mom.speech + ' | spiked=' + state.roastSpiked + ' | pockets: ' + mom.items.join(', '));
 const lines = [];
 const sayWas = say; say = function (c, text) { lines.push(c.name + ': ' + text); return sayWas(c, text); };

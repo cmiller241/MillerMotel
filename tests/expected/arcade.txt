@@ -1,6 +1,6 @@
 ride to 3: floor3 "Third floor. Ooh, it's a lounge! And are those ARCADE GAMES?"  doors open on: floor3
 Lou: The bartender, Lou. Polishing a glass that is already very clean.
-talk: Hi! Have you seen a dog? / A dog? Up here? Only if he can work an elevator. ...Mind you, I've heard the elevator going up past this floor at all hours lately.
+talk: Hi! Have you seen a dog? / Big white fluffball? Yeah, he was in here earlier, giving me the eyes. I gave him a bowl of water, on the house. ...Then the elevator went up past this floor. It's been doing that at all hours lately.
 machine: An arcade machine: BRICK TOWER. Stack the bricks as high as you can. HIGH SCORE: 12 (LOU).
 no quarters: Needs a quarter. I've got zero. Gotta find some.  arcade=null
 playing: brick "Bricks! It's basically Lego. And basically a workout. Let's build."  phase title

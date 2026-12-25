@@ -39,5 +39,5 @@ Dad fixes it: Painted shut, huh? A little scraping... a little elbow grease... *
 Dad: A painting of a pickle. ...Thanks! It's very... green.  has airbuds,uniform,room3card,duck,picklepainting
 the painting: A little painting of a pickle, from the painter in Room 3. It's very green. It's the happiest thing in the building.
 window now: The window's open now. Cool night air is coming in. Somebody's drawn a frame around the moon on the glass. / fix again: It's fixed. It opens and everything.
-takes the uniform off: Back to being Dad.  outfit=null shirt=#3a6ea5
+takes the uniform off: Back to being Dad.  outfit=null shirt=#1e1e24
 back out: upstairs 340,650

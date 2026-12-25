@@ -217,7 +217,7 @@ function spotCenter(spot) {
 
 // ---- Skye ----
 const SKYE_TALK = [
-  ["Hi! Have you seen a dog?", "A dog? Nope. But I've been in here doing wall sets for two hours, so I'm not the best lookout. Sorry!"],
+  ["Hi! Have you seen a dog?", "Big, white, super fluffy? Yeah! He came in barking, wanted in on my wall sets. I gave him ONE bump. Then he was off down the hall."],
   ["Who are you?", "Skye Malone. Two gold medals, one bad knee, and a team bus with a busted axle. So: this motel. Glamorous, right?"],
   ["Why's your door open?", "Fresh air. And so I can hear the ice machine. It's the most exciting thing on this floor."],
   ["What's the other volleyball for?", "That's my spare. It goes to anybody who can keep a rally going with me. Most people can't. Want to try? Just grab it."],

@@ -1,0 +1,10 @@
+suggests: Turn off
+turn it off: Dad: *click* ...The rumbling stops. Somewhere upstairs, somebody's shower is about to get VERY exciting. | off true
+the view cuts to: foyer (Dad is in basement)
+the call: Clerk: *RIIING!* Front desk, how may I be of service? ...I'm sorry, your water is WHAT? ...Cold. Freezing cold. Mid-shampoo. I see. / Clerk: I'll have it seen to IMMEDIATELY, madam. My deepest apologies. *click* / Clerk: *RIIING!* Front desk. ...Yes. ...Yes, ALSO cold. Yes, sir. I'm aware, sir. *click* / Clerk: SECURITY! The water heater's on the blink again! Get down to that basement and FIX it! / Security guard: Me? I'm security. Not a plumber. / Clerk: Tonight, you're a plumber. GO! / Security guard: ...Fine.
+back to: basement | guard: h_toElev
+while he's on his way, the clerk: Clerk: I see you! Don't think I don't see you! I'm writing this down. In my BOOK. | Ava still in the foyer: true
+in the basement: Security guard: Let's see... It's OFF? Somebody turned it OFF? Who turns off a water heater? / Security guard: *click* *WHUMPF* There. / Security guard: And YOU! What are you doing down here? This is STAFF ONLY! / Security guard: I caught you! / Security guard: And don't come back inside! | heater off false | Dad in street
+guard back at his post: true
+Mom, with a keycard: Security guard: Let's see... It's OFF? Somebody turned it OFF? Who turns off a water heater? / Security guard: *click* *WHUMPF* There. / Security guard: Evening. Don't mind me. / Security guard: Stupid broken appliances. Nothing in this dump works for more than a day. | Mom in basement | heater off false
+guard back at his post: true

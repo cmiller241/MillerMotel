@@ -1,3 +1,4 @@
+Room 12, before: Mom: *knock knock*... It's locked. / Desiree Dazzle: No autographs! I'm doing my VOCALS! Mi-mi-mi-MIIII! | open false
 the bowl: A fish bowl, full of piranhas. Little red bellies, big sharp teeth. They're all watching the scientist. He's watching them back, lovingly.
 take it: Hands OFF Pygocentrus! They're in the middle of an experiment. And they haven't been fed since Tuesday. | have it: false
 talk about them: Pygocentrus nattereri! The red-bellied piranha. Forty-one teeth apiece, interlocking, like a zipper. They replace them a quarter at a time, all their lives. MAGNIFICENT.
@@ -41,15 +42,15 @@ push her in, with the piranhas:
   Lifeguard: Yeah, I'm not going in THERE. I can't swim on a GOOD day.
   Old woman: MY SLIPPER! THEY ATE MY SLIPPER! You %$#@-ing little @#$%&! You #@$%-brained, %&*#-faced, *&^%$#@!! I'll have your #@$% stuffed and mounted on my WALL!
   Old woman: ...I need a minute. And a tetanus shot. And don't you DARE tell Harold I said ANY of that.
-the door: Room 12. There's a big gold star on the door. Someone in there is singing scales. Badly.
-open it: Mom: *knock knock*... It's not locked. / Desiree Dazzle: If you're from the magazine, you're LATE!
+the door (the kid left it open, running home): Room 12's door is open. There's a lot of very flattering light coming out.
+open it: Mom: It's already open.
 in Room 12:
   Kid: MOM! MOM! There are PIRANHAS in the POOL! Real ones! They almost ATE me!
   Desiree Dazzle: Not now, sweetie. Mommy's rehearsing her acceptance speech. ...'I'd like to thank... ME.'
   Kid: But they had TEETH!
+  Scientist: Time for my nightly observations! I'm off to the roof to gaze at the stars. Don't touch ANYTHING. ...Especially the fish.
   Desiree Dazzle: So do I, darling. Very expensive ones. Now go sit on your sleeping bag. Mommy's working.
   Old woman: Hmph. All this excitement... I'll just rest my eyes... for one... Zzz...
-  Scientist: Time for my nightly observations! I'm off to the roof to gaze at the stars. Don't touch ANYTHING. ...Especially the fish.
 spots: Kid, Desiree Dazzle, Mirror, Poster, Poster, Award, Ring light, Bed, Sleeping bag, Door
 Desiree: Would I--? YES! My assistant quit this morning, and I haven't posted in SIX HOURS. They'll think I'm dead. Or worse: normal. Here, my phone. Don't read my texts.
 the kid: There were PIRANHAS in the pool! Real ones! With TEETH! And Mom didn't even look up.

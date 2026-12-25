@@ -1,0 +1,12 @@
+sunscreen by the lifeguard: true, her iPhone on a table by her chair: true
+awake: Old woman: Hands off my phone, dear! Harold might call. ...He never calls.
+the call: Dad: *tap tap*... Favorites: 'HAROLD'. ...It's ringing. / Harold: Hello? / Phone: *click* Hello? / Harold: Hello? ...Gloria? / Phone: Hello? ...Gloria? / Kid: Marco! / Lifeguard: ...Polo. / Dad: ... / Harold: Gloria, is that you? I can hear the pool. I can hear you BREATHING, Gloria. / Phone: Gloria, is that you? I can hear the pool. I can hear you BREATHING, Gloria. / Harold: Did you sit on your phone again? ...Hello? HELLO? / Phone: Did you sit on your phone again? ...Hello? HELLO? / Kid: Marco! / Lifeguard: ...Polo. / Dad: ...... / Harold: Lord, give me strength. Fine. FINE. I'm coming down there. Stay right where you are, Gloria. I'll be right there. / Phone: Lord, give me strength. Fine. FINE. I'm coming down there. Stay right where you are, Gloria. I'll be right there. *click* / Kid: Marco!
+Harold left Room 4: Room 4 watched=false
+Ant takes the gas: Anthony: Got the bag of knockout gas. | Ant has: kogas
+at the pool: Harold: Gloria? Gloria, you called me. ...Gloria. / Old woman: Zzz... five more minutes, Harold... Zzz... / Harold: She's ASLEEP. ...Then who on earth was on the phone? / Lifeguard: Don't look at me, man. I don't have a phone. I have a whistle. / Harold: Hmph. Called me in her sleep. Forty years of marriage, and she still surprises me.
+he stands by her chair: true
+his trip: room4 > upstairs > foyer > back > foyer > upstairs > room4 (80s)
+home again: Harold: ...Hm. I could have sworn I left something on that dresser. ...The Lord giveth, and the Lord taketh away. | roaming false | Room 4 door open false
+again: Dad: *tap tap*... It's ringing. / Harold: Hello? ...Gloria. AGAIN? / Phone: *click* Hello? ...Gloria. AGAIN? / Kid: Marco! / Lifeguard: ...Polo. / Dad: ... / Harold: I can hear you breathing, Gloria. That's IT. I'm coming down there. Again. / Phone: I can hear you breathing, Gloria. That's IT. I'm coming down there. Again. *click*
+while he's on his way: Dad: It's ringing and ringing... Nobody's picking up. He must be on his way down.
+the attractor: Mom: *WHIRRRR*... / Mom: *THWACK!* Whoa! A little brass key just shot right out of Harold's pocket! / Harold: Goodness! What on earth-- ...Was that my KEY? Did my key just jump into your HAND? / Harold: ...The Lord works in mysterious ways. Just... don't go opening anything, friend. | Mom has: attractor,quarter,casekey

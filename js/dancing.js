@@ -24,11 +24,12 @@ function startDance(c, quiet) {
 // Dance: you dance. Dance again while dancing: everyone nearby joins in.
 function danceVerb(me) {
   if (isHeld(me)) { say(me, "Not now!"); return; }
+  if (me.inVent) { say(me, "In a VENT? I'd bonk my head."); return; }
   if (me.underCart) { say(me, "Under a room service cart? There's no room to dance under here."); return; }
   if (me.carriedBy || me.carrying) { say(me, me.carrying ? "Not while I'm carrying someone!" : "Not up here! I'll fall off."); return; }
   if (isDancing(me)) {
     for (const c of characters) {
-      if (c !== me && c.room === me.room && c.targetX === null && !c.carriedBy && !c.carrying && !c.underCart) startDance(c, true);
+      if (c !== me && c.room === me.room && c.targetX === null && !c.carriedBy && !c.carrying && !c.underCart && !c.inVent) startDance(c, true);
     }
     startDance(me, true);
     say(me, "Everybody dance!");
@@ -121,10 +122,11 @@ function drawDancer(c, d, col, hipY0, headR) {
   drawPieces([legs[1].foot], false);
   ctx.translate(P.dx, P.drop);
   drawTorso(d, col, hipY0);
-  const shoulderY = hipY0 - TR.ry * 0.72, shoulderX = TR.rx * 0.69 + d.armW / 2 - 3;
+  const shoulderY = hipY0 - TR.ry * 0.72, shoulderX = TR.rx * TR.sh + d.armW / 2 - 3;
   drawArm(shoulderX, shoulderY, d, col, P.aR, P.eR, false);
   drawArm(-shoulderX, shoulderY, d, col, P.aL, P.eL, false);
-  circle(P.head, hipY0 - d.body - 2 - headR, headR, col.skin);
+  if (c.headShape || c.ears) headBall(P.head, hipY0 - d.body - 2 - headR, headR, col.skin, c, 'front');
+  else circle(P.head, hipY0 - d.body - 2 - headR, headR, col.skin);
   if (c.face) drawFaceOn(c, P.head, hipY0 - d.body - 2 - headR, headR, 'front');   // (the fans have faces and hair: gig.js)
   ctx.restore();
 }
@@ -136,7 +138,7 @@ function drawDancer(c, d, col, hipY0, headR) {
 function drawCartwheel(c, d, col, headR) {
   const cyc = beatNow() / 2, n = Math.floor(cyc), p = cyc - n, dir = n % 2 ? -1 : 1;
   const e = Math.min(p / 0.8, 1), turn = 0.5 - 0.5 * Math.cos(Math.PI * e);   // (the last bit of each one: landed, arms up)
-  const LEG = 0.45, ARM = 2.6, TR = torsoRadii(d), shY = -TR.ry * 0.72, shX = TR.rx * 0.69 + d.armW / 2 - 3;
+  const LEG = 0.45, ARM = 2.6, TR = torsoRadii(d), shY = -TR.ry * 0.72, shX = TR.rx * TR.sh + d.armW / 2 - 3;
   const legR = (d.thigh + d.shin) * Math.cos(LEG) + d.footH, armR = -shY + (d.upperArm + d.lowerArm + d.hand) * -Math.cos(ARM);
   const th = dir * 2 * Math.PI * turn, H = legR + (armR - legR) * (1 - Math.cos(th)) / 2;
   ctx.save();

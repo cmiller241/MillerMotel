@@ -1,0 +1,20 @@
+old woman, from 300,120: stands 150,25 from her chair, facing her true, clear of her true | she says: Yes, dear? Can't you see I'm moonbathing?
+old woman, from -500,150: stands 150,25 from her chair, facing her true, clear of her true | she says: Working on my tan, dear. The moon is not cooperating. I'm still as pale as a pillowcase.
+old woman, from 100,-150: stands 150,25 from her chair, facing her true, clear of her true | she says: Something with a cold nose sniffed my toes a while ago. I assumed it was Harold.
+keycard on the doors: swiped 0,45 from the reader | doors open true
+keycard on the reader: swiped 0,45 from it
+the fruit: Mom: OK, I'm on it! / Mom: Can I... take this? / Painter: Take it? ...Yes. YES. It is finished. 'FRUIT, BECAME.' Go, show the world. / Mom: Got the bowl of moldy fruit. | has it true | bowl spot gone true
+to the scientist: Fruit! ...No. That fruit is ALIVE. It's more alive than I am. Even I have standards. I need CAKE. | still has it true
+the dryer, from x 180 (view at 0): ended 5px from it, saying: A solid wall of lint... and under it, somebody's repairman uniform!
+the dryer, from x 800 (view at 320): ended -15px from it, saying: A solid wall of lint... and under it, somebody's repairman uniform!
+the dryer, from x 1200 (view at 720): ended -15px from it, saying: A solid wall of lint... and under it, somebody's repairman uniform!
+the dryer, from x 1500 (view at 960): ended -15px from it, saying: A solid wall of lint... and under it, somebody's repairman uniform!
+the dryer, from x 1850 (view at 960): ended -15px from it, saying: A solid wall of lint... and under it, somebody's repairman uniform!
+the Magnus-Matic: Mom: *BZZT!* OW! ...It's under a force field. / Scientist: Ah-ah-ah! Force field. Also patent pending. Nobody touches the Magnus-Matic without my say-so. | taken false
+maid behind the cart: drawn before it true | with the people false
+maid in front of it: drawn before it false | with the people true
+the window hint: Well, THAT didn't work. ...Hey, look. There's a window open, up on the second floor. I'd have to get up on something to reach it. ...Or someBODY. | the view looks at x 1005, tilted up 200
+a moment later: tilted up 200
+tape clips drawn: CAM 7 BASEMENT, CAM 1 LOBBY, CAM 8 ROOM 4, CAM 9 ROOM 6, CAM 10 ROOM 3, CAM 11 ROOM 9, CAM 5 KITCHEN, CAM 4 BAR, CAM 6 PENTHOUSE | no errors
+afterwards, the crate shows Norman as the story has him: true
+Norman in the hall: drawn true, 60 units behind Dad, in the stairwell false

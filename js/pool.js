@@ -271,6 +271,7 @@ const NAPPER_AWAKE_TALK = [
   ["Moonbathing?", "Working on my tan, dear. The moon is not cooperating. I'm still as pale as a pillowcase.", sprayTanHint],
   ["Have you seen a dog around here?", "Something with a cold nose sniffed my toes a while ago. I assumed it was Harold."],
   ["Can I borrow your keycard?", "Certainly not! That's my room key, and I'm keeping an eye on it. Both eyes."],
+  ["Is that your phone?", "My iPhone. Harold makes me carry it. He's up in Room 4 with his Bible. I tap his name and he comes running. ...Well. Shuffling."],
   [null, "Oh, what I wouldn't give for a proper spray tan. I'd sleep like a baby."],
 ];
 const NAPPER_TALK = [
@@ -304,15 +305,20 @@ rooms.back.spots.unshift(
     verbs: { 'Talk to': me => converse(me, LIFEGUARD, state.piranhasInPool ? LIFEGUARD_FISH_TALK : LIFEGUARD_TALK),
              'Push': me => say(LIFEGUARD, "Hey! No horseplay!"), 'Pull': me => say(LIFEGUARD, "Hey! No horseplay!"),
              'Pick up': me => say(me, "He's sitting on a ladder. That's a terrible idea."),
-             'Give': (me, item) => say(LIFEGUARD, item === 'duck' ? "That's the kid's duck. Mr. Quackers. Long story." : item === 'sunscreen' ? "At night? ...actually, yeah, thanks. *slap slap*" : "Can't accept gifts on duty."),
+             'Give': (me, item) => say(LIFEGUARD, item === 'duck' ? "That's the kid's duck. Mr. Quackers. Long story." : item === 'sunscreen' ? "Hey, my sunscreen! ...Nah, you keep it. The stripes are already on." : "Can't accept gifts on duty."),
              'Go': me => say(LIFEGUARD, "Only one person up here at a time. Pool rules.") } }),
   poolPersonSpot(NAPPER, [-90, -110, 185, 110], {
     gone: () => !!napSwim,
-    get desc() { return state.napperAsleep ? "Fast asleep, and very, very bronze. Snoring a little." : "An old woman sitting up on a lounge chair in sunglasses and a housecoat. She's trying to tan. By moonlight."; },
+    walk3: { x: NAP_LOUNGER.x + 150, z: NAP_LOUNGER.z + 25 }, lookAt: NAPPER,   // stand off the end of her chair, where she's looking: not in front of her
+    get desc() { return (state.napperAsleep ? "Fast asleep, and very, very bronze. Snoring a little." : "An old woman sitting up on a lounge chair in sunglasses and a housecoat. She's trying to tan. By moonlight.") + (state.taken.poolcard ? "" : " Her room keycard's poking out of her housecoat pocket."); },
+    get suggest() { return state.napperAsleep && !state.taken.poolcard ? 'Loot' : 'Talk to'; },
     verbs: { 'Talk to': me => converse(me, NAPPER, state.napperAsleep ? NAPPER_TALK : NAPPER_AWAKE_TALK),
              'Push': me => state.napperAsleep ? pushNapper(me) : say(me, napMadUntil > tNow ? "I think she's been pushed enough for one night." : "I'm not pushing a nice old lady into a pool! ...Not while she's awake, anyway."),
              'Pull': me => say(me, "She looks comfy. I'll leave her be."),
-             'Pick up': me => say(me, "Absolutely not."),
+             'Pick up': me => say(me, state.napperAsleep && !state.taken.poolcard ? "I'm not picking HER up. ...Her keycard's poking out of her pocket, though." : "Absolutely not."),
+             'Loot': me => state.taken.poolcard ? say(me, "Nothing else in her pockets. Tissues. A lot of tissues.")
+                         : !state.napperAsleep ? say(NAPPER, "Hands off, dear! That's MY room key. It stays right here in my pocket, where I can see it.")
+                         : (say(me, "Very... carefully... *slide*..."), setTimeout(() => pickUpItem(me, 'poolcard'), 1400)),
              'Give': (me, item) => item === 'spraytan' ? sprayTan(me) : say(NAPPER, !state.napperAsleep ? NAPPER_AWAKE_GIFTS[item] || "That's sweet, dear, but what I really need is a TAN." :
                                                                        item === 'sunscreen' ? "Zzz... Thank you, Harold... Moonscreen..." : item === 'towel' ? "Oh, a blanket. How thoughtful, dear. Zzz..." : "Oh, that's sweet, dear. Put it with my things. Zzz...") } }),
   poolPersonSpot(SWIMMER, [-30, -34, 60, 44], {
@@ -328,10 +334,11 @@ rooms.back.spots.unshift(
 const POOL_ITEMS = [
   { id: 'towel', x: 1060, h: 0, z: POOL.z1 + 75 },                         // dropped on the patio by the pool
   { id: 'noodle', x: 640, h: 0, z: POOL.z1 + 62 },                         // on the patio in front of the pool
-  { id: 'sunscreen', x: NAP_LOUNGER.x - 60, h: 0, z: NAP_LOUNGER.z + 45 },  // beside the old woman
-  { id: 'poolcard', x: NAP_LOUNGER.x + 75, h: 0, z: NAP_LOUNGER.z + 38 },   // her room keycard, on the ground by her chair
+  { id: 'sunscreen', x: LIFEGUARD_CHAIR.x - 55, h: 0, z: LIFEGUARD_CHAIR.z + 60 },   // the lifeguard's, by his chair (Gloria's phone is by hers: harold.js)
   { id: 'duck', x: 470, h: 0, z: POOL.z1 + 18 },                           // on the edge of the pool
 ];
+// where to stand to swipe a card: just in front of the reader
+const POOL_READER_STAND = { get x() { return POOL_READER.x; }, get z() { return POOL_READER.z + 45; } };
 const POOL_READER = (() => {                       // on the wall just right of the French doors (picture px -> 3D)
   const px = BACK_DOOR.x + BACK_DOOR.w + 34, py = 196;
   return { x: HOUSE_R3 - px / U2X, h: (PAVE_BACK - py) / U2X, z: HOUSE_BACK3 + 3 };
@@ -343,18 +350,18 @@ function backYardPt(x, h, z) {
 }
 ITEMS.noodle.onTake = () => setTimeout(() => say(SWIMMER, "Hey, that's my noodle! ...eh, keep it. I have six more."), 1200);
 ITEMS.duck.onTake = () => setTimeout(() => say(SWIMMER, "Take good care of Mr. Quackers!"), 1200);
-ITEMS.sunscreen.onTake = () => setTimeout(() => say(NAPPER, state.napperAsleep ? "Zzz... SPF one hundred, Harold... Zzz..." : "Take it, dear. It's the opposite of what I need."), 1200);
+ITEMS.sunscreen.onTake = () => setTimeout(() => say(LIFEGUARD, "Hey, that's my sunscreen. ...Eh, keep it. I've got the stripes on already. That's the important part."), 1200);
 ITEMS.poolcard.onTake = () => setTimeout(() => say(NAPPER, "Zzz... so bronze... Zzz..."), 1200);
 rooms.back.spots.unshift(
   { name: 'Keycard reader', get x() { return backYardPt(POOL_READER.x, POOL_READER.h, POOL_READER.z).x - 14; },
     get y() { return backYardPt(POOL_READER.x, POOL_READER.h, POOL_READER.z).y - 20; }, w: 28, h: 40,
     get walkX() { return backYardPt(POOL_READER.x, 0, POOL_READER.z).x - 30; }, walkY: 336, suggest: 'Push',
+    walk3: POOL_READER_STAND,                                                   // (right up to it, by the doors)
     desc: "A keycard reader by the French doors. 'GUESTS: SWIPE CARD FOR LOBBY ACCESS'.",
     verbs: readerVerbs('pool') },
   ...POOL_ITEMS.map(it => itemSpot(it.id, () => backYardPt(it.x, it.h, it.z),
     () => ({ x: backYardPt(it.x, 0, it.z).x, y: 340 }),
-    it.id === 'poolcard' ? { verbs: { 'Pick up': me => state.napperAsleep ? pickUpItem(me, 'poolcard') : say(NAPPER, "Hands off, dear! That's MY room key.") },
-                             get desc() { return state.napperAsleep ? "Her keycard, just lying there. She's fast asleep..." : "The old woman's keycard, on the ground by her chair. She keeps glancing at it."; } } : {})),
+    {})),
 );
 
 // ---------- the spray tan ----------

@@ -25,7 +25,7 @@ until(() => dad.targetX === null, 300);
 out.push('the men: ' + (dad.speech = null, useSpot(dad, spot('penthouse', 'Man in black'), 'What is', 0), dad.speech));
 out.push('the crate: ' + act(dad, 'penthouse', 'Dog crate', 'What is'));
 out.push('open it, no key: ' + act(dad, 'penthouse', 'Dog crate', 'Open'));
-out.push('the couch: ' + act(dad, 'penthouse', 'Couch', 'Open'));
+out.push('the key, on the counter: ' + act(dad, 'penthouse', 'Little brass key', 'Pick up'));
 until(() => hasItem(dad, 'cagekey'), 200); run(2);
 out.push('  then: ' + dad.speech + ' | pockets: ' + dad.items.join(', '));
 out.push('open it: ' + act(dad, 'penthouse', 'Dog crate', 'Open') + ' | normanFree=' + state.normanFree + ' | following: ' + (NORMAN.follow && NORMAN.follow.name));

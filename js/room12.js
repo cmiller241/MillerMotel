@@ -58,7 +58,7 @@ const KID_HOME_LINES = [
 ];
 // the kid has run all the way up here (piranha.js): he tells her about it, if anyone's here to see,
 // or else the next time someone comes in
-function kidGotHome() { if (activeChar().room === 'room12') playKidHome(); }
+function kidGotHome() { setRoom12Door(true); if (activeChar().room === 'room12') playKidHome(); }   // (he leaves the door wide open behind him)
 function playKidHome() {
   if (state.kidHomeSeen) return;
   setState({ kidHomeSeen: true });
@@ -186,6 +186,11 @@ function room12ToHall(me) {
 function room12HallVerbs() {
   const open = me => {
     if (state.room12DoorOpen) { say(me, "It's already open."); return; }
+    if (!state.kidHome) {                                   // locked, until her son comes running home from the pool
+      say(me, "*knock knock*... It's locked.");
+      if (!isKO(CELEB)) setTimeout(() => say(CELEB, "No autographs! I'm doing my VOCALS! Mi-mi-mi-MIIII!"), 1400);
+      return;
+    }
     setRoom12Door(true);
     say(me, "*knock knock*... It's not locked.");
     if (!isKO(CELEB)) setTimeout(() => say(CELEB, "If you're from the magazine, you're LATE!"), 1400);
@@ -193,7 +198,7 @@ function room12HallVerbs() {
   return {
     'Open': open, 'Push': open,
     'Close': me => { if (!state.room12DoorOpen) say(me, "It's already closed."); else setRoom12Door(false); },
-    'Unlock': me => say(me, "It isn't locked."),
+    'Unlock': me => say(me, state.kidHome ? "It isn't locked." : "It's locked from the inside. No keyhole on this side, just a gold star."),
     'Go': hallToRoom12,
     'Read': me => say(me, "Room 12. A big gold star on the door, like a dressing room. Under it: 'NO AUTOGRAPHS. (UNLESS YOU ASK NICELY.)'"),
     'Talk to': me => say(me, "*knock knock* Hello?"),

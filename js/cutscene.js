@@ -14,7 +14,7 @@
 const THUG = {
   name: 'Man in black', room: 'penthouse', at: { x: 530, d: 74 }, x: 0, y: 0, facing: -1, talks: 0, speechColor: '#d8d8e4',
   roaming: false,                                                  // (up in the penthouse he stands at his spot; on his way down here he's drawn with the people)
-  colors: { shirt: '#141418', pants: '#141418', skin: '#d8a888', shoe: '#08080a',   // a black suit...
+  colors: { shirt: '#141418', pants: '#141418', skin: '#d8a888', shoe: '#08080a', longSleeves: true,   // a black suit...
             collar: '#1e1e24', tie: '#08080a' },                                     // ...black shirt, black tie
   dims: makeDims({ head: 24, body: 54, upperArm: 31, lowerArm: 29, armW: 16, torsoW: 0.66, hand: 13,   // built like a wardrobe
                    thigh: 45, shin: 43, legW: 18, footW: 28, footH: 9 }),
@@ -30,6 +30,7 @@ const THUG_LINES = {
   fawn: "Right away, sir! At once! A laxative and a pot roast for the penthouse, the very finest, delivered personally! Thank you, sir! Merci!",
   kids: "Uggh. Children.",
   wonder: "Oh, they're in the penthouse. I wonder if Norman went up there?",
+  knew: "A LAXATIVE?! That's for NORMAN! He's up there in that crate right now. ...Those creeps.",   // (if we already know he's up there: the vents, the tape, the cart)
   phone: "*Ahem.* Room service? Front desk. The penthouse suite requires a pot roast. And a laxative. Yes, a LAXATIVE. The strongest we have. Chop chop!",
   hangup: "*Click.*",
 };
@@ -77,6 +78,7 @@ function kidInSight() {
 
 function updateCutscene(dt) {
   if (cutscene && cutscene.kind === 'intro') { updateIntro(dt); return; }   // (intro.js)
+  if (cutscene && cutscene.kind === 'heater') { updateHeaterCall(dt); return; }   // (heater.js)
   if (cutscene && cutscene.kind === 'delivery') { updateDelivery(dt); return; }   // (penthouse.js)
   if (cutscene && cutscene.kind === 'bounce') { updateBounce(dt); return; }       // (penthouse.js)
   if (cutscene && cutscene.kind === 'gig') { updateGigScene(dt); return; }        // (gig.js)
@@ -129,9 +131,10 @@ function updateCutscene(dt) {
       setElevator({ elevatorAt: 'penthouse' }); // the dial swings all the way round to P
       const me = activeChar(), w = me.room === 'foyer' && !isKO(me) ? me : characters.find(c => c.room === 'foyer' && !isKO(c));
       if (w) {                                   // and whoever's in the lobby puts two and two together
-        say(w, THUG_LINES.wonder);
+        const line = state.ventHeardThugs || state.tapeSeen || state.deliveryDone ? THUG_LINES.knew : THUG_LINES.wonder;
+        say(w, line);
         cs.focus = w;
-        cs.step = 'wonder'; cs.timer = lineTime(THUG_LINES.wonder);
+        cs.step = 'wonder'; cs.timer = lineTime(line);
         return;
       }
       cs.step = 'dial'; cs.timer = 0.8;

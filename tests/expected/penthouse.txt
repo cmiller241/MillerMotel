@@ -33,7 +33,7 @@ the ride: 2993 frames, Adriana in kitchen > penthouse
   Man in black: Because you left it on the coffee table. Next to a Pomeranian.
   Adriana: (Norman ate their hard drive?! Full of GOVERNMENT SECRETS?! ...Good boy, Norman.)
 after: cart in penthouse, loaded=true, maid in kitchen (roaming=false), elevator at foyer open=null
-  Adriana: room=penthouse underCart=true | penthouse spots: Dog crate, Man in black, Short man in black, Room service cart, Bathroom door, Coffee table, Dog bowl, Couch, TV, Window, Elevator
+  Adriana: room=penthouse underCart=true | penthouse spots: Dog crate, Man in black, Short man in black, Laxative, Pot roast, Room service cart, Bathroom door, Coffee table, Dog bowl, Couch, Little brass key, Counter, TV, Window, Elevator
 look at the bathroom door: The bathroom door, with scratch marks down low. Somebody was shut in there before the crate came.
 look at the coffee table: A glass coffee table: a laptop that says NO DRIVE, a box of WOOFIES dog biscuits, and a cable plugged into nothing.
 try to come out: Not with those two right there. I'm staying under this cart.

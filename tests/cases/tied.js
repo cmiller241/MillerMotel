@@ -36,7 +36,9 @@ run(150);
 for (const l of ride(mom)) out.push('  ' + l);
 out.push('after: ' + where(mom) + ' | ' + where(dad));
 // Anthony, after the gas: the men are asleep. He unties them both
-knockOutHotel(); for (const c of characters) c.koUntil = null; run(2);
+knockOutHotel(); for (const c of characters) c.koUntil = null;
+koEndsAt = tNow;   // (and the air's cleared: the men stay out, nobody else drops)
+run(2);
 for (const l of ride(ant)) out.push('  ' + l);
 until(() => ant.targetX === null, 300);
 out.push('Anthony: ' + where(ant) + ' | caught? ' + ant.tied);

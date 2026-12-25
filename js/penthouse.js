@@ -23,6 +23,8 @@ const PH_ELEV = { x0: 652, x1: 772, h: 180 };               // the elevator's do
 const PH_BEDROOM = { d0: 60, d1: 130, h: 190 };             // the bedroom door, in the left wall (the dog's behind it)
 const PH_TV = { d0: 44, d1: 132, h0: 92, h1: 150 };         // a big TV, on the right wall
 const PH_COUCH = { x0: 176, x1: 284, d0: 6, d1: 54 };
+const PH_CONSOLE = { x0: MR.X1 - 34, x1: MR.X1, d0: PH_TV.d0 + 6, d1: PH_TV.d1 - 6, h: 44 };   // a low counter against the right wall, under the TV (the crate key's on it)
+const PH_KEY = { x: MR.X1 - 18, d: (PH_TV.d0 + PH_TV.d1) / 2 + 10 };
 const PH_TABLE = { x0: 330, x1: 470, d0: 100, d1: 136, h: 28 };   // a glass coffee table
 const PH_BOWL = { get x() { return state.bowlMoved ? 446 : 196; }, get d() { return state.bowlMoved ? 180 : 164; } };   // by the bedroom door (till the men in black move it: feast.js)
 const PH_PARK = { x: 596, d: 132 };                          // where the maid leaves the cart
@@ -30,7 +32,7 @@ const PH_LIFT = { x: 666, d: 12 };                           // ...rolling it ou
 
 const THUG2 = {
   name: 'Short man in black', room: 'penthouse', at: { x: 300, d: 150 }, x: 0, y: 0, facing: 1, talks: 0, speechColor: '#c8c8d8',
-  colors: { shirt: '#141418', pants: '#141418', skin: '#c89070', shoe: '#08080a', collar: '#1e1e24', tie: '#08080a' },   // the same black suit
+  colors: { shirt: '#141418', pants: '#141418', skin: '#c89070', shoe: '#08080a', collar: '#1e1e24', tie: '#08080a', longSleeves: true },   // the same black suit
   dims: makeDims({ head: 23, body: 46, upperArm: 26, lowerArm: 24, armW: 16, torsoW: 0.74, waist: 1.15, hand: 12,   // shorter, and wider
                    thigh: 36, shin: 34, legW: 17, footW: 26, footH: 9 }),
   face: { style: 'classic', eyes: 'open', brows: 'worried', mouth: 'frown', nose: 'big', mustache: 'bushy', shades: true,
@@ -83,6 +85,37 @@ function leaveCart(me) {
   me.y += 6;
   say(me, "Okay. Coming out.");
 }
+// On top of the cart, in the penthouse: the pot roast under its dome, and the bottle of laxative that came up with it.
+// Reach up (from under the cart) and take the bottle, then use it on the roast. (Or the rat poison.)
+// A bottle taken but not used goes back on the cart before the men in black want it (feast.js).
+function cartTopSpots() {
+  const top = (x0, x1, h) => ({ get x() { return mrRect(CART.x + x0, CART.x + x1, CART_H, CART_H + h, CART.d + CART_D / 2)[0]; },
+    get y() { return mrRect(CART.x + x0, CART.x + x1, CART_H, CART_H + h, CART.d + CART_D / 2)[1]; },
+    get w() { return mrRect(CART.x + x0, CART.x + x1, CART_H, CART_H + h, CART.d + CART_D / 2)[2]; },
+    get h() { return mrRect(CART.x + x0, CART.x + x1, CART_H, CART_H + h, CART.d + CART_D / 2)[3]; } });
+  const near = () => ({ get walkX() { return hallPt(CART.x + CART_W / 2, 0, CART.d + CART_D)[0]; }, walkY: 380 });
+  const takeBottle = me => {
+    if (me.items.length >= POCKETS) { say(me, "My pockets are full."); return; }
+    me.items.push('laxative');
+    setState({ laxTaken: true, laxFromCart: true });
+    say(me, me.underCart ? "(I reach up, feel around... and grab the LAX-O-MAX off the cart.)" : "Got the laxative.");
+  };
+  const roast = (me, item) => {
+    if (item === 'laxative') { me.items.splice(me.items.indexOf('laxative'), 1); setState({ laxFromCart: false }); spikeRoast(me, 'laxative'); return; }   // (escape.js)
+    if (item === 'ratpoison') { spikeRoast(me, 'poison'); return; }
+    say(me, item ? "That's not going in the pot roast." : "Pot roast, under a dome. It smells amazing. ...It'd be a shame if something got in it.");
+  };
+  return [
+    Object.defineProperties(Object.assign({ name: 'Laxative', gone: () => CART.room !== 'penthouse' || !state.cartLoaded || state.laxTaken,
+      desc: "The bottle of LAX-O-MAX that came up with the roast. 'For the dog', apparently.",
+      verbs: { 'Pick up': takeBottle, 'Use': takeBottle, 'Pull': takeBottle, 'Open': takeBottle,
+               'Give': me => say(me, "I'll just take the bottle.") } }), Object.assign(Object.getOwnPropertyDescriptors(near()), Object.getOwnPropertyDescriptors(top(CART_W - 40, CART_W - 12, 30)))),
+    Object.defineProperties(Object.assign({ name: 'Pot roast', gone: () => CART.room !== 'penthouse' || !state.cartLoaded,
+      desc: "A pot roast the size of a footstool, under a silver dome.",
+      verbs: { 'Give': roast, 'Use': roast, 'Open': me => roast(me), 'Pick up': me => say(me, me.underCart ? "Too heavy to lift from under here. And they'd notice." : "It's their dinner. They'd notice."),
+               'What is': me => say(me, "A pot roast the size of a footstool, under a silver dome.") } }), Object.assign(Object.getOwnPropertyDescriptors(near()), Object.getOwnPropertyDescriptors(top(6, 56, 34)))),
+  ];
+}
 // what a click does while you're under there: look around, and (in the kitchen) come back out
 function cartRiderClick(me, verb, target, spot, item) {
   if (verb === 'What is') {
@@ -91,9 +124,10 @@ function cartRiderClick(me, verb, target, spot, item) {
     return;
   }
   if (me.room === 'penthouse') {
-    const cart = spot && spot.name === 'Room service cart';
-    if (cart && item === 'ratpoison') { spikeRoast(me, 'poison'); return; }            // (escape.js)
-    if (cart && !item && ['Use', 'Open', 'Pick up', 'Push', 'Pull'].includes(verb) && state.cartLoaded) { spikeRoast(me, 'laxative'); return; }
+    const name = spot && spot.name;
+    if (name === 'Laxative' || name === 'Pot roast') { spot.verbs[item ? 'Give' : verb] ? spot.verbs[item ? 'Give' : verb](me, item) : say(me, "Shh. Not a sound."); return; }   // (the things on top: reach up)
+    if (name === 'Room service cart' && item) { say(me, "Not the cart. Something ON the cart."); return; }
+    if (name === 'Room service cart' && ['Use', 'Open', 'Pick up', 'Push', 'Pull'].includes(verb)) { say(me, state.cartLoaded ? "Up on top: the pot roast, and the laxative. I could reach up..." : "Nothing up there but a clean plate."); return; }
     if (verb === 'Go' && thugsAway()) { leaveCart(me); return; }
     say(me, verb === 'Go' ? "Not with those two right there. I'm staying under this cart." : item ? "Not that. Not from under here." : "Shh. Not a sound.");
     return;
@@ -169,9 +203,11 @@ const DELIVERY_LINES = {
   bye: "I'll just... leave the cart, then. You gentlemen enjoy your evening!",
 };
 // what the two of them say once she's gone (whoever's under the cart hears it all)
-const PH_TALK = [
+const PH_TALK_FOOD = [
   [() => THUG2, "Pot roast! Finally. I'm starving."],
   [() => THUG, "The pot roast is for me. The laxative is for the dog."],
+];
+const PH_TALK_DRIVE = [                                      // (heard already, from the vent? then they skip it: vents.js)
   [() => THUG2, "I still can't believe it. That dog ate our hard drive. The WHOLE hard drive. Right off the coffee table, like a cracker."],
   [() => THUG, "Do you understand what is ON that drive? Do you?"],
   [() => THUG2, "...Your vacation photos?"],
@@ -181,12 +217,16 @@ const PH_TALK = [
   [() => THUG, "If we don't hand that drive over by morning, it's our heads. Do you hear me? Our HEADS. On a PLATTER."],
   [() => THUG2, "He wouldn't really..."],
   [() => THUG, "He would. He has a platter. I have SEEN the platter."],
+];
+const PH_TALK_PLAN = [
   [() => THUG2, "So we give the dog the laxative... and then we wait?"],
   [() => THUG, "We wait. And we watch. And when it comes out, YOU pick it up."],
   [() => THUG2, "Why me?!"],
   [() => THUG, "Because you left it on the coffee table. Next to a Pomeranian."],
 ];
+function phTalk() { return [...PH_TALK_FOOD, ...(state.ventHeardThugs ? [] : PH_TALK_DRIVE), ...PH_TALK_PLAN]; }
 const PH_WHISPER = "(Norman ate their hard drive?! Full of GOVERNMENT SECRETS?! ...Good boy, Norman.)";
+const PH_WHISPER_KNEW = "(A laxative, so the drive comes out of Norman the... other way. EW. ...Hang in there, buddy.)";
 function elevatorDoorPh() { const [x, y] = hallPt((PH_ELEV.x0 + PH_ELEV.x1) / 2, 0, 16); return [x, y]; }
 
 function updateDelivery(dt) {
@@ -247,8 +287,9 @@ function updateDelivery(dt) {
       cs.step = 'talk'; cs.timer = 0.4;
       return;
     case 'talk': {                                // the two of them, talking it over
-      if (cs.talk >= PH_TALK.length) { say(r, PH_WHISPER); cs.step = 'whisper'; cs.timer = lineTime(PH_WHISPER); return; }
-      const [who, text] = PH_TALK[cs.talk++], n = who();
+      const talk = cs.lines || (cs.lines = phTalk());
+      if (cs.talk >= talk.length) { const w = state.ventHeardThugs ? PH_WHISPER_KNEW : PH_WHISPER; say(r, w); cs.step = 'whisper'; cs.timer = lineTime(w); return; }
+      const [who, text] = talk[cs.talk++], n = who();
       say(n, text);
       cs.timer = lineTime(text) + 0.3;
       return;
@@ -377,6 +418,17 @@ function drawPenthouse() {
     live(() => glow(() => phWallQuad(X1, d0, d1, h0, h1, Math.sin(tNow * 3) > 0.6 ? '#4a6a8a' : '#3a5a7a')));
     const [cx, cy] = hallPt(X1, (h0 + h1) / 2 - 6, (d0 + d1) / 2); ctx.fillStyle = '#6a3a1a'; ctx.beginPath(); ctx.ellipse(cx, cy, 8, 10, 0, 0, Math.PI * 2); ctx.fill(); }   // (a roast, on screen)
 
+  // the counter under it: dark wood, two drawers, and (till someone takes it) the little brass crate key on top
+  { const C = PH_CONSOLE;
+    mrBox(C.x0, C.x1, C.d0, C.d1, C.h, '#4a3428', '#3a2620', '#2e1e18');
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1;
+    for (const [a, b] of [[C.d0 + 6, (C.d0 + C.d1) / 2 - 3], [(C.d0 + C.d1) / 2 + 3, C.d1 - 6]]) {
+      const p = [hallPt(C.x0, 12, a), hallPt(C.x0, C.h - 8, a), hallPt(C.x0, C.h - 8, b), hallPt(C.x0, 12, b)];
+      ctx.beginPath(); ctx.moveTo(...p[0]); for (const q of p.slice(1)) ctx.lineTo(...q); ctx.closePath(); ctx.stroke();
+      const [kx, ky] = hallPt(C.x0, C.h / 2 + 2, (a + b) / 2); circle(kx, ky, 2, '#c9a646');
+    }
+    if (!state.taken.cagekey) { const [kx, ky] = hallPt(PH_KEY.x, C.h, PH_KEY.d); drawItemArt('cagekey', kx, ky, 0.5 / hallZ(PH_KEY.d)); } }
+
   // the elevator
   { const [ex, ey, ew, eh] = mrRect(PH_ELEV.x0, PH_ELEV.x1, 0, PH_ELEV.h, 0); drawElevator(ex, ey, ew, eh, 'penthouse'); }
 
@@ -412,7 +464,15 @@ function drawPenthouse() {
 
   drawCage();                                                                              // Norman's crate (escape.js)
   if (THUG.room === 'penthouse' && !THUG.roaming) drawNPC(THUG);
-  live(() => { if (CART.room === 'penthouse') drawRoomServiceCart(CART.x, CART.d, state.cartLoaded); });
+  live(() => {
+    MAID.behindCart = false;
+    if (CART.room !== 'penthouse') return;
+    if (MAID.roaming && MAID.room === 'penthouse' && MAID.y < hallPt(CART.x, 0, CART.d)[1]) {   // walking past behind the cart (back to the elevator): she's hidden by it,
+      MAID.behindCart = true;                                                                  // so she's drawn here, before it, not with the people
+      solid(() => drawCharacter(MAID));
+    }
+    drawRoomServiceCart(CART.x, CART.d, state.cartLoaded);
+  });
   if (THUG2.room === 'penthouse' && !THUG2.roaming) drawNPC(THUG2);
 
   // a ring of little lights on the ceiling
@@ -441,6 +501,7 @@ rooms.penthouse = {
     npcSpot(THUG2, { gone: () => THUG2.room !== 'penthouse', desc: "A shorter, wider man in black, also in sunglasses. He keeps glaring at the dog crate.",
       get koDesc() { return state.thugsDead ? "The short man in black, flat on his back. He's not getting up." : "The short man in black, asleep on the floor, with his sunglasses on crooked."; },
       koVerbs: { 'Talk to': me => state.thugsDead ? say(me, "He's not going to answer.") : say(THUG2, 'Zzzz...') } }),
+    ...cartTopSpots(),
     phSpotRect({ name: 'Room service cart', gone: () => CART.room !== 'penthouse',
       get desc() { return activeChar().underCart ? (state.cartLoaded ? "The room service cart. I'm under it. On top: the pot roast under its dome, and the laxative." : "The room service cart. I'm under it. Nothing left on top but a very clean plate.")
                                                  : state.cartLoaded ? "The room service cart, with the pot roast under its dome." : "The room service cart. Just an empty plate now."; },
@@ -458,9 +519,14 @@ rooms.penthouse = {
       PH_TABLE.x0, PH_TABLE.x1, 0, PH_TABLE.h + 30, PH_TABLE.d1),
     { name: 'Dog bowl', get x() { return hallPt(PH_BOWL.x, 0, PH_BOWL.d)[0] - 18; }, get y() { return hallPt(PH_BOWL.x, 0, PH_BOWL.d)[1] - 14; }, w: 36, h: 16,
       desc: "A dog bowl. Empty. Licked clean." },
-    phSpotRect({ name: 'Couch', walkX: 300, walkY: 372, desc: "A white leather couch. Covered in white fur. Lots of white fur. The cushions look lumpy.",
+    phSpotRect({ name: 'Couch', walkX: 300, walkY: 372, desc: "A white leather couch. Covered in white fur. Lots of white fur.",
       verbs: { 'Open': me => searchCouch(me), 'Pick up': me => searchCouch(me), 'Use': me => searchCouch(me), 'Pull': me => searchCouch(me), 'Push': me => searchCouch(me) } },   // (escape.js)
       PH_COUCH.x0, PH_COUCH.x1, 0, 74, PH_COUCH.d1),
+    { name: 'Counter', get poly() { const C = PH_CONSOLE; return [hallPt(C.x0, 0, C.d1), hallPt(C.x0, C.h, C.d1), hallPt(C.x0, C.h, C.d0), hallPt(C.x1, C.h, C.d0), hallPt(C.x1, 0, C.d0), hallPt(C.x0, 0, C.d0)]; },
+      get walkX() { return hallPt(PH_CONSOLE.x0 - 40, 0, PH_KEY.d + 30)[0]; }, get walkY() { return hallPt(PH_CONSOLE.x0 - 40, 0, PH_KEY.d + 30)[1]; },
+      get desc() { return "A low wooden counter under the TV." + (state.taken.cagekey ? "" : " There's a little brass key on top."); },
+      verbs: { 'Open': me => say(me, "The drawers: takeout menus, sunglasses, more sunglasses, and a lot of dog biscuits."),
+               'Pick up': me => takeCageKey(me), 'Push': me => say(me, "It's heavy. And it's holding up a TV.") } },
     { name: 'TV', get poly() { const { d0, d1, h0, h1 } = PH_TV; return [hallPt(MR.X1, h0, d0), hallPt(MR.X1, h0, d1), hallPt(MR.X1, h1, d1), hallPt(MR.X1, h1, d0)]; },
       desc: "A huge TV, on mute. A cooking show. They're making a pot roast." },
     phSpotRect({ name: 'Window', desc: "Floor-to-ceiling windows. The whole town's down there, all lit up." }, PH_WIN.x0, PH_WIN.x1, PH_WIN.h0, PH_WIN.h1, 0),

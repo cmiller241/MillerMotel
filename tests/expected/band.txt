@@ -1,4 +1,4 @@
-verb grid: Push | Open | Go | Turn on | Unlock / Pull | Close | Pick up | Turn off | Use / Give | Read | What is | Talk to | Fix
+verb grid: Push | Open | Go | Turn on | Loot / Pull | Close | Pick up | Turn off | Use / Give | Read | What is | Talk to | Fix
 suggested for Anthony: drums=Use, keys=Use
 Dad uses the drums: "Ba-dum... CLANG. Wait, I had a thing." / rocker: "Whoa, easy on the skins, big man! Those are vintage."
 Dad uses the keyboard: "Is it supposed to sound like that?" / rocker: "Whoa. That chord just made my hair go flat, big man."
@@ -12,7 +12,7 @@ Adriana uses the drums: "Ba-dum... clonk?" / rocker: "Whoa, easy on the skins, l
 Adriana uses the keyboard: "Is it supposed to sound like that?" / rocker: "Whoa. That chord just made my hair go flat, little dudette."
 Anthony again: "Let's see if I've still got it..." / rocker: "That fill was SICK, bro! Neon Thunder is shaking!"
 Dad talks to him: "Whoa, company! Pull up a speaker, big man."
-Mom talks to him: "Dog... dog... Oh! Something's been howling along to my power ballads all night. Somewhere down the hall."
+Mom talks to him: "Dog... dog... OH! Little white dude? He came in here and HOWLED along to my power ballad! Perfect harmony, rad mom. Then he split."
 Ava talks to him: "No can do, little rocker. Big gig tomorrow night. I gotta nail this solo."
 Adriana talks to him: "That guy? Total buzzkill. Told me to turn it DOWN. Turn it DOWN! Can you believe it?"
 anything still says little dude: false

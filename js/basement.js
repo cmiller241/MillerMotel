@@ -385,8 +385,9 @@ rooms.basement = {
                'Pick up': me => say(me, "It's heavy. Accordion heavy."), 'Push': me => say(me, "It's right where it needs to be.") } },
       CRATE.x0, CRATE.x1, 0, CRATE.h, CRATE.d1),
     itemSpot('uniform', () => { const m = LAUNDRY.find(m => m.lint), [x, y] = hallPt((m.x0 + m.x1) / 2, 30, MACHINE.d1); return { x, y, k: 1 / hallZ(MACHINE.d1) }; },
-             () => ({ x: hallPt(553, 0, MACHINE.d1 + 20)[0], y: bsmtFloorY(MACHINE.d1 + 16) }), { gone: () => !!state.taken.uniform || !state.dryerOpen }),
-    ...LAUNDRY.map(m => bsmtSpot({ name: m.name, walkX: hallPt((m.x0 + m.x1) / 2, 0, MACHINE.d1 + 20)[0], walkY: bsmtFloorY(MACHINE.d1 + 16),
+             () => ({ x: hallPt(553, 0, MACHINE.d1 + 20)[0], y: bsmtFloorY(MACHINE.d1 + 16) }), { gone: () => !!state.taken.uniform || !state.dryerOpen, walkAim: () => hallPt(553, 0, MACHINE.d1 + 20)[0] }),
+    ...LAUNDRY.map(m => bsmtSpot({ name: m.name, get walkX() { return hallPt((m.x0 + m.x1) / 2, 0, MACHINE.d1 + 20)[0]; }, walkY: bsmtFloorY(MACHINE.d1 + 16),
+      walkAim: () => hallPt((m.x0 + m.x1) / 2, 0, MACHINE.d1 + 20)[0],   // (on the back wall: where it is moves as the view pans)
       get desc() { return m.desc; }, suggest: 'Open',
       verbs: Object.assign({ 'Pick up': me => say(me, "It's bolted to the floor. And full of something."),
                              'Close': me => say(me, "It's closed. I'm keeping it that way."),

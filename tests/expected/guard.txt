@@ -12,13 +12,13 @@ with the keycard: Beep! The light went green, and the door swung open. open=true
 back inside after 1 frames | clerk: Security! They're back!
 thrown out again after 167 frames: mom at street 670,352
 upstairs: ava upstairs, adriana motel, guard post in foyer
-ava down the stairs: thrown out after 275 frames, at street 670,352 | clerk said: Security! They're back!
-anthony runs up the stairs: grabbed=false, ends in upstairs 480,336 after 146 frames, guard now: return
+ava down the stairs: thrown out after 271 frames, at street 670,352 | clerk said: Security! They're back!
+anthony runs up the stairs: grabbed=false, ends in upstairs 480,336 after 148 frames, guard now: return
 guard back at his spot after 33 frames, roaming=false
 stack thrown out after 167 frames: Dad@street Mom@street Ava@street, view: Outside
 Anthony by the pool door, out of sight: guard post, clerk says null
-walks into view: clerk after 111 frames: Security! They're back!
-runs back out of sight: guard caught after 70 frames (he keeps after him), Anthony at foyer 1222,350
+walks into view: clerk after 113 frames: Security! They're back!
+runs back out of sight: guard caught after 68 frames (he keeps after him), Anthony at foyer 1203,350
 chased past the stairs, takes the elevator up: guard return, Anthony upstairs
 Dad walks in with the keycard: after 1 frames, guard huff | clerk: YOU again! I distinctly told you-- wait. Is that...
 ...67 frames later: guard post, Dad welcome=true | clerk: A KEYCARD! A thousand pardons, most honored guest! Welcome, welcome! Anything at all, you just ring that little bell!

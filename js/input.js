@@ -111,6 +111,7 @@ function sceneClick(p, verb) {
   if (isKO(me)) { say(me, 'Zzz...'); currentVerb = 'Go'; giveItemId = null; return; }   // out cold (knockout.js)
   if (me.tied) { say(me, "Help! I'm tied up! Somebody untie me!"); currentVerb = 'Go'; giveItemId = null; return; }   // (escape.js)
   if (target && target !== me && target.tied && !isKO(target)) { tiedClick(me, target, verb); currentVerb = 'Go'; giveItemId = null; return; }
+  if (me.inVent) { ventClick(me, verb, target, spotAt(worldX, p.y), giveItemId, p); currentVerb = 'Go'; giveItemId = null; return; }   // in the air ducts (vents.js)
   if (me.underCart) { cartRiderClick(me, verb, target, spotAt(worldX, p.y), giveItemId); currentVerb = 'Go'; giveItemId = null; return; }   // hiding (penthouse.js)
 
   if (target && target !== me && isKO(target) && verb !== 'What is' && verb !== 'Go') {

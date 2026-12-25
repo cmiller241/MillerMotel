@@ -383,7 +383,7 @@ function handOver(me, other, id) {
 
 // ---------- wearing the repairman uniform ----------
 // Only Dad fits it. Wearing it, he's 'Gus': grey coveralls, a cap, a name patch. Use it again to take it off.
-const UNIFORM_COLORS = { shirt: '#6a7466', pants: '#5e685a', patch: 'GUS' };
+const UNIFORM_COLORS = { shirt: '#6a7466', pants: '#5e685a', patch: 'GUS', halfzip: null, vneck: null, shorts: null };   // (the pullover comes off)
 function wearUniform(me) {
   if (me.name !== 'Dad') {
     say(me, { Mom: "Grey coveralls? Not my color. Or my size. It's Dad's size, actually. Exactly Dad's size.",
@@ -449,6 +449,11 @@ function drawReader(which, x, y, s) {
 
 // The French doors from the pool into the lobby (they come out at the pool door, opposite
 // the front door). Always locked from outside: it takes the keycard. (yard.js uses these for its spot.)
+// a card used on the doors themselves: step over to the reader beside them first, and swipe it there
+function swipeAtPoolReader(me, item) {
+  if (me.room === 'back' && typeof POOL_READER_STAND !== 'undefined') walkTo3(me, POOL_READER_STAND.x, POOL_READER_STAND.z, () => useReader(me, 'pool', item));
+  else useReader(me, 'pool', item);
+}
 function poolDoorVerbs() {
   const locked = me => say(me, "Locked. There's a keycard reader beside the doors.");
   const open = me => state.poolDoorOpen ? say(me, "They're already open.") : locked(me);
@@ -462,10 +467,10 @@ function poolDoorVerbs() {
     'Close': me => { if (!state.poolDoorOpen) say(me, "They're already closed."); else setState({ poolDoorOpen: false }); },
     'Unlock': (me, item) => {
       if (state.poolDoorOpen) say(me, "They're already open.");
-      else if (hasKeycard(me) || KEYCARDS.includes(item)) useReader(me, 'pool', item);
+      else if (hasKeycard(me) || KEYCARDS.includes(item)) swipeAtPoolReader(me, item);
       else say(me, "There's no keyhole. Just a keycard reader.");
     },
-    'Give': (me, item) => KEYCARDS.includes(item) ? useReader(me, 'pool', item) : say(me, "They're doors."),
+    'Give': (me, item) => KEYCARDS.includes(item) ? swipeAtPoolReader(me, item) : say(me, "They're doors."),
     'Go': go,
   };
 }

@@ -23,7 +23,7 @@ after 30: they do it themselves (20 lines)
 then: roastEaten=true | laxTaken=true | drive taken=true | carried=true | poop in the penthouse: true
 the poop: Norman's... gift. Minus one hard drive. Somebody went in there with their bare hands, and it wasn't me.
 the cart: The room service cart. I'm under it. Nothing left on top but a very clean plate.
-pour in the laxative now: Shh. Not a sound. | spiked=null
+pour in the laxative now: Nothing up there but a clean plate. | spiked=null
 try to come out: Not with those two right there. I'm staying under this cart.
 on their way out:
   Man in black: Back in the box, fluffy.
