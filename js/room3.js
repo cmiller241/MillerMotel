@@ -207,7 +207,7 @@ function drawRoom3() {
     ctx.moveTo(ex, ey - 8 * k); ctx.lineTo(ex, ey - 186 * k); ctx.stroke();
     ctx.fillStyle = '#7a5a34'; ctx.fillRect(ex - 44 * k, ey - 76 * k, 88 * k, 6 * k);
     ctx.fillStyle = '#8a6a40'; ctx.fillRect(ex - 46 * k, ey - 176 * k, 92 * k, 102 * k);
-    ctx.fillStyle = '#0c0c0e'; ctx.fillRect(ex - 42 * k, ey - 172 * k, 84 * k, 94 * k);
+    drawEaselCanvas(ex, ey, k);                                     // black (or, once Anthony's had a go, his: paint.js)
     ctx.fillStyle = '#f2f2f2'; ctx.fillRect(ex + 20 * k, ey - 70 * k, 16 * k, 8 * k); }
 
   // a bare lamp clamped to the easel side of the room, on

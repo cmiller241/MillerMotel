@@ -1,0 +1,17 @@
+Dad at the easel: Dad: Me? I paint walls. Beige. One coat.
+canvas: A big canvas on an easel, painted completely black. A little card on it says 'UNTITLED (EVERYTHING)'.
+Anthony paints: Anthony: Mind if I have a go? / Painter: You? ...Very well. Here: the white one. 'SNOW, AT NIGHT, WITH NO SNOW'. It was never going to work. Paint what you see. / Anthony: Okay... a line here. And here. Another one across... a red square... blue in the corner... and a little yellow. And... DONE. / Anthony: I call it: 'COMPOSITION WITH NO DOG IN IT'. / Painter: ...Lines. Primary colours. ORDER, imposed upon the void! You have taken the chaos of existence and put it in BOXES. It is the most honest thing I have seen in years. ...I weep. Inside. Where it counts. / Painter: Take this. I have no further use for colour. The walls of the world are a canvas. Go. Be seen. / Anthony: Got a whole box of spray paint! ...Thanks, I think.
+  painted=true | Anthony has: spraypaint
+canvas now: Anthony's painting: thick black lines, a red square, a blue one, and dabs of yellow. The card says 'COMPOSITION WITH NO DOG IN IT'. The painter keeps looking at it and sighing.
+read it: Anthony: 'COMPOSITION WITH NO DOG IN IT'. By Anthony. Price: 'PRICELESS', in the painter's writing.
+again: Anthony: It's finished. You don't touch a finished painting. That's, like, the first rule.
+the can, What is: A shoebox of spray cans from the painter: red, yellow, blue, green, pink, orange, white. Never used. 'The walls of the world are a canvas,' he said. I don't think he meant it literally. I'm going to take it literally.
+the can, Read: On the box, in black marker: 'COLOUR. DO NOT OPEN.' He opened it anyway, to give it to me.
+the can, Use: *rattle rattle* *psst* ...Works. Now I just need a wall. A BIG wall.
+spray the motel: Anthony: *rattle rattle* *PSSSSSST*... *psst psst*... *PSSSSSSSSSST*... *rattle* *pssssst*... / Anthony: There. 'NUMBER ONE (MOTEL)'. Every colour, every wall, every window. The painter would cry. The clerk is ALSO going to cry. | tagged=true
+  the motel: The Starlite Motel. It's even bigger up close. And older. Somebody's sprayed the whole front of it: streaks, loops and splatters of every colour, right over the windows.
+  again: Anthony: It's already got my best work on it. Don't overdo it.
+read the tower: Anthony: 'STARLITE MOTEL'. Somebody's scratched 'LOU WAS HERE' under it.
+spray the tower: Anthony: It's way up there... but this stuff goes a LONG way if you aim high. *psssssst*... *pssst*... *psssssst*... / Anthony: FARTLITE MOTEL. ...Now THAT'S a place I'd stay. | tagged=true
+  the tower: A big wooden water tower. It says FARTLITE MOTEL now. Somebody's improved it.
+  read it: Anthony: 'FARTLITE MOTEL'. In bright green. Under it, somebody's scratched 'LOU WAS HERE'. Lou is no longer the main event.

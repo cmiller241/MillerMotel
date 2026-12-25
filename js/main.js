@@ -11,7 +11,7 @@
 // the motel, under the open window (Dad > Mom > Anthony > Ava > Adriana), for testing.
 // (The tests and screenshot tool always skip it: they set window.NO_INTRO.)
 const PLAY_INTRO = true;
-if (PLAY_INTRO && !window.NO_INTRO) startIntro();
+if (PLAY_INTRO && !window.NO_INTRO) showTitle();                // the title screen first; a key starts the opening (title.js)
 else {
   for (let i = 0; i < characters.length; i++) {
     Object.assign(characters[i], { room: 'street', x: 1005, y: 337, facing: 1,
@@ -35,6 +35,7 @@ function frame(now) {
   last = now;
   const t = now / 1000;
   tNow = t;
+  if (titleScreen) { drawTitle(now); requestAnimationFrame(frame); return; }   // (title.js)
 
   updateCharacters(dt);
   updateGuard(dt);
@@ -92,9 +93,11 @@ function frame(now) {
   // fade in whenever the view changes rooms
   if (!turning && vr !== shownRoom) {
     if (shownRoom === null) fadeStart = now;
+    else if (ventQuietSwap) {}                                     // (Adriana, mid-crawl in the ducts: the crawl covers it, vents.js)
     else { const tc = transCanvas.getContext('2d'); tc.clearRect(0, 0, W, SCENE_H); tc.drawImage(glCanvas, 0, 0, W, SCENE_H); transStart = now; }
     shownRoom = vr;
   }
+  ventQuietSwap = false;
   const fade = clamp((now - fadeStart) / 450, 0, 1);
 
   if (!switchOpen && !elevatorPanel && !arcade && !turning && !cutscene) updateHover();
@@ -115,6 +118,7 @@ function frame(now) {
     if (room.drawFront) room.drawFront();     // foreground pieces (e.g. the near gate pillar)
     if (VB.flights.length) solid(() => drawVolleyballs(viewRoomId()));   // (room6.js)
     if (PULLS.length) solid(() => drawPulls(viewRoomId()));              // (lab.js)
+    if (state.taken.candle) drawHeldCandles(viewRoomId());              // the lobby chandelier's candle, in someone's hand (chandelier.js)
   }
   sceneCtx.setTransform(1, 0, 0, 1, 0, 0);
 

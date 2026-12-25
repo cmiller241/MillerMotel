@@ -5,6 +5,9 @@
 // Use it, and every loose bit of metal in the room comes flying to you: the quarters lying about
 // (quarters.js), if there's room in your pockets for them, and, in the lobby, the green key off the
 // security guard's belt. (The green key opens the green door at the side of the motel: security.js.)
+// Once the knockout gas has gone into the vents (knockout.js), he works out what it was, and how to make
+// more: moldy fruit (Room 3), perfume (Desiree's, in Room 12) and a rubber duck (the pool). Bring him all
+// three and he brews you a second bag. Not before: until then, he's no use for any of it.
 // Its door is on the hall's right wall, so (like Room 6) the door is in this room's left wall.
 // Built like Room 9 (the same box, MR).
 
@@ -192,16 +195,60 @@ const SCI_TALK_FED = [
   ["Tell me about the piranhas.", "Contrary to popular belief, Pygocentrus doesn't strip a cow to the bone in seconds. It takes MINUTES. ...They're mostly scavengers. Mostly."],
   ["Do they bite?", "Their bite force, for their size, is among the strongest of any bony fish. So: yes. Enthusiastically."],
 ];
-function talkToScientist(me) { converse(me, SCIENTIST, state.sciFed ? SCI_TALK_FED : SCI_TALK); }
+// after the first gas, and till he's made the second: what he needs, and what he's got so far
+const SCI_INGREDIENTS = [['fruit', 'something moldy'], ['perfume', 'the perfume'], ['duck', 'a rubber duck']];
+function sciStillNeeds() { return SCI_INGREDIENTS.filter(([id]) => !state.sciGot[id]).map(([, n]) => n); }
+function andList(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+function sciTalkGas() {
+  const got = SCI_INGREDIENTS.filter(([id]) => state.sciGot[id]).length;
+  return [
+    ["Are you okay? Did you get sleepy a while ago?", "Sleepy?! I woke up face down on a blueprint with lavender up my nose! Somebody pumped a sedative through the vents. Diethyl-lavendrine, if my nose is right. And my nose is ALWAYS right."],
+    ["Could you make more of it?", "More? Child's play! Three things. Spores: something good and moldy, fruit ideally. A carrier: perfume, the stronger the better. And rubber, to seal it in: a rubber duck. Don't ask why a duck. It's ALWAYS a duck."],
+    ["Where would I find all that?", "Mold? Somebody up here hasn't thrown anything out since spring: I can smell it through the wall. Perfume? The movie star in Room 12 wears enough for a whole cinema. And a duck... try the pool. There's always a duck at a pool."],
+    ["How's the recipe coming?", got === 0 ? "Coming? It hasn't STARTED. I need something moldy, the perfume and a rubber duck. Bring them here and stand back."
+                                           : "So far, so smelly. I still need " + andList(sciStillNeeds()) + "."],
+  ].concat(state.sciFed ? [] : SCI_TALK.slice(1, 3));     // (and he's still starving, if nobody's fed him)
+}
+function talkToScientist(me) {
+  const mode = state.ventGassed && !state.sciGasMade ? 'gas' : state.sciFed ? 'fed' : 'hungry';
+  if (SCIENTIST.talkMode !== mode) { SCIENTIST.talkMode = mode; SCIENTIST.talks = 0; }   // (a new subject starts from its first line)
+  converse(me, SCIENTIST, mode === 'gas' ? sciTalkGas() : mode === 'fed' ? SCI_TALK_FED : SCI_TALK);
+}
 const SCI_NOT_FOOD = {
   quarter: "Money! ...For the vending machine that hates me? No thank you.",
   volleyball: "Is it edible? No? Then I'm not interested.",
   ratpoison: "I'm hungry, not DESPERATE. ...Well. Not THAT desperate.",
   laxative: "I'm hungry, not DESPERATE.",
-  fruit: "Fruit! ...No. That fruit is ALIVE. It's more alive than I am. Even I have standards. I need CAKE.",
+  get fruit() { return "Fruit! ...No. That fruit is ALIVE. It's more alive than I am. Even I have standards." + (state.sciFed ? "" : " I need CAKE."); },
   attractor: "That's yours now! A deal's a deal.",
+  perfume: "Perfume? ...Are you saying I smell? I've been in here three days. Don't answer that.",
+  duck: "A rubber duck! I had one just like him as a boy. ...No, I've got no use for a duck. Who has a use for a duck?",
 };
+const SCI_TAKES = {
+  fruit: "Oh, that is GLORIOUS mold. Look at it! It's practically waving. Perfect spores.",
+  perfume: "'Dazzle No. 1'. *sniff* ...AUGH. My eyes. Perfect. Nothing carries a gas up your nose like a movie star's perfume.",
+  duck: "A rubber duck! *squeak* ...Good thick latex. He'll make a lovely seal. Sorry, little fella. It's for science.",
+};
+function sciTakeIngredient(me, item) {
+  if (state.sciGasMade) { say(SCIENTIST, "Another batch? That was my only flask that doesn't leak. You'll have to make that bag count."); return; }
+  me.items.splice(me.items.indexOf(item), 1);
+  setState({ sciGot: Object.assign({}, state.sciGot, { [item]: true }) });
+  const left = sciStillNeeds();
+  if (left.length) { say(SCIENTIST, SCI_TAKES[item] + " Now I just need " + andList(left) + "."); return; }
+  SCIENTIST.busy = true;                                // (he won't wander off to the roof mid-brew: roof.js)
+  say(SCIENTIST, SCI_TAKES[item] + " ...And that's everything! Stand back. Further. FURTHER.");
+  setTimeout(() => { playWhirr(); say(SCIENTIST, "Mold in the flask... a squirt of perfume... *bubble bubble*... seal it up with a duck... *FWOOOSH*"); }, 5200);
+  setTimeout(() => say(SCIENTIST, "*cough cough* HA! One bag of knockout gas. Same as the first, only a little more... floral. Don't sniff it. I mean it."), 10600);
+  setTimeout(() => {
+    me.items.push('kogas');
+    SCIENTIST.busy = false;
+    setState({ sciGasMade: true });
+    say(me, "Got another bag of knockout gas!");
+  }, 16400);
+}
 function giveToScientist(me, item) {
+  if (state.ventGassed && SCI_TAKES[item]) { sciTakeIngredient(me, item); return; }   // (only once Harold's gas has been used)
+  if (state.sciGot[item]) return;
   if (item !== 'cake') { say(SCIENTIST, SCI_NOT_FOOD[item] || "Is it edible? No? Then I'm not interested. Unless it's cake. I dream about cake."); return; }
   me.items.splice(me.items.indexOf('cake'), 1);
   setState({ sciFed: true });

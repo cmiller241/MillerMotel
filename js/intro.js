@@ -17,7 +17,7 @@ const INTRO_NOSE_Y = 334;                                     // standing on the
 const INTRO_CAR_PARK = CAR.X;                                 // where the car ends up (the usual spot)
 const INTRO_CAR_FROM = WORLD_W + 600;                         // ...and where it comes in from, off to the right
 const INTRO_CAR_SECS = 3.4;
-const INTRO_LINE = "The dog went into the hotel! Quick, let's go and find him!";
+const INTRO_LINE = "Norman went into the hotel! Quick, let's go and find him!";
 // where they each end up on the sidewalk, from the car's back door: [dx, y]
 const INTRO_SPOTS = [[-190, 352], [-110, 366], [-30, 356], [40, 370], [100, 358]];
 let introDoor = false;                                        // the car's doors, open while they climb out

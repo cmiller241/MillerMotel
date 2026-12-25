@@ -397,3 +397,38 @@ function photoShootSteps(me, flash) {
   });
   setTimeout(() => { if (shooting) stop(); }, t);
 }
+
+// ---------- her perfume, on the dressing table ----------
+// 'Dazzle No. 1': the scientist wants it for a second batch of knockout gas (lab.js). She doesn't mind
+// you taking it: she has crates of the stuff.
+ITEMS.perfume = {
+  name: 'Perfume', wscale: 0.4, the: "Desiree's perfume",
+  desc: "'DAZZLE No. 1', by Desiree Dazzle. A pink crystal bottle with a squeeze bulb. It smells like a rose fell into a department store.",
+  read: "'DAZZLE No. 1. Because you deserve to be noticed. From across the street.' Her face is on the bottle. Twice.",
+  verbs: { 'Use': me => say(me, "*psst psst* ...I smell like a movie star. A movie star who just walked through a department store."),
+           'Open': me => say(me, "It's a squeeze-bulb bottle. One squeeze and this whole room smells like Desiree.") },
+  art() {
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2;
+    ctx.fillStyle = 'rgba(240,120,180,0.85)';                                       // the crystal bottle
+    ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(12, 0); ctx.lineTo(15, -14); ctx.lineTo(8, -26); ctx.lineTo(-8, -26); ctx.lineTo(-15, -14); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,230,245,0.7)'; ctx.beginPath(); ctx.ellipse(-6, -14, 2.5, 7, 0.3, 0, Math.PI * 2); ctx.fill();   // a shine
+    ctx.fillStyle = '#d8b040'; ctx.fillRect(-4, -32, 8, 6); ctx.strokeRect(-4, -32, 8, 6);                                   // the gold neck
+    ctx.strokeStyle = '#d8b040'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(4, -30); ctx.quadraticCurveTo(16, -32, 18, -22); ctx.stroke();   // the tube
+    ctx.fillStyle = '#e8306a'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(19, -17, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();   // the squeeze bulb
+    ctx.fillStyle = '#fff4d0'; ctx.font = 'bold 6px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('D', 0, -11);
+  },
+};
+const PERFUME_AT = { x: R12_VANITY.x0 + 74, d: 16 };
+function perfumeAt() { const [x, y] = hallPt(PERFUME_AT.x, R12_VANITY.h, PERFUME_AT.d); return { x, y, k: 1 / hallZ(PERFUME_AT.d) }; }
+function takePerfume(me) {
+  if (CELEB.room !== me.room || isKO(CELEB)) { pickUpItem(me, 'perfume'); return; }
+  say(me, "Can I borrow your perfume?");
+  afterSpeech(me, () => {
+    say(CELEB, "Borrow it? Darling, KEEP it. I have a whole crate. Everybody should smell like me. It's the least I can do for the little people.");
+    afterSpeech(CELEB, () => pickUpItem(me, 'perfume'));
+  });
+}
+{ const draw = rooms.room12.draw;
+  rooms.room12.draw = function (...a) { const r = draw.apply(this, a); drawWorldItem('perfume', perfumeAt); return r; };
+  rooms.room12.spots.unshift(itemSpot('perfume', perfumeAt, () => ({ x: PERFUME_AT.x, y: 356 }),
+    { verbs: { 'Pick up': takePerfume } })); }

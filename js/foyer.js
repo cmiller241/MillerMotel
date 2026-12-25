@@ -139,20 +139,12 @@ function drawFoyerSideWall(side, o = {}) {
 
 
 function drawChandelier(cx) {
+  if (cx === CHANDELIERS[0] && chanDown()) { drawBrokenChandelier(); return; }   // (Ava's brought it down: chandelier.js)
   live(() => drawMoths(cx, 50, 56, 2, cx % 53, 1.1));
   ctx.strokeStyle = '#c9a646';
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, 34); ctx.stroke();
-  ctx.fillStyle = '#c9a646';
-  ctx.beginPath(); ctx.ellipse(cx, 42, 42, 9, 0, 0, Math.PI * 2); ctx.fill();
-  for (const dx of [-34, -12, 12, 34]) {
-    ctx.fillStyle = '#eee';
-    ctx.fillRect(cx + dx - 2, 26, 4, 10);
-    glow(() => {
-      ctx.fillStyle = '#ffd36a';
-      ctx.beginPath(); ctx.ellipse(cx + dx, 22, 3, 5, 0, 0, Math.PI * 2); ctx.fill();
-    });
-  }
+  drawChandelierAt(cx, 42, true);                                                 // the ring, candles and crystal (chandelier.js)
 }
 
 // An oval rug lying on the floor under a chandelier. It's laid out on the floor itself (like the tiles),
@@ -544,6 +536,7 @@ function drawFoyer() {
   }
   for (const y of rowY) { ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke(); }
   for (const cx of CHANDELIERS) drawRug(cx);
+  if (state.chandelierBroken) drawChandelierWreck();   // the glass, all over the rug (chandelier.js)
 
   drawFoyerSideWall(-1);
   drawFoyerSideWall(1);
@@ -677,7 +670,7 @@ rooms.foyer = {
       desc: "A big leafy fern in a clay pot. It's doing better than I am.",
       verbs: { 'Pick up': me => say(me, "It's heavier than it looks. And I don't think we can afford it."), 'Talk to': me => say(me, "Hi, fern. Seen a dog?") } },
     { name: 'Portrait', x: 234, y: 54, w: 112, h: 132, walkX: 236, walkY: 305,
-      desc: "Some old Miller ancestor. His eyes seem to follow me.",
+      desc: "A stern old man in a gold frame. Whoever built this place, I bet. His eyes seem to follow me.",
       verbs: { 'Read': me => say(me, "The little brass plate just says 'FOUNDER'."),
                'Pick up': me => say(me, "It's bolted to the wall.") } },
     { name: 'Chandelier', x: 420, y: 0, w: 100, h: 60, walkX: 470, walkY: 340,

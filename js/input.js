@@ -43,6 +43,7 @@ uiCanvas.addEventListener('mouseleave', () => {
 });
 
 window.addEventListener('keydown', (e) => {
+  if (titleScreen) { if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) { e.preventDefault(); leaveTitle(); } return; }   // (title.js)
   if (state.gameWon || state.gameOver) return;
   if (cutscene) { if (e.key === 'Tab') e.preventDefault(); if (e.key === 'Escape') { skipIntro(); skipTape(); } return; }   // (cutscene.js: the game's showing you something. Escape skips the opening: intro.js)
   if (arcade) { arcadeKey(e, true); return; }                      // (arcade.js)
@@ -56,6 +57,7 @@ window.addEventListener('keyup', (e) => { if (arcade) arcadeKey(e, false); });
 
 uiCanvas.addEventListener('click', (e) => {
   getAudio();   // browsers only allow sound after the player has clicked
+  if (leaveTitle()) return;                                        // (title.js)
   if (state.gameWon) { endingClick(); return; }                    // the end (escape.js)
   if (state.gameOver) { endingClick(); return; }                   // ...or everyone's tied up
   if (turning || cutscene) return;

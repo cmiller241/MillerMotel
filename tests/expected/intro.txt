@@ -4,7 +4,7 @@ car parked at 2380, door open: true
 steps: sniff > wiggle > squeeze > gone > barked > pan > drive > out > line > end
 ended after 22.5s: cutscene=null introDone=true door open: false Norman: null
 family out: Dad,Mom,Anthony,Ava,Adriana
-Dad: The dog went into the hotel! Quick, let's go and find him!
+Dad: Norman went into the hotel! Quick, let's go and find him!
 playing: Dad
   Dad at 2394,352 facing -1 walking: false
   Mom at 2474,366 facing -1 walking: false

@@ -201,8 +201,8 @@ function drawMansion() {
   // the motel's sign along the parapet
   ctx.fillStyle = '#2a2438';
   ctx.fillRect(R / 2 - 150, top + 6, 300, 30);
-  live(() => {                                                       // neon, with a dodgy O: now and then it's the MILLER M TEL
-    const text = 'MILLER MOTEL', BAD = 8;
+  live(() => {                                                       // neon, with a dodgy O: now and then it's the STARLITE M TEL
+    const text = 'STARLITE MOTEL', BAD = 10;
     ctx.font = 'bold 20px Georgia, serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     let x = R / 2 - ctx.measureText(text).width / 2;
     const xs = [...text].map(ch => { const at = x; x += ctx.measureText(ch).width; return at; });
@@ -768,6 +768,6 @@ rooms.street = {
       desc: "A strip of lawn runs down the side of the house.",
       verbs: { 'Go': me => startTurn(me, 'side') } },
     { name: 'Mansion', x: 0, y: 0, w: MANSION_RIGHT, h: 322,
-      desc: "The Miller mansion. It's even bigger up close." },
+      desc: "The Starlite Motel. It's even bigger up close. And older." },
   ],
 };

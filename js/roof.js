@@ -71,7 +71,7 @@ function drawRoof() {
     ctx.strokeStyle = '#4a3020'; for (let x = r[0] + 12; x < r[0] + r[2]; x += 14) { ctx.beginPath(); ctx.moveTo(x, r[1]); ctx.lineTo(x, r[1] + r[3]); ctx.stroke(); }
     ctx.fillStyle = '#2e2018'; for (const f of [0.2, 0.8]) ctx.fillRect(r[0] - 3, r[1] + r[3] * f, r[2] + 6, 4);
     ctx.fillStyle = '#4a3020'; ctx.beginPath(); ctx.moveTo(r[0] - 8, r[1]); ctx.lineTo(r[0] + r[2] / 2, r[1] - 40); ctx.lineTo(r[0] + r[2] + 8, r[1]); ctx.fill();
-    ctx.fillStyle = '#e8dcc0'; ctx.font = 'bold 15px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('MILLER MOTEL', r[0] + r[2] / 2, r[1] + r[3] / 2); }
+    drawTowerName(r[0] + r[2] / 2, r[1] + r[3] / 2); }   // STARLITE MOTEL (or, with a bit of spray paint, FARTLITE: paint.js)
   // the hut round the elevator, with a lamp over the doors
   { const H = ROOF_HUT, r = mrRect(H.x0, H.x1, 0, H.h, 0);
     ctx.fillStyle = '#6a4a40'; ctx.fillRect(r[0], r[1], r[2], r[3]);
@@ -265,8 +265,8 @@ rooms.roof = {
                'Open': me => say(me, "Empty. Not even a drop of cocoa.") } },
       ROOF_CHAIR.x - 44, ROOF_CHAIR.x + 24, 0, 80, ROOF_CHAIR.d),
     roofSpot({ name: 'Water tower', walkX: (ROOF_TANK.x0 + ROOF_TANK.x1) / 2, walkY: 312,
-      desc: "A big wooden water tower, with MILLER MOTEL painted on it. It's dripping a little.",
-      verbs: { 'Go': me => say(me, "There's no ladder. And I am NOT climbing that."), 'Read': me => say(me, "'MILLER MOTEL'. Somebody's scratched 'LOU WAS HERE' under it.") } },
+      desc: "A big wooden water tower, with STARLITE MOTEL painted on it. It's dripping a little.",
+      verbs: { 'Go': me => say(me, "There's no ladder. And I am NOT climbing that."), 'Read': me => say(me, "'STARLITE MOTEL'. Somebody's scratched 'LOU WAS HERE' under it.") } },
       ROOF_TANK.x0, ROOF_TANK.x1, 0, ROOF_TANK.h1 + 40, 10),
     roofSpot({ name: 'Radio mast', walkX: ROOF_MAST.x + 40, walkY: 312,
       desc: "A tall radio mast, with a little red light on top. Blink. Blink. Blink.",

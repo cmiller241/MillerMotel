@@ -51,7 +51,7 @@ in Room 12:
   Scientist: Time for my nightly observations! I'm off to the roof to gaze at the stars. Don't touch ANYTHING. ...Especially the fish.
   Desiree Dazzle: So do I, darling. Very expensive ones. Now go sit on your sleeping bag. Mommy's working.
   Old woman: Hmph. All this excitement... I'll just rest my eyes... for one... Zzz...
-spots: Kid, Desiree Dazzle, Mirror, Poster, Poster, Award, Ring light, Bed, Sleeping bag, Door
+spots: Perfume, Kid, Desiree Dazzle, Mirror, Poster, Poster, Award, Ring light, Bed, Sleeping bag, Door
 Desiree: Would I--? YES! My assistant quit this morning, and I haven't posted in SIX HOURS. They'll think I'm dead. Or worse: normal. Here, my phone. Don't read my texts.
 the kid: There were PIRANHAS in the pool! Real ones! With TEETH! And Mom didn't even look up.
 back out: upstairs

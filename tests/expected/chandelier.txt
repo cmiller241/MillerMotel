@@ -1,0 +1,18 @@
+chandelier: A fancy chandelier with real candles, and crystal drops all round it. | lights: 7
+the far one: Ava: MINE! / Ava: *THWACK!* ...It swung. It held. ...Phew. Probably for the best.
+Dad tries: Dad: Me? Volleyball? I'd throw my back out. Ava's the volleyball star.
+smash: Ava: MINE! / Ava: *THWACK!* / Ava: *CRASH!!* ...Oops. / Clerk: MY CHANDELIER!!! Imported crystal! Two HUNDRED years old! You vandal! You hooligan! SECURITY! Get this delinquent OUT of my lobby! / Security guard: I caught you!
+  broken=true | guard: caught after Ava | lights: 7
+  chandelier now: Where the chandelier used to be. Now it's just a bit of chain. And a lot of ceiling.
+  glass: Crystal everywhere, all over the rug. And a bent gold ring. That used to be a chandelier. | pick it up: Security guard: And don't come back inside!
+  thrown out: Ava in street | banned=true
+again: Ava: MINE! / Ava: *BONK.* There's nothing left up there but chain.
+the candle: A white candle from the lobby chandelier, still burning. Wherever I take it, it lights the place up.
+  Ava: Got a candle. | Ava has: volleyball,candle | still there? false
+candle light: foyer 1, basement 0
+  Ava in the basement: foyer 0, basement 1 | first light is hers? true
+  What is: A white candle from the lobby chandelier, still burning. Wherever I take it, it lights the place up.
+  Turn off: And go back to squinting? No way.
+  Use: It's lit. I'm using it. I'm basically a lighthouse.
+with a keycard: Ava: MINE! / Ava: *THWACK!* / Ava: *CRASH!!* ...Oops. / Clerk: MY CHANDELIER!!! Imported crystal! Two HUNDRED years old! You little-- ...is that a keycard? / Clerk: *deep breath* ...It is not a problem. It is not a problem AT ALL, most honoured guest. Accidents happen. Crystal... falls. I shall sweep it up. Personally. With my tears.
+  guard: post | Ava in foyer | welcome=true

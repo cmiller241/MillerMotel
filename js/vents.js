@@ -97,16 +97,23 @@ function crawlTo(me, idx) {
   me.ventCrawl = { t: 0, to: (idx + VENT_RING.length) % VENT_RING.length };
   playClank();
 }
-function arriveAt(me, idx) {
+// halfway along, while the duct fills the screen, she's already there (the view swaps over quietly,
+// with no melt from the old room: main.js), and when the duct clears, she's looking into the new one
+let ventQuietSwap = false;
+function moveInVent(me, idx) {
   const v = VENT_RING[idx];
-  me.ventIdx = idx; me.ventCrawl = null;
+  me.ventIdx = idx;
   me.room = v.room;
   if (v.room === 'basement') { me.x = VENT.x0 + 57; me.y = 312; }
   else { const [x, y] = hallPt(v.x, 0, 30); me.x = x; me.y = y; }
   me.facing = 1;
-  if (me === activeChar()) snapCamera();
+  if (me === activeChar()) { snapCamera(); ventQuietSwap = true; }
   sceneChanged();
-  startVentScene(me, v.room);
+}
+function arriveAt(me, idx) {
+  if (me.ventIdx !== idx || me.room !== VENT_RING[idx].room) moveInVent(me, idx);
+  me.ventCrawl = null;
+  startVentScene(me, VENT_RING[idx].room);
 }
 function leaveVent(me) {
   me.inVent = false; me.ventCrawl = null; ventScene = null;
@@ -195,7 +202,9 @@ function updateVents(dt) {
   const a = adriana();
   if (!a || !a.inVent) return;
   if (a.ventCrawl) {
+    const half = a.ventCrawl.t < VENT_CRAWL_SECS / 2;
     if ((a.ventCrawl.t += dt) >= VENT_CRAWL_SECS) arriveAt(a, a.ventCrawl.to);
+    else if (half && a.ventCrawl.t >= VENT_CRAWL_SECS / 2) moveInVent(a, a.ventCrawl.to);
     return;
   }
   const S = ventScene;

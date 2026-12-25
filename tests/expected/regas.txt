@@ -1,0 +1,21 @@
+the perfume: true | 'DAZZLE No. 1', by Desiree Dazzle. A pink crystal bottle with a squeeze bulb. It smells like a rose fell into a department store.
+take it: Dad: Can I borrow your perfume? / Desiree Dazzle: Borrow it? Darling, KEEP it. I have a whole crate. Everybody should smell like me. It's the least I can do for the little people. / Dad: Got Desiree's perfume. | Dad has: perfume
+talk, before: Dad: How's the cake sitting? / Scientist: Like a brick. A fuzzy, delicious brick. Thank you again!
+give the fruit, before: Scientist: Fruit! ...No. That fruit is ALIVE. It's more alive than I am. Even I have standards.
+give the perfume, before: Scientist: Perfume? ...Are you saying I smell? I've been in here three days. Don't answer that.
+give the duck, before: Scientist: A rubber duck! I had one just like him as a boy. ...No, I've got no use for a duck. Who has a use for a duck?
+  Dad has: perfume,fruit,duck
+talk, after: Dad: Are you okay? Did you get sleepy a while ago? / Scientist: Sleepy?! I woke up face down on a blueprint with lavender up my nose! Somebody pumped a sedative through the vents. Diethyl-lavendrine, if my nose is right. And my nose is ALWAYS right.
+talk, after: Dad: Could you make more of it? / Scientist: More? Child's play! Three things. Spores: something good and moldy, fruit ideally. A carrier: perfume, the stronger the better. And rubber, to seal it in: a rubber duck. Don't ask why a duck. It's ALWAYS a duck.
+talk, after: Dad: Where would I find all that? / Scientist: Mold? Somebody up here hasn't thrown anything out since spring: I can smell it through the wall. Perfume? The movie star in Room 12 wears enough for a whole cinema. And a duck... try the pool. There's always a duck at a pool.
+talk, after: Dad: How's the recipe coming? / Scientist: Coming? It hasn't STARTED. I need something moldy, the perfume and a rubber duck. Bring them here and stand back.
+give the fruit: Scientist: Oh, that is GLORIOUS mold. Look at it! It's practically waving. Perfect spores. Now I just need the perfume and a rubber duck.
+talk: Dad: Are you okay? Did you get sleepy a while ago? / Scientist: Sleepy?! I woke up face down on a blueprint with lavender up my nose! Somebody pumped a sedative through the vents. Diethyl-lavendrine, if my nose is right. And my nose is ALWAYS right.
+give the duck: Scientist: A rubber duck! *squeak* ...Good thick latex. He'll make a lovely seal. Sorry, little fella. It's for science. Now I just need the perfume.
+give the quarter: Scientist: Money! ...For the vending machine that hates me? No thank you.
+give the perfume: Scientist: 'Dazzle No. 1'. *sniff* ...AUGH. My eyes. Perfect. Nothing carries a gas up your nose like a movie star's perfume. ...And that's everything! Stand back. Further. FURTHER. / Scientist: Mold in the flask... a squirt of perfume... *bubble bubble*... seal it up with a duck... *FWOOOSH* / Scientist: *cough cough* HA! One bag of knockout gas. Same as the first, only a little more... floral. Don't sniff it. I mean it. / Dad: Got another bag of knockout gas!
+  Dad has: quarter,kogas | made=true
+talk, after the brew: Dad: How's the cake sitting? / Scientist: Like a brick. A fuzzy, delicious brick. Thank you again!
+another duck: Scientist: Another batch? That was my only flask that doesn't leak. You'll have to make that bag count.
+into the vent: Dad: Into the vent you go... *fsssssssss*. Huh. That smells like... lavender... and...
+asleep: scientist true, Desiree true, Dad true | Dad has: quarter,duck

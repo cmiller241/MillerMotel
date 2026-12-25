@@ -36,6 +36,9 @@
 //    security.js  the security room, through the green door at the side: the tapes, and what happened to Norman
 //    agent.js     the other ending: Norman's "gift" in Room 4, the microchip, and who Harold really is
 //    feast.js     if nobody does anything: the men in black give Norman the laxative, take their drive and leave
+//    paint.js     Anthony paints at the painter's easel, gets spray paint, and tags the motel and the water tower
+//    chandelier.js the lobby chandelier: Ava smashes it, the clerk fumes, and its candle lights your way
+//    title.js     the title screen: MILLER MOTEL, THE SEARCH FOR NORMAN, press any key
 //    heater.js    the water heater: turn it off, the clerk sends the guard down to the basement to fix it
 //    vents.js     the air ducts: Adriana crawls in from the basement and spies on the rooms through their vents
 //    harold.js    Gloria's phone at the pool: ring Harold and he walks all the way down to her, and back
@@ -146,6 +149,12 @@ const state = {
   room4DoorOpen: false,       // Room 4's door: Harold and Gloria's, upstairs (the pool keycard)
   labDoorOpen: false,         // Room 2's door: the scientist's lab (lab.js)
   sciFed: false,              // he's had the cake, and given away the Magnus-Matic
+  r3Painted: false,           // Anthony's painted a picture at the painter's easel, and got his spray paint (paint.js)
+  motelTagged: false,         // ...and sprayed FREE NORMAN on the front of the motel
+  towerTagged: false,         // ...and turned the water tower's STARLITE into FARTLITE
+  chandelierBroken: false,    // Ava's brought the lobby chandelier down with the volleyball (chandelier.js)
+  sciGot: {},                 // after the first gas, what he's been given for a second batch: fruit, perfume, duck (lab.js)
+  sciGasMade: false,          // ...and he's brewed it, and handed it over
   greenKeyTaken: false,       // the green key's off the guard's belt
   greenDoorOpen: false,       // the green door at the side of the motel (security.js)
   tapeSeen: false,            // watched the security tape
