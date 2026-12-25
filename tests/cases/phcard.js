@@ -24,6 +24,7 @@ out.push('P, no card: ' + dad.speech + ' | room=' + dad.room);
 // the gas: she's out, and the card comes off her belt
 knockOutHotel();
 for (const c of [...characters, THUG, THUG2]) c.koUntil = null;   // (Dad was "outside": he's fine; and say the penthouse's men have woken up)
+koEndsAt = tNow;   // (and the air's cleared, so nobody else drops off)
 run(3);
 out.push('maid, asleep: ' + (dad.speech = null, useSpot(dad, spot('kitchen', 'Maid'), 'What is', 0), dad.speech));
 out.push('take it: ' + act(dad, 'kitchen', 'Maid', 'Pick up'));

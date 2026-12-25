@@ -18,7 +18,7 @@ const act = (me, room, name, verb, item) => { me.speech = null; useSpot(me, spot
 knockOutHotel();
 run(2);
 out.push('asleep in the penthouse: ' + [THUG, THUG2].filter(isKO).map(n => n.name).join(', ') + ' | for ' + Math.round(THUG.koUntil - tNow) + 's | countdown: ' + fmtTime(koEndsAt - tNow));
-Object.assign(dad, { room: 'foyer', x: ELEV.x + ELEV.w / 2, y: 320, items: ['phcard'] }); chooseCharacter(0); run(3);
+Object.assign(dad, { room: 'foyer', x: ELEV.x + ELEV.w / 2, y: 320, items: ['phcard', 'gasmask'], masked: true });   // (in the mask from security: the gas is still about) chooseCharacter(0); run(3);
 dad.speech = null; rideElevator(dad, 'penthouse'); run(3);
 out.push('up with the keycard: ' + dad.speech + ' | room=' + dad.room + ' | cutscene=' + (cutscene && cutscene.kind));
 until(() => dad.targetX === null, 300);

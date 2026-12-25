@@ -4,7 +4,7 @@ the men: The big man in black, out cold on the floor, snoring like a chainsaw.
 the crate: A dog crate, with a padlock on the door. And inside... NORMAN! He's wagging so hard his whole back end is going.
 open it, no key: It's padlocked. The key's got to be around here somewhere.
 the key, on the counter: Got a little brass key.
-  then: Got a little brass key. | pockets: phcard, cagekey
+  then: Got a little brass key. | pockets: phcard, gasmask, cagekey
 open it: *Click!* NORMAN! Come on, buddy. Let's get you out of here! | normanFree=true | following: Dad
 Norman: room=penthouse, 53px from Dad | drawn: true
 called the elevator: open=penthouse

@@ -30,7 +30,7 @@ go in, locked: It's locked.
 unlock with the duck: The rubber duck doesn't fit the lock.
 unlock with the key: *click* The green key fits the green door! Who'd have guessed. | open=true
 in: security | Whoa. Screens everywhere. The cameras see the whole motel from in here!
-security spots: Rewind button, Monitors, Control panel, Chair, Poster, Door
+security spots: Gas mask, Rewind button, Monitors, Control panel, Chair, Poster, Door
 the screens: Six screens: the lobby, the pool, the hall upstairs, the bar, the kitchen... and the penthouse. Everything's live. Nothing's moving.
 the button: A big red button on the control panel: REWIND. It's practically begging to be pushed.
 rewind: cutscene=tape | tape is 67s long
