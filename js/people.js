@@ -200,6 +200,7 @@ function drawClassicFace(cx, cy, r, f, face) {
     else if (face.eyes === 'closed') {
       ctx.beginPath(); ctx.moveTo(ex - erx, ey + ery * 0.2); ctx.quadraticCurveTo(ex, ey + ery * 0.9, ex + erx, ey + ery * 0.2); ctx.stroke();
     } else {
+      if (face.liner) { ctx.beginPath(); ctx.ellipse(ex, ey - ery * 0.1, erx * 1.45, ery * 1.6, 0, 0, Math.PI * 2); ctx.fillStyle = face.liner; ctx.fill(); }   // liner: smoky, dark eye make-up
       ctx.beginPath(); ctx.ellipse(ex, ey, erx, ery, 0, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
       const px = ex + (side ? f * erx * 0.4 : s1 * erx * 0.15), py = ey + ery * 0.15;
       if (face.iris) { ctx.beginPath(); ctx.arc(px, py, Math.max(1.4, r * 0.11 * ek), 0, Math.PI * 2); ctx.fillStyle = face.iris; ctx.fill(); }   // the colored part
@@ -209,6 +210,10 @@ function drawClassicFace(cx, cy, r, f, face) {
         ctx.fillStyle = shadeSkin(skin, 0.86); ctx.fillRect(ex - erx * 1.5, ey - ery * 1.5, erx * 3, ery * 1.45); ctx.restore();
         ctx.beginPath(); ctx.moveTo(ex - erx * 1.1, ey - ery * 0.05); ctx.lineTo(ex + erx * 1.1, ey - ery * 0.05); ctx.stroke();
       } else { ctx.beginPath(); ctx.ellipse(ex, ey, erx, ery, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.lineWidth = lw * (face.lid || 1); ctx.stroke(); ctx.lineWidth = lw; }   // the upper lid (lid: thinner)
+    }
+    if (face.liner && face.eyes !== 'closed' && !face.shades) {  // ...with a wing at the outside corner
+      const o = side ? -f : s1;
+      ctx.beginPath(); ctx.moveTo(ex + o * erx * 0.9, ey - ery * 0.2); ctx.lineTo(ex + o * erx * 1.7, ey - ery * 0.9); ctx.lineWidth = lw * 1.4; ctx.stroke(); ctx.lineWidth = lw;
     }
     if (face.lashes) {                                           // two little flicks at the outside corner
       const o = side ? -f : s1;

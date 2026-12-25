@@ -33,7 +33,7 @@ in: security | Whoa. Screens everywhere. The cameras see the whole motel from in
 security spots: Gas mask, Rewind button, Monitors, Control panel, Chair, Poster, Door
 the screens: Six screens: the lobby, the pool, the hall upstairs, the bar, the kitchen... and the penthouse. Everything's live. Nothing's moving.
 the button: A big red button on the control panel: REWIND. It's practically begging to be pushed.
-rewind: cutscene=tape | tape is 67s long
+rewind: cutscene=tape | tape is 70s long
 [<< REWIND]
 [CAM 7  BASEMENT]
   Norman: Woof!
@@ -49,6 +49,7 @@ rewind: cutscene=tape | tape is 67s long
   Norman: Woof! Woof!
   Skye: Ha! You want in on this? Sorry, pup. No paws on the ball.
   Skye: ...Okay. ONE bump.
+  undefined: Wait... are there cameras in the rooms?
 [CAM 10  ROOM 3]
   Painter: My PAINT! You... you...
   Painter: ...You've made the floor a MASTERPIECE. Come back! I'll call it 'Dog'!

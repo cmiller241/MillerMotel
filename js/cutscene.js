@@ -79,6 +79,7 @@ function kidInSight() {
 function updateCutscene(dt) {
   if (cutscene && cutscene.kind === 'intro') { updateIntro(dt); return; }   // (intro.js)
   if (cutscene && cutscene.kind === 'heater') { updateHeaterCall(dt); return; }   // (heater.js)
+  if (cutscene && cutscene.kind === 'mural') { updateMuralCall(dt); return; }     // (mural.js)
   if (cutscene && cutscene.kind === 'delivery') { updateDelivery(dt); return; }   // (penthouse.js)
   if (cutscene && cutscene.kind === 'bounce') { updateBounce(dt); return; }       // (penthouse.js)
   if (cutscene && cutscene.kind === 'gig') { updateGigScene(dt); return; }        // (gig.js)

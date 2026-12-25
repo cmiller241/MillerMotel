@@ -37,6 +37,7 @@
 //    agent.js     the other ending: Norman's "gift" in Room 4, the microchip, and who Harold really is
 //    feast.js     if nobody does anything: the men in black give Norman the laxative, take their drive and leave
 //    paint.js     Anthony paints at the painter's easel, gets spray paint, and tags the motel and the water tower
+//    mural.js     the clerk rants about the graffiti, until an artists' society calls to book a convention
 //    chandelier.js the lobby chandelier: Ava smashes it, the clerk fumes, and its candle lights your way
 //    title.js     the title screen: MILLER MOTEL, THE SEARCH FOR NORMAN, press any key
 //    heater.js    the water heater: turn it off, the clerk sends the guard down to the basement to fix it
@@ -44,6 +45,7 @@
 //    harold.js    Gloria's phone at the pool: ring Harold and he walks all the way down to her, and back
 //    roof.js      the roof, and its telescope: every so often the scientist goes up to look at the stars
 //    piranha.js   the scientist's piranhas, in the pool: the kid gets out; and pushing the old woman in
+//    room7.js     Room 7, upstairs: three Twilight fans in costume, mid-marathon (Adriana loves it)
 //    room12.js    Room 12, upstairs: a movie star, and (once he's out of the pool) her son
 //    items.js     things to pick up, everyone's pockets (airbuds too), the keycard readers (after rooms.js)
 //    elevator.js  the elevator: its doors on three floors, calling it, the floor buttons (B, 1, 2, 3, Penthouse)
@@ -151,7 +153,11 @@ const state = {
   sciFed: false,              // he's had the cake, and given away the Magnus-Matic
   r3Painted: false,           // Anthony's painted a picture at the painter's easel, and got his spray paint (paint.js)
   motelTagged: false,         // ...and sprayed FREE NORMAN on the front of the motel
-  towerTagged: false,         // ...and turned the water tower's STARLITE into FARTLITE
+  towerTagged: false,
+  taggedBy: null,             // (who sprayed the front: the clerk wants a word with them)
+  muralBooked: false,         // ...he had it, until the artists called to book a convention (mural.js)         // ...and turned the water tower's STARLITE into FARTLITE
+  room7DoorOpen: false,       // Room 7, upstairs: the Twilight fans (room7.js)
+  room7Seen: {},              // ...who's been in, and said so
   chandelierBroken: false,    // Ava's brought the lobby chandelier down with the volleyball (chandelier.js)
   sciGot: {},                 // after the first gas, what he's been given for a second batch: fruit, perfume, duck (lab.js)
   sciGasMade: false,          // ...and he's brewed it, and handed it over

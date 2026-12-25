@@ -8,7 +8,7 @@ the vent: A big air vent down by the floor. It pulls the air in from down here a
 use the vent: It's a vent. It pulls the air in from down here and sends it all over the motel.
 use the towel on it: I'm not stuffing a beach towel in the vent.
 use the gas on it: Into the vent you go... *fsssssssss*. Huh. That smells like... lavender... and...  Ava has: airbuds,towel
-asleep: Dad, Anthony, Ava, Clerk, Security guard, Rocker, Painter, Harold, Skye, Chef, Maid, Lou, Scientist, Man in black, Short man in black, Tina, Tynnifer, Dawn, Desiree Dazzle
+asleep: Dad, Anthony, Ava, Clerk, Security guard, Rocker, Painter, Harold, Skye, Chef, Maid, Lou, Scientist, Man in black, Short man in black, Tina, Tynnifer, Dawn, Desiree Dazzle, Tyler, Dakota, Becca
 Ava (active) clicks: Zzz...  target=null
 Ava uses the towel: Zzz...
 what is the clerk: The clerk's out cold behind the desk. Snoring. Daintily.

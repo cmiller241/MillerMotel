@@ -42,5 +42,15 @@ out.push('read the tower: ' + act(ant, 'roof', 'Water tower', 'Read', undefined,
 out.push('spray the tower: ' + act(ant, 'roof', 'Water tower', 'Use', 'spraypaint', 120) + ' | tagged=' + state.towerTagged);
 out.push('  the tower: ' + spot('roof', 'Water tower').desc);
 out.push('  read it: ' + act(ant, 'roof', 'Water tower', 'Read', undefined, 20));
+
+// back in the lobby: the clerk has words. Then the phone rings
+GUARD.offDuty = false;
+Object.assign(ant, { room: 'foyer', x: 300, y: 352 }); snapCamera(); lines.length = 0; run(3);
+out.push('into the lobby: cutscene=' + (cutscene && cutscene.kind));
+until(() => !cutscene, 4000); run(30);
+out.push('the clerk: ' + lines.join(' / '));
+out.push('  Anthony has: ' + ant.items.join(',') + ' | welcome=' + !!ant.welcome + ' | booked=' + state.muralBooked + ' | on the phone? ' + !!CLERK.onPhone);
+Object.assign(ant, { room: 'street' }); run(3); Object.assign(ant, { room: 'foyer', x: 300, y: 352 }); lines.length = 0; run(30);
+out.push('back again: cutscene=' + (cutscene && cutscene.kind) + ' | ' + (lines.join(' / ') || 'nothing'));
 return out;
 }

@@ -14,7 +14,7 @@ const HALL_PPU = 2;                              // wall picture px per unit
 const HALL_DOORS = [
   { wall: 'back', at: -260, room12: true },                    // Room 12: the movie star's (room12.js)
   { wall: 'back', at: ELEV_HALL_AT, elevator: true },            // the elevator, right of the stairs (elevator.js)
-  { wall: 'left', at: 650, desc: "A narrow door. Probably a linen closet.", open: "Locked. Who locks a closet?" },
+  { wall: 'left', at: 650, room7: true },                      // Room 7: the Twilight fans (room7.js)
   { wall: 'left', at: R4_HALL_AT, room4: true },               // Room 4: Harold and Gloria's (room4.js)
   { wall: 'left', at: -130, room9: true, desc: "A door with a brass 9 on it. Somebody's playing electric guitar in there." },
   { wall: 'right', at: R3_HALL_AT, room3: true },              // Room 3: the painter's (room3.js)
@@ -43,6 +43,7 @@ function paintHallDoor(u, d) {
   if (d && d.room6 && paintRoom6Door(u, G)) return;
   if (d && d.lab && paintLabDoor(u, G)) return;
   if (d && d.room12 && paintRoom12Door(u, G)) return;
+  if (d && d.room7 && paintRoom7Door(u, G)) return;
   if (d && d.elevator) { drawElevator(u - 58, G - 218, 116, 218, 'upstairs'); return; }
   if (d && d.room9 && state.room9DoorOpen) {                 // open: Room 9's warm light and wallpaper beyond
     ctx.fillStyle = '#2a180f';
@@ -68,6 +69,7 @@ function paintHallDoor(u, d) {
   ctx.beginPath(); ctx.arc(u + 36, G - 112, 4.5, 0, Math.PI * 2); ctx.fill();
   if (d && d.room3) drawRoom3Plate(u, G);
   if (d && d.room4) drawRoom4Plate(u, G);
+  if (d && d.room7) drawRoom7Plate(u, G);
   if (d && d.room9) {                                  // a brass number plate
     ctx.fillRect(u - 10, G - 200, 20, 24);
     ctx.fillStyle = '#3a2214'; ctx.font = 'bold 18px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

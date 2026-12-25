@@ -296,8 +296,9 @@ const TAPE_CLIPS = [
         tapeDogOn(P, [[0.2, MR.X1 - 4, DOOR_IN(R4_DOOR)], [2.0, 590, 150], [4.9, 590, 150], [6.4, MR.X1 - 4, DOOR_IN(R4_DOOR)]], t, t * 15);
       }, { room4DoorOpen: true });
     } },
-  { cam: 'CAM 9  ROOM 6', min: 21, dur: 6,
-    lines: [[1.2, NORMAN, "Woof! Woof!"], [2.6, SKYE, "Ha! You want in on this? Sorry, pup. No paws on the ball."], [4.8, SKYE, "...Okay. ONE bump."]],
+  { cam: 'CAM 9  ROOM 6', min: 21, dur: 9, hold: [6, 3],                   // (then whoever's watching pauses it: a camera in a ROOM?)
+    lines: [[1.2, NORMAN, "Woof! Woof!"], [2.6, SKYE, "Ha! You want in on this? Sorry, pup. No paws on the ball."], [4.8, SKYE, "...Okay. ONE bump."],
+            [6.15, 'watcher', "Wait... are there cameras in the rooms?"]],
     draw(t) {
       tapeIn('room6', 0, new Map([[SKYE, { f: -1, pose: 'set' }]]), P => {
         const sk = P(SKYE.at.x, SKYE.at.d), dog = P(400, 150);
@@ -382,6 +383,10 @@ const TAPE_CLIPS = [
     } },
 ];
 const TAPE_LEN = TAPE_REWIND + TAPE_CLIPS.reduce((a, c) => a + c.dur, 0) + TAPE_END;
+// a clip's hold [at, len]: the tape sits paused at 'at' for len seconds. clipTime: where the picture is
+function clipTime(c, t) { const h = c.hold; return !h || t < h[0] ? t : t < h[0] + h[1] ? h[0] : t - h[1]; }
+function clipPaused(c, t) { const h = c.hold; return !!h && t >= h[0] && t < h[0] + h[1]; }
+function tapeWho(who) { return who === 'watcher' ? cutscene.who : who; }   // a line said by whoever pressed REWIND
 function tapeAt(t) {                                    // which clip, and how far into it
   let s = t - TAPE_REWIND;
   if (s < 0) return { rewind: true, u: t / TAPE_REWIND };
@@ -429,7 +434,7 @@ function drawTape() {
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, SCENE_H);
   let label = '', clock = '';
   try {
-    if (at.clip) { ctx.save(); at.clip.draw(at.t); ctx.restore(); label = at.clip.cam; clock = tapeClock(at.clip.min + at.t / 60, at.t + 14); }
+    if (at.clip) { const ct = clipTime(at.clip, at.t); ctx.save(); at.clip.draw(ct); ctx.restore(); label = at.clip.cam; clock = tapeClock(at.clip.min + ct / 60, ct + 14); }
     else if (at.rewind) {                                // whizzing backwards: the last clip, smeared
       ctx.save(); TAPE_CLIPS[Math.floor(at.u * 9) % TAPE_CLIPS.length].draw((1 - at.u) * 5); ctx.restore();
       clock = tapeClock(59 - at.u * 57, (1 - at.u) * 3000);
@@ -451,11 +456,11 @@ function drawTape() {
     ctx.fillStyle = '#e8fff0'; ctx.font = 'bold 20px monospace'; ctx.textBaseline = 'top';
     ctx.textAlign = 'left';
     if (at.rewind) ctx.fillText('<< REWIND', 24, 20);
-    else if (at.clip) { ctx.fillText('PLAY >', 24, 20); ctx.fillText(label, 24, 46); }
+    else if (at.clip) { ctx.fillText(clipPaused(at.clip, at.t) ? '|| PAUSE' : 'PLAY >', 24, 20); ctx.fillText(label, 24, 46); }
     else ctx.fillText('END OF TAPE', 24, 20);
     ctx.textAlign = 'right';
     if (clock) ctx.fillText(clock, W - 24, 20);
-    if (at.clip && Math.floor(cs.t * 2) % 2) { ctx.fillStyle = '#ff4040'; ctx.beginPath(); ctx.arc(W - 30, 62, 7, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#e8fff0'; ctx.fillText('REC', W - 44, 52); }
+    if (at.clip && !clipPaused(at.clip, at.t) && Math.floor(cs.t * 2) % 2) { ctx.fillStyle = '#ff4040'; ctx.beginPath(); ctx.arc(W - 30, 62, 7, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#e8fff0'; ctx.fillText('REC', W - 44, 52); }
   } finally { ctx = saved; }
   // onto the screen, and the words underneath
   ctx.save();
@@ -463,7 +468,7 @@ function drawTape() {
   ctx.drawImage(tc, 0, 0);
   const l = at.clip && cs.line && cs.line !== 'end' && at.clip.lines.includes(cs.line) ? cs.line : null;
   if (l) {
-    const [, who, text] = l;
+    const [, w, text] = l, who = tapeWho(w);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = UI_FONT(17); ctx.fillStyle = who.speechColor || '#f4f0e6';
     ctx.fillText(who.name.toUpperCase(), W / 2, 438);

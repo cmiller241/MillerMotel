@@ -1,0 +1,29 @@
+the door: A door with a brass 7 on it, and a hand-written sign: 'TWILIGHT CONVENTION EARLY BIRDS. NO SPOILERS.' Someone inside is arguing.
+read it: Adriana: Room 7. Someone's taped a sign under the number: 'TWILIGHT CONVENTION EARLY BIRDS. MARATHON IN PROGRESS. NO SPOILERS.'
+knock: Adriana: *knock knock* ...Somebody yelled 'TEAM JACOB!' back. I don't think that means come in.
+open it: Adriana: It's not locked. ...Somebody in there is yelling about sparkles. | open=true | now: Room 7's door is open. Movie music, candlelight, and a LOT of glitter.
+Adriana goes in: Adriana: OH. MY. GOSH. It's EDWARD! And JACOB! And BELLA! ...This is the best motel EVER! / Becca: A FAN! Oh, come in, come in! We're on the third one! There are snacks! | in room7
+spots: Tyler, Dakota, Becca, Forest, Banners, Candles, Bed, Door
+Tyler: A Victorian goth: long black frock coat, blood-red waistcoat, black hair combed back, dark lipstick, and skin so pale it's nearly blue. Plus a LOT of body glitter. He's dressed as Edward, and he's brooding about it.
+  Adriana talks: Adriana: OH MY GOSH. You're EDWARD! / Tyler: Finally. Someone with TASTE. Would you like an autograph? I've practised the handwriting. It's very old-fashioned. Like me. I'm a hundred and something.
+  Adriana talks: Adriana: Do you REALLY sparkle? / Tyler: Watch. *steps under the lamp* ...The glitter's a bit patchy on the left. But yes. I sparkle. / Adriana: It's BEAUTIFUL!
+  Adriana talks: Adriana: Team Edward forever! / Tyler: A woman of culture! Dakota, did you HEAR that? TEAM. EDWARD.
+  Adriana talks: Adriana: Do the brooding face! / Tyler: *broods intensely* ...Is it working? / Adriana: It's PERFECT!
+Dakota: A punk goth: long black hair, black eyeliner, a spiked collar, ripped black jeans, big boots, wolf ears on a headband, and a ripped black T-shirt with a red wolf paw on it. He keeps flexing at nobody in particular. He's dressed as Jacob.
+  Adriana talks: Adriana: You're JACOB! You even have the hair! / Dakota: *flexes* Thanks! I've been doing push-ups since the second movie. And conditioning. Mostly conditioning.
+  Adriana talks: Adriana: Can you howl? / Dakota: AWOOOOOOO! ...Sorry, Tyler. *quieter* awooooo. / Adriana: AWOOOOOO!
+  Adriana talks: Adriana: Team Jacob or Team Edward... I can't choose! / Dakota: Take your time. Think it over. ...Choose Jacob.
+  Adriana talks: Adriana: Are you really a werewolf? / Dakota: Shhh. Don't tell anyone. ...Except everyone. Tell everyone. / Scientist: Time for my nightly observations! I'm off to the roof to gaze at the stars. Don't touch ANYTHING. ...Especially the fish.
+Becca: A soft goth: Bella's flannel, but in plum and black, long dark hair with purple streaks, plum lipstick, smoky purple eyes, and a bright red apple. She's dressed as Bella. She keeps biting her lip.
+  Adriana talks: Adriana: You're BELLA! I love your flannel! / Becca: Thank you! It's the exact flannel. I checked, frame by frame. I paused the movie four hundred times.
+  Adriana talks: Adriana: Edward or Jacob? Who's better? / Becca: Nobody knows! That's what makes it great! ...Edward. No, Jacob. No. I need to lie down.
+  Adriana talks: Adriana: Can I stay and watch with you? / Becca: YES! Sit! There's popcorn! ...Wait, didn't you say you were looking for your dog? / Adriana: ...Oh. Right. Norman. AFTER Norman, then!
+  Adriana talks: Adriana: Which movie's your favourite? / Becca: Whichever one I'm watching. Right now: this one. Ask me in two hours.
+the banners: Adriana: 'TEAM EDWARD.' 'TEAM JACOB.' ...Why do I have to CHOOSE?
+Dad goes in: Dad: Is it... Halloween in here? / Becca: Shh! This is the best part! ...They're all the best part.
+  Dad talks to Tyler: Dad: Why are you so... pale? / Tyler: Thank you for noticing. Three layers of foundation and an entire tub of body glitter. In sunlight, I SPARKLE. ...We're indoors. You'll have to take my word for it.
+  Dad talks to Dakota: Dad: Aren't you cold? / Dakota: Nope. Werewolves run hot. I am basically a space heater with ears.
+  Dad talks to Becca: Dad: Why are you holding an apple? / Becca: It's symbolic. Forbidden fruit. ...Also I get hungry during marathons.
+the forest: Dad: In the corner, in tiny letters: 'FORKS (ISH)'.
+gas reaches it? true
+back out: Dad in upstairs

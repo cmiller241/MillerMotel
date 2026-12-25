@@ -51,6 +51,7 @@ function frame(now) {
   updateRoof(dt);                                                  // the scientist's trips up to look at the stars (roof.js)
   updateHarold(dt);                                                // Harold, down to the pool when Gloria's phone rings him (harold.js)
   updateVents(dt);                                                 // Adriana, crawling through the air ducts (vents.js)
+  updateMural();                                                   // the clerk, the graffiti and the phone call (mural.js)
   updateHeater(dt);                                                // the water heater, and the call about it (heater.js)
   updatePiranhas(dt);                                              // the pool, the kid and the old woman (piranha.js)
   if (arcade) updateArcade(dt);                                    // (arcade.js)

@@ -151,7 +151,7 @@ function tagMotel(me, item, prev) {
   say(me, "*rattle rattle* *PSSSSSST*... *psst psst*... *PSSSSSSSSSST*... *rattle* *pssssst*...");
   setTimeout(() => {
     playSpray();
-    setState({ motelTagged: true });
+    setState({ motelTagged: true, taggedBy: me.name });
     say(me, me.name === 'Anthony' ? "There. 'NUMBER ONE (MOTEL)'. Every colour, every wall, every window. The painter would cry. The clerk is ALSO going to cry." : "There. Every colour, everywhere. ...It's either art or vandalism. Possibly both.");
   }, 2000);
 }
